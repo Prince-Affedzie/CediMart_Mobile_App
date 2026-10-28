@@ -43,13 +43,6 @@ const C = {
 
 const STEPS = { PHONE: 0, OTP: 1, PROFILE: 2 };
 
-const CAMPUS_OPTIONS = [
-  { key: 'UG', label: 'University of Ghana' }, { key: 'KNUST', label: 'KNUST' },
-  { key: 'UCC', label: 'University of Cape Coast' }, { key: 'UEW', label: 'University of Education, Winneba' },
-  { key: 'UPSA', label: 'UPSA' }, { key: 'GIMPA', label: 'GIMPA' },
-  { key: 'ASHESI', label: 'Ashesi University' }, { key: 'ATU', label: 'Accra Technical University' },
-  { key: 'OTHER', label: 'Other' },
-];
 
 const BUSINESS_TYPE_OPTIONS = [
   { key: 'product', label: 'Products', icon: 'cube-outline', desc: 'I sell physical items' },
@@ -427,7 +420,6 @@ const VendorSignUpScreen = ({ navigation }) => {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [fullName, setFullName] = useState('');
   const [storeName, setStoreName] = useState('');
-  const [campus, setCampus] = useState('');
   const [city, setCity] = useState('');
   const [area, setArea] = useState('');
   const [businessType, setBusinessType] = useState('product');
@@ -519,7 +511,6 @@ const VendorSignUpScreen = ({ navigation }) => {
       formData.append('phone', phone.trim().replace(/\s/g, ''));
       formData.append('businessType', businessType);
       if (storeName.trim()) formData.append('storeName', storeName.trim());
-      if (campus) formData.append('campus', campus);
       if (city.trim()) formData.append('city', city.trim());
       if (area.trim()) formData.append('area', area.trim());
       if (openingHours.trim()) formData.append('openingHours', openingHours.trim());
@@ -618,7 +609,7 @@ const VendorSignUpScreen = ({ navigation }) => {
           <Text style={styles.label}>Store Name <Text style={styles.optional}>(optional)</Text></Text>
           <View style={styles.inputContainer}><Ionicons name="storefront-outline" size={20} color="#666" style={styles.inputIcon} /><TextInput style={styles.input} placeholder="e.g. Kwame's Electronics" placeholderTextColor={C.t3} value={storeName} onChangeText={setStoreName} editable={!loading} /></View>
         </View>
-        <DropdownSelector label="Campus" placeholder="Select your campus" items={CAMPUS_OPTIONS} selectedValue={campus} onSelect={setCampus} style={{ marginBottom: 20 }} />
+    
         <View style={styles.inputGroup}>
           <Text style={styles.label}>City</Text>
           <View style={styles.inputContainer}><Ionicons name="location-outline" size={20} color="#666" style={styles.inputIcon} /><TextInput style={styles.input} placeholder="e.g. Accra, Kumasi" placeholderTextColor={C.t3} value={city} onChangeText={setCity} editable={!loading} /></View>
