@@ -13,26 +13,26 @@ import * as Haptics from 'expo-haptics';
 import { getVendors } from '../apis/vendorApi';
 import { CITY_OPTIONS, GHANA_LOCATIONS } from '../data/General';
 
-// ─── Design Tokens (unchanged) ─────────────────────────────────────────────
+// ─── Navy + Orange Design Tokens ───────────────────────────────────────────
 const C = {
-  bg: '#F8FAFC',
+  bg: '#FFFFFF',
   surface: '#FFFFFF',
-  border: '#F1F5F9',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandDim: 'rgba(13,148,136,0.08)',
-  accent: '#F97316',
+  border: '#E4E8EE',
+  brand: '#0F2347',
+  brandL: '#1B3566',
+  brandDim: 'rgba(15, 35, 71, 0.06)',
+  accent: '#EA580C',
   accentBg: '#FFF7ED',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
+  text: '#14213D',
+  textOff: '#4B5A75',
+  textMuted: '#7D8797',
   success: '#059669',
   successBg: '#ECFDF5',
   info: '#0284C7',
   infoBg: '#F0F9FF',
   danger: '#DC2626',
   gold: '#F59E0B',
-  skeleton: '#EEF2F6',
+  skeleton: '#F3F5F8',
 };
 
 // ─── Category meta ──────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ const CATEGORY_META = {
   'gaming':                     { label: 'Gaming',                icon: 'game-controller-outline',            color: '#DB2777' },
   'fashion':                    { label: 'Fashion',               icon: 'shirt-outline',                      color: '#DC2626' },
   'books-course-materials':     { label: 'Books',                 icon: 'book-outline',                       color: '#B45309' },
-  'hostel-items':               { label: 'Home & Living',         icon: 'bed-outline',                        color: '#0D9488' },
+  'hostel-items':               { label: 'Home & Living',         icon: 'bed-outline',                        color: '#0F2347' },
   'appliances':                 { label: 'Appliances',           icon: 'tv-outline',                         color: '#475569' },
   'furniture':                  { label: 'Furniture',             icon: 'cube-outline',                       color: '#92400E' },
   'beauty and grooming':        { label: 'Beauty',                icon: 'sparkles-outline',                   color: '#EC4899' },
@@ -57,7 +57,7 @@ const CATEGORY_META = {
   'graphic-design-printing':    { label: 'Design & Print',        icon: 'color-palette-outline',              color: '#9333EA' },
   'repair-services':            { label: 'Repairs',               icon: 'build-outline',                      color: '#65A30D' },
   'events-catering':            { label: 'Events & Catering',     icon: 'restaurant-outline',                 color: '#F59E0B' },
-  'accommodation-housing':      { label: 'Housing',               icon: 'home-outline',                       color: '#0F766E' },
+  'accommodation-housing':      { label: 'Housing',               icon: 'home-outline',                       color: '#0F2347' },
   'other':                      { label: 'Other',                icon: 'ellipsis-horizontal-circle-outline', color: '#64748B' },
 };
 const CATEGORIES = Object.keys(CATEGORY_META).map((key) => ({ key, ...CATEGORY_META[key] }));
@@ -68,8 +68,6 @@ const BUSINESS_TYPE_FILTERS = [
   { key: 'service', label: 'Services', icon: 'construct-outline' },
 ];
 
-//  Locations come from the shared data source so the filter list stays
-//  in sync with the rest of the app (listings, signup, product form).
 const LOCATIONS = [
   { key: '', label: 'All locations' },
   ...CITY_OPTIONS.map((c) => ({ key: c.id, label: c.label })),
@@ -96,9 +94,6 @@ const shade = (hex, percent) => {
   return `#${(0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1)}`;
 };
 
-//  Display label for a vendor's location. Prefers the new { city, area }
-//  shape, falls back to legacy { campusArea, hostel } for old listings,
-//  and finally falls back to the campus code.
 function getVendorLocationLine(vendor) {
   const loc = vendor?.location || {};
 
@@ -129,7 +124,7 @@ const Pressy = ({ onPress, style, children, scaleTo = 0.97 }) => {
 // ─── Trust hero ─────────────────────────────────────────────────────────────
 const DiscoverHero = () => (
   <LinearGradient
-    colors={[C.brand, shade(C.brand, 20)]}
+    colors={[C.brand, C.brandL]}
     start={{ x: 0, y: 0 }}
     end={{ x: 1, y: 1 }}
     style={styles.hero}
@@ -321,7 +316,7 @@ const VendorListCard = ({ vendor, onPress }) => {
   );
 };
 
-// ─── Skeleton list card (unchanged) ────────────────────────────────────────
+// ─── Skeleton list card ────────────────────────────────────────────────────
 const SkeletonListCard = ({ delay = 0 }) => {
   const shimmer = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -391,8 +386,6 @@ const DiscoverScreen = () => {
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [activeBusinessType, setActiveBusinessType] = useState('');
-  //  Renamed from activeCampus — now a city id, but the filter UI and the
-  //  API call still accept legacy campus values for old vendors.
   const [activeCity, setActiveCity] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -419,8 +412,6 @@ const DiscoverScreen = () => {
 
         const res = await getVendors({
           search: search || undefined,
-          //  Send city under both keys for compatibility with older
-          //  backend versions that still expect `campus`.
           campus: activeCity || undefined,
           city: activeCity || undefined,
           category: activeCategory || undefined,
@@ -673,7 +664,7 @@ const styles = StyleSheet.create({
   businessTypeDropdownBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     backgroundColor: C.brandDim, paddingHorizontal: 12, paddingVertical: 8,
-    borderRadius: 20, borderWidth: 1, borderColor: 'rgba(13,148,136,0.2)',
+    borderRadius: 20, borderWidth: 1, borderColor: 'rgba(15, 35, 71, 0.18)',
   },
   businessTypeDropdownText: { fontSize: 13, fontWeight: '700', color: C.brand },
 
@@ -699,7 +690,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 8,
     backgroundColor: C.surface, borderRadius: 15, paddingHorizontal: 14, height: 48,
     marginBottom: 14,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 1,
+    borderWidth: 1, borderColor: C.border,
+    shadowColor: '#0F2347', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 1,
   },
   searchInput: { flex: 1, fontSize: 14, color: C.text, height: '100%' },
 
@@ -744,7 +736,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderColor: C.border,
-    shadowColor: '#0F172A',
+    shadowColor: '#0F2347',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
@@ -801,7 +793,7 @@ const styles = StyleSheet.create({
   vendorCta: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: C.brandDim, borderRadius: 18, padding: 14, marginTop: 4, marginBottom: 8,
-    borderWidth: 1, borderColor: 'rgba(13,148,136,0.18)',
+    borderWidth: 1, borderColor: 'rgba(15, 35, 71, 0.15)',
   },
   vendorCtaIconWrap: {
     width: 44, height: 44, borderRadius: 13, backgroundColor: C.surface,
@@ -830,7 +822,7 @@ const skeletonStyles = StyleSheet.create({
 });
 
 const sheetStyles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.4)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(15, 35, 71, 0.45)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: C.surface,
     borderTopLeftRadius: 24,

@@ -15,30 +15,38 @@ const BrandLogo = require('../assets/cedimart_logo.png');
 
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy / Orange / White Palette ─────────────────────────────────────────
 const C = {
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
+  // Brand: navy (structural)
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0A1833',
+  brandBg:      '#F3F5F8',
+  brandBorder:  '#D9DFE8',
+
+  // Accent: orange (buttons + primary actions)
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
+
+  // Semantic
   success:      '#059669',
   successBg:    '#ECFDF5',
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
+  info:         '#0F2347',      // navy — no stray blue
+  infoBg:       '#F3F5F8',
+
+  // Base
   white:        '#FFFFFF',
   black:        '#000000',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
   gray50:       '#FAFAFA',
-  gray100:      '#F5F5F5',
-  gray200:      '#E5E7EB',
+  gray100:      '#F3F5F8',
+  gray200:      '#E4E8EE',
 };
 
 // ─── Loading Overlay ───────────────────────────────────────────────────────
@@ -64,7 +72,7 @@ const LoadingOverlay = ({ visible, message = 'Loading...' }) => {
         <View style={styles.loadingContainer}>
           <View style={styles.loadingSpinner}>
             <Animated.View style={{ transform: [{ rotate: spin }] }}>
-              <Ionicons name="refresh" size={40} color={C.brand} />
+              <Ionicons name="refresh" size={40} color={C.accent} />
             </Animated.View>
           </View>
           <Text style={styles.loadingText}>{message}</Text>
@@ -185,7 +193,7 @@ const LoginScreen = ({ navigation }) => {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
       <Animated.View style={[styles.animatedContainer, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          
+
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoContainer}>
@@ -248,8 +256,8 @@ const LoginScreen = ({ navigation }) => {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Phone Number</Text>
               <View style={[styles.inputContainer, errors.phone && styles.inputError]}>
-                <Ionicons name="call-outline" size={20} color="#666" style={styles.inputIcon} />
-                <TextInput style={styles.input} placeholder="Enter your phone number" value={formData.phone} onChangeText={(text) => handleInputChange('phone', text.replace(/[^0-9]/g, ''))} keyboardType="phone-pad" maxLength={15} editable={!isLoading} autoCapitalize="none" />
+                <Ionicons name="call-outline" size={20} color={C.t3} style={styles.inputIcon} />
+                <TextInput style={styles.input} placeholder="Enter your phone number" placeholderTextColor={C.t3} value={formData.phone} onChangeText={(text) => handleInputChange('phone', text.replace(/[^0-9]/g, ''))} keyboardType="phone-pad" maxLength={15} editable={!isLoading} autoCapitalize="none" />
               </View>
               {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
             </View>
@@ -257,9 +265,9 @@ const LoginScreen = ({ navigation }) => {
             <View style={styles.inputGroup}>
               <View style={styles.passwordHeader}><Text style={styles.label}>Password</Text><TouchableOpacity onPress={handleForgotPassword} disabled={isLoading}><Text style={[styles.forgotPassword, isLoading && styles.disabledText]}>Forgot Password?</Text></TouchableOpacity></View>
               <View style={[styles.inputContainer, errors.password && styles.inputError]}>
-                <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
-                <TextInput style={[styles.input, styles.passwordInput]} placeholder="Enter your password" value={formData.password} onChangeText={(text) => handleInputChange('password', text)} secureTextEntry={!showPassword} editable={!isLoading} autoCapitalize="none" onSubmitEditing={handleLogin} returnKeyType="go" />
-                <TouchableOpacity style={styles.eyeButton} onPress={() => setShowPassword(!showPassword)} disabled={isLoading}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={isLoading ? "#999" : "#666"} /></TouchableOpacity>
+                <Ionicons name="lock-closed-outline" size={20} color={C.t3} style={styles.inputIcon} />
+                <TextInput style={[styles.input, styles.passwordInput]} placeholder="Enter your password" placeholderTextColor={C.t3} value={formData.password} onChangeText={(text) => handleInputChange('password', text)} secureTextEntry={!showPassword} editable={!isLoading} autoCapitalize="none" onSubmitEditing={handleLogin} returnKeyType="go" />
+                <TouchableOpacity style={styles.eyeButton} onPress={() => setShowPassword(!showPassword)} disabled={isLoading}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={isLoading ? C.brandBorder : C.t3} /></TouchableOpacity>
               </View>
               {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
             </View>
@@ -297,35 +305,35 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 40, paddingBottom: 20, alignItems: 'center' },
   logoContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   brandLogo: { width: 60, height: 60, marginRight: 8 },
-  title: { fontSize: 32, fontWeight: 'bold', color: C.brandD, marginBottom: 8 },
+  title: { fontSize: 32, fontWeight: 'bold', color: C.brand, marginBottom: 8 },
   subtitle: { fontSize: 16, color: C.t2, textAlign: 'center' },
 
-  // Vendor Banner
+  // Vendor Banner — orange CTA, navy frame
   vendorBannerWrapper: { marginHorizontal: 20, marginBottom: 24, borderRadius: 20, shadowColor: C.brand, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 10 },
   vendorBanner: { borderRadius: 20, overflow: 'hidden', backgroundColor: C.white, borderWidth: 2, borderColor: C.brand },
-  vendorBannerAccent: { height: 4, backgroundColor: C.brand },
+  vendorBannerAccent: { height: 4, backgroundColor: C.accent },
   vendorBannerContent: { flexDirection: 'row', padding: 16, gap: 14 },
   vendorTextSection: { flex: 1 },
   vendorTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   vendorBannerTitle: { fontSize: 17, fontWeight: '800', color: C.t1 },
-  vendorBadge: { backgroundColor: C.accent, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
+  vendorBadge: { backgroundColor: C.brand, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
   vendorBadgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
   vendorCTAContainer: { backgroundColor: C.brand, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   vendorCTALeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   vendorCTAText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
-  vendorCTASubtext: { color: '#99F6E4', fontSize: 13, fontWeight: '700' },
-  vendorCTARight: { backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
+  vendorCTASubtext: { color: '#FFE8D1', fontSize: 13, fontWeight: '700' },
+  vendorCTARight: { backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
 
   form: { paddingHorizontal: 20 },
   inputGroup: { marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 8 },
+  label: { fontSize: 14, fontWeight: '600', color: C.t1, marginBottom: 8 },
   passwordHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  forgotPassword: { fontSize: 14, color: C.brand, fontWeight: '600' },
-  disabledText: { color: '#999' },
+  forgotPassword: { fontSize: 14, color: C.accent, fontWeight: '600' },
+  disabledText: { color: C.t3 },
   inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.gray100, borderRadius: 12, borderWidth: 1, borderColor: C.gray200, paddingHorizontal: 16 },
   inputError: { borderColor: C.danger, backgroundColor: C.dangerBg },
   inputIcon: { marginRight: 12 },
-  input: { flex: 1, fontSize: 16, color: '#333', paddingVertical: 14 },
+  input: { flex: 1, fontSize: 16, color: C.t1, paddingVertical: 14 },
   passwordInput: { paddingRight: 40 },
   eyeButton: { position: 'absolute', right: 16, padding: 8 },
   errorText: { fontSize: 12, color: C.danger, marginTop: 4, marginLeft: 4 },
@@ -333,29 +341,29 @@ const styles = StyleSheet.create({
   rememberContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 24 },
   checkbox: { width: 20, height: 20, borderRadius: 4, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center', marginRight: 8 },
   checkboxDisabled: { backgroundColor: C.brandBorder },
-  rememberText: { fontSize: 14, color: '#666' },
-  loginButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.brand, borderRadius: 12, paddingVertical: 16, marginBottom: 14 },
-  loginButtonDisabled: { backgroundColor: C.brandBorder },
+  rememberText: { fontSize: 14, color: C.t2 },
+  loginButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.accent, borderRadius: 12, paddingVertical: 16, marginBottom: 14, shadowColor: C.accent, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.28, shadowRadius: 10, elevation: 6 },
+  loginButtonDisabled: { backgroundColor: C.accentBorder, shadowOpacity: 0 },
   buttonLoadingContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   loginButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold', marginRight: 8 },
   dividerContainer: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, marginBottom: 24 },
   divider: { flex: 1, height: 1, backgroundColor: C.gray200 },
-  dividerText: { paddingHorizontal: 16, color: '#666', fontSize: 14 },
+  dividerText: { paddingHorizontal: 16, color: C.t3, fontSize: 14 },
   socialContainer: { paddingHorizontal: 20, marginBottom: 24 },
   socialButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.white, borderRadius: 12, paddingVertical: 14, borderWidth: 1, borderColor: C.gray200, marginBottom: 12 },
   socialButtonDisabled: { backgroundColor: C.gray100, borderColor: C.gray200 },
   socialButtonLoading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  socialButtonText: { fontSize: 16, color: '#333', fontWeight: '500' },
+  socialButtonText: { fontSize: 16, color: C.t1, fontWeight: '500' },
   appleButton: { backgroundColor: '#000000', borderColor: '#000000' },
   appleButtonText: { color: '#FFFFFF' },
   appleIcon: { marginRight: 12 },
   signupLinkContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 8, marginBottom: 16, paddingBottom: 8 },
-  signupLinkText: { fontSize: 16, color: '#666' },
-  signupLink: { fontSize: 16, color: C.brand, fontWeight: 'bold' },
+  signupLinkText: { fontSize: 16, color: C.t2 },
+  signupLink: { fontSize: 16, color: C.accent, fontWeight: 'bold' },
   loadingOverlay: { flex: 1, backgroundColor: 'rgba(255, 255, 255, 0.95)', justifyContent: 'center', alignItems: 'center' },
-  loadingContainer: { backgroundColor: 'white', padding: 30, borderRadius: 15, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84, elevation: 5, minWidth: 200 },
+  loadingContainer: { backgroundColor: 'white', padding: 30, borderRadius: 15, alignItems: 'center', shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 3.84, elevation: 5, minWidth: 200 },
   loadingSpinner: { marginBottom: 15 },
-  loadingText: { fontSize: 16, fontWeight: '600', color: '#333', textAlign: 'center' },
+  loadingText: { fontSize: 16, fontWeight: '600', color: C.t1, textAlign: 'center' },
 });
 
 export default LoginScreen;

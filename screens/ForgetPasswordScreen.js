@@ -15,7 +15,37 @@ import {
   Modal,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { getOTP, verifyOTP, resetPassword } from '../apis/authApi'; // adjust path as needed
+import { getOTP, verifyOTP, resetPassword } from '../apis/authApi';
+
+// ─── Palette ────────────────────────────────────────────────────────────────
+const C = {
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0A1833',
+  brandBg:      '#F3F5F8',
+  brandBorder:  '#D9DFE8',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+};
 
 // ─── Step Config ────────────────────────────────────────────────────────────
 const STEPS = {
@@ -61,7 +91,7 @@ const LoadingOverlay = ({ visible, message = 'Please wait...' }) => {
       <Animated.View style={[styles.loadingOverlay, { opacity: fadeAnim }]}>
         <View style={styles.loadingContainer}>
           <Animated.View style={{ transform: [{ rotate: spin }], marginBottom: 14 }}>
-            <Ionicons name="refresh" size={40} color="#4CAF50" />
+            <Ionicons name="refresh" size={40} color={C.accent} />
           </Animated.View>
           <Text style={styles.loadingText}>{message}</Text>
         </View>
@@ -99,7 +129,7 @@ const StepIndicator = ({ currentStep }) => {
                   <Ionicons
                     name={step.icon}
                     size={16}
-                    color={isActive ? '#fff' : '#bbb'}
+                    color={isActive ? '#fff' : C.t3}
                   />
                 )}
               </View>
@@ -166,18 +196,18 @@ const OTPInput = ({ value, onChange, editable }) => {
 
 // ─── Password Strength ───────────────────────────────────────────────────────
 const getPasswordStrength = (password) => {
-  if (!password) return { score: 0, label: '', color: '#E0E0E0' };
+  if (!password) return { score: 0, label: '', color: C.border };
   let score = 0;
   if (password.length >= 8) score++;
   if (/[A-Z]/.test(password)) score++;
   if (/[0-9]/.test(password)) score++;
   if (/[^A-Za-z0-9]/.test(password)) score++;
   const levels = [
-    { label: '', color: '#E0E0E0' },
-    { label: 'Weak', color: '#F44336' },
-    { label: 'Fair', color: '#FF9800' },
-    { label: 'Good', color: '#FFC107' },
-    { label: 'Strong', color: '#4CAF50' },
+    { label: '', color: C.border },
+    { label: 'Weak', color: C.danger },
+    { label: 'Fair', color: C.accent },
+    { label: 'Good', color: '#CA8A04' },
+    { label: 'Strong', color: C.success },
   ];
   return { score, ...levels[score] };
 };
@@ -195,7 +225,6 @@ const ForgotPasswordScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
 
-  // Slide animation for step transitions
   const slideAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -205,7 +234,6 @@ const ForgotPasswordScreen = ({ navigation }) => {
     ]).start();
   }, [step]);
 
-  // Resend countdown
   useEffect(() => {
     if (resendCooldown <= 0) return;
     const timer = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
@@ -312,7 +340,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
     <Animated.View style={{ transform: [{ translateY: slideAnim }] }}>
       <View style={styles.stepHeader}>
         <View style={styles.stepIconBadge}>
-          <Ionicons name="call-outline" size={28} color="#4CAF50" />
+          <Ionicons name="call-outline" size={28} color={C.brand} />
         </View>
         <Text style={styles.stepTitle}>Forgot Password?</Text>
         <Text style={styles.stepSubtitle}>
@@ -323,10 +351,11 @@ const ForgotPasswordScreen = ({ navigation }) => {
       <View style={styles.inputGroup}>
         <Text style={styles.label}>Phone Number</Text>
         <View style={[styles.inputContainer, errors.phone && styles.inputError]}>
-          <Ionicons name="call-outline" size={20} color="#666" style={styles.inputIcon} />
+          <Ionicons name="call-outline" size={20} color={C.t3} style={styles.inputIcon} />
           <TextInput
             style={styles.input}
             placeholder="Enter your phone number"
+            placeholderTextColor={C.t3}
             value={phone}
             onChangeText={(t) => {
               setPhone(t.replace(/[^0-9]/g, ''));
@@ -342,7 +371,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
         </View>
         {errors.phone && (
           <View style={styles.errorRow}>
-            <Ionicons name="alert-circle-outline" size={14} color="#F44336" />
+            <Ionicons name="alert-circle-outline" size={14} color={C.danger} />
             <Text style={styles.errorText}>{errors.phone}</Text>
           </View>
         )}
@@ -370,7 +399,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
     <Animated.View style={{ transform: [{ translateY: slideAnim }] }}>
       <View style={styles.stepHeader}>
         <View style={styles.stepIconBadge}>
-          <Ionicons name="shield-checkmark-outline" size={28} color="#4CAF50" />
+          <Ionicons name="shield-checkmark-outline" size={28} color={C.brand} />
         </View>
         <Text style={styles.stepTitle}>Enter OTP</Text>
         <Text style={styles.stepSubtitle}>
@@ -382,7 +411,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
       <OTPInput value={otp} onChange={setOtp} editable={!loading} />
       {errors.otp && (
         <View style={[styles.errorRow, { justifyContent: 'center', marginTop: 10 }]}>
-          <Ionicons name="alert-circle-outline" size={14} color="#F44336" />
+          <Ionicons name="alert-circle-outline" size={14} color={C.danger} />
           <Text style={styles.errorText}>{errors.otp}</Text>
         </View>
       )}
@@ -407,8 +436,8 @@ const ForgotPasswordScreen = ({ navigation }) => {
         <Text style={styles.resendPrompt}>Didn't receive a code? </Text>
         <TouchableOpacity onPress={handleResendOTP} disabled={resendCooldown > 0 || loading}>
           <Text style={[styles.resendLink, (resendCooldown > 0 || loading) && styles.resendLinkDisabled]}>
-             {resendCooldown > 0 
-           ? `Resend in ${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, '0')}` 
+             {resendCooldown > 0
+           ? `Resend in ${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, '0')}`
             : 'Resend Code'}
           </Text>
         </TouchableOpacity>
@@ -419,7 +448,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
         onPress={() => { setStep(STEPS.PHONE); setOtp(''); setErrors({}); }}
         disabled={loading}
       >
-        <Ionicons name="chevron-back" size={16} color="#4CAF50" />
+        <Ionicons name="chevron-back" size={16} color={C.accent} />
         <Text style={styles.backLinkText}>Change phone number</Text>
       </TouchableOpacity>
     </Animated.View>
@@ -429,7 +458,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
     <Animated.View style={{ transform: [{ translateY: slideAnim }] }}>
       <View style={styles.stepHeader}>
         <View style={styles.stepIconBadge}>
-          <Ionicons name="lock-closed-outline" size={28} color="#4CAF50" />
+          <Ionicons name="lock-closed-outline" size={28} color={C.brand} />
         </View>
         <Text style={styles.stepTitle}>New Password</Text>
         <Text style={styles.stepSubtitle}>
@@ -441,10 +470,11 @@ const ForgotPasswordScreen = ({ navigation }) => {
       <View style={styles.inputGroup}>
         <Text style={styles.label}>New Password</Text>
         <View style={[styles.inputContainer, errors.newPassword && styles.inputError]}>
-          <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
+          <Ionicons name="lock-closed-outline" size={20} color={C.t3} style={styles.inputIcon} />
           <TextInput
             style={[styles.input, { paddingRight: 50 }]}
             placeholder="Enter new password"
+            placeholderTextColor={C.t3}
             value={newPassword}
             onChangeText={(t) => {
               setNewPassword(t);
@@ -461,13 +491,13 @@ const ForgotPasswordScreen = ({ navigation }) => {
             <Ionicons
               name={showNewPassword ? 'eye-off-outline' : 'eye-outline'}
               size={20}
-              color="#666"
+              color={C.t3}
             />
           </TouchableOpacity>
         </View>
         {errors.newPassword && (
           <View style={styles.errorRow}>
-            <Ionicons name="alert-circle-outline" size={14} color="#F44336" />
+            <Ionicons name="alert-circle-outline" size={14} color={C.danger} />
             <Text style={styles.errorText}>{errors.newPassword}</Text>
           </View>
         )}
@@ -481,7 +511,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
                   key={i}
                   style={[
                     styles.strengthSegment,
-                    { backgroundColor: i <= passwordStrength.score ? passwordStrength.color : '#E0E0E0' },
+                    { backgroundColor: i <= passwordStrength.score ? passwordStrength.color : C.border },
                   ]}
                 />
               ))}
@@ -505,7 +535,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
                 <Ionicons
                   name={hint.rule ? 'checkmark-circle' : 'ellipse-outline'}
                   size={13}
-                  color={hint.rule ? '#4CAF50' : '#bbb'}
+                  color={hint.rule ? C.success : C.t3}
                 />
                 <Text style={[styles.hintText, hint.rule && styles.hintTextMet]}>
                   {hint.text}
@@ -520,10 +550,11 @@ const ForgotPasswordScreen = ({ navigation }) => {
       <View style={styles.inputGroup}>
         <Text style={styles.label}>Confirm Password</Text>
         <View style={[styles.inputContainer, errors.confirmPassword && styles.inputError]}>
-          <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
+          <Ionicons name="lock-closed-outline" size={20} color={C.t3} style={styles.inputIcon} />
           <TextInput
             style={[styles.input, { paddingRight: 50 }]}
             placeholder="Re-enter your password"
+            placeholderTextColor={C.t3}
             value={confirmPassword}
             onChangeText={(t) => {
               setConfirmPassword(t);
@@ -542,20 +573,20 @@ const ForgotPasswordScreen = ({ navigation }) => {
             <Ionicons
               name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
               size={20}
-              color="#666"
+              color={C.t3}
             />
           </TouchableOpacity>
         </View>
         {errors.confirmPassword && (
           <View style={styles.errorRow}>
-            <Ionicons name="alert-circle-outline" size={14} color="#F44336" />
+            <Ionicons name="alert-circle-outline" size={14} color={C.danger} />
             <Text style={styles.errorText}>{errors.confirmPassword}</Text>
           </View>
         )}
         {confirmPassword.length > 0 && newPassword === confirmPassword && (
           <View style={[styles.errorRow, { marginTop: 6 }]}>
-            <Ionicons name="checkmark-circle" size={14} color="#4CAF50" />
-            <Text style={[styles.errorText, { color: '#4CAF50' }]}>Passwords match</Text>
+            <Ionicons name="checkmark-circle" size={14} color={C.success} />
+            <Text style={[styles.errorText, { color: C.success }]}>Passwords match</Text>
           </View>
         )}
       </View>
@@ -615,7 +646,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
           }}
           disabled={loading}
         >
-          <Ionicons name="chevron-back" size={22} color="#1B5E20" />
+          <Ionicons name="chevron-back" size={22} color={C.brand} />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>Reset Password</Text>
         <View style={{ width: 40 }} />
@@ -626,7 +657,6 @@ const ForgotPasswordScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Step Indicator (only for first 3 steps) */}
         {step < STEPS.SUCCESS && (
           <View style={styles.stepIndicatorWrapper}>
             <StepIndicator currentStep={step} />
@@ -657,7 +687,7 @@ const ForgotPasswordScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.white,
   },
   topBar: {
     flexDirection: 'row',
@@ -666,22 +696,22 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'ios' ? 54 : 20,
     paddingBottom: 12,
     paddingHorizontal: 16,
-    backgroundColor: '#fff',
+    backgroundColor: C.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: C.border,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F1F8E9',
+    backgroundColor: C.brandBg,
     justifyContent: 'center',
     alignItems: 'center',
   },
   topBarTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#1B5E20',
+    color: C.brand,
     letterSpacing: 0.2,
   },
   scrollContent: {
@@ -706,43 +736,43 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: C.elev,
     borderWidth: 2,
-    borderColor: '#E0E0E0',
+    borderColor: C.border,
     justifyContent: 'center',
     alignItems: 'center',
   },
   stepCircleActive: {
-    backgroundColor: '#4CAF50',
-    borderColor: '#4CAF50',
-    shadowColor: '#4CAF50',
+    backgroundColor: C.accent,
+    borderColor: C.accent,
+    shadowColor: C.accent,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.35,
     shadowRadius: 6,
     elevation: 4,
   },
   stepCircleCompleted: {
-    backgroundColor: '#2E7D32',
-    borderColor: '#2E7D32',
+    backgroundColor: C.brand,
+    borderColor: C.brand,
   },
   stepLabel: {
     fontSize: 11,
-    color: '#bbb',
+    color: C.t3,
     fontWeight: '600',
   },
   stepLabelActive: {
-    color: '#2E7D32',
+    color: C.brand,
   },
   stepConnector: {
     flex: 1,
     height: 2,
-    backgroundColor: '#E0E0E0',
+    backgroundColor: C.border,
     marginHorizontal: 6,
     marginBottom: 20,
     borderRadius: 1,
   },
   stepConnectorCompleted: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: C.brand,
   },
   content: {
     paddingHorizontal: 24,
@@ -757,30 +787,30 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: '#F1F8E9',
+    backgroundColor: C.brandBg,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
     borderWidth: 2,
-    borderColor: '#C8E6C9',
+    borderColor: C.brandBorder,
   },
   stepTitle: {
     fontSize: 26,
     fontWeight: '800',
-    color: '#1B5E20',
+    color: C.brand,
     marginBottom: 8,
     textAlign: 'center',
   },
   stepSubtitle: {
     fontSize: 15,
-    color: '#777',
+    color: C.t2,
     textAlign: 'center',
     lineHeight: 22,
     paddingHorizontal: 8,
   },
   phoneHighlight: {
     fontWeight: '700',
-    color: '#2E7D32',
+    color: C.brand,
   },
   inputGroup: {
     marginBottom: 20,
@@ -788,21 +818,21 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: C.t1,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5F5',
+    backgroundColor: C.elev,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: C.border,
     paddingHorizontal: 16,
   },
   inputError: {
-    borderColor: '#F44336',
-    backgroundColor: '#FFF5F5',
+    borderColor: C.danger,
+    backgroundColor: C.dangerBg,
   },
   inputIcon: {
     marginRight: 12,
@@ -810,7 +840,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#333',
+    color: C.t1,
     paddingVertical: 14,
   },
   eyeButton: {
@@ -826,25 +856,25 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-    color: '#F44336',
+    color: C.danger,
   },
   primaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4CAF50',
+    backgroundColor: C.accent,
     borderRadius: 12,
     paddingVertical: 16,
     marginTop: 8,
     gap: 8,
-    shadowColor: '#4CAF50',
+    shadowColor: C.accent,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 4,
   },
   primaryButtonDisabled: {
-    backgroundColor: '#A5D6A7',
+    backgroundColor: C.accentBorder,
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -866,20 +896,20 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#E0E0E0',
-    backgroundColor: '#F5F5F5',
+    borderColor: C.border,
+    backgroundColor: C.elev,
     justifyContent: 'center',
     alignItems: 'center',
   },
   otpBoxFilled: {
-    borderColor: '#4CAF50',
-    backgroundColor: '#F1F8E9',
+    borderColor: C.brand,
+    backgroundColor: C.brandBg,
   },
   otpBoxActive: {
-    borderColor: '#4CAF50',
+    borderColor: C.accent,
     borderWidth: 2,
-    backgroundColor: '#fff',
-    shadowColor: '#4CAF50',
+    backgroundColor: C.white,
+    shadowColor: C.accent,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -888,7 +918,7 @@ const styles = StyleSheet.create({
   otpDigit: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#1B5E20',
+    color: C.brand,
   },
   otpHiddenInput: {
     position: 'absolute',
@@ -904,15 +934,15 @@ const styles = StyleSheet.create({
   },
   resendPrompt: {
     fontSize: 14,
-    color: '#777',
+    color: C.t2,
   },
   resendLink: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#4CAF50',
+    color: C.accent,
   },
   resendLinkDisabled: {
-    color: '#bbb',
+    color: C.t3,
   },
   backLinkRow: {
     flexDirection: 'row',
@@ -923,7 +953,7 @@ const styles = StyleSheet.create({
   },
   backLinkText: {
     fontSize: 14,
-    color: '#4CAF50',
+    color: C.accent,
     fontWeight: '600',
   },
   // Password strength
@@ -960,10 +990,10 @@ const styles = StyleSheet.create({
   },
   hintText: {
     fontSize: 12,
-    color: '#bbb',
+    color: C.t3,
   },
   hintTextMet: {
-    color: '#4CAF50',
+    color: C.success,
   },
   // Success
   successContainer: {
@@ -975,21 +1005,21 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 55,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: C.successBg,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 28,
     borderWidth: 3,
-    borderColor: '#C8E6C9',
+    borderColor: C.successBorder,
   },
   successIconInner: {
     width: 78,
     height: 78,
     borderRadius: 39,
-    backgroundColor: '#4CAF50',
+    backgroundColor: C.success,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#4CAF50',
+    shadowColor: C.success,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4,
     shadowRadius: 10,
@@ -998,13 +1028,13 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: 30,
     fontWeight: '800',
-    color: '#1B5E20',
+    color: C.brand,
     marginBottom: 12,
     textAlign: 'center',
   },
   successSubtitle: {
     fontSize: 16,
-    color: '#777',
+    color: C.t2,
     textAlign: 'center',
     lineHeight: 24,
     marginBottom: 36,
@@ -1018,11 +1048,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: C.white,
     padding: 30,
     borderRadius: 16,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: C.brand,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 10,
@@ -1032,7 +1062,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#333',
+    color: C.t1,
     textAlign: 'center',
   },
 });

@@ -91,10 +91,10 @@ const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 export const navigationRef = createNavigationContainerRef();
 
-const TAB_ACTIVE_COLOR   = '#0D9488';
-const TAB_INACTIVE_COLOR = '#94A3B8';
-const TAB_BADGE_COLOR    = '#DC2626';
-const TAB_BAR_BORDER     = '#E2E8F0';
+const TAB_ACTIVE_COLOR   = '#EA580C';  // orange, like the active tab in your mockup
+const TAB_INACTIVE_COLOR = '#7D8797';  // soft grey-blue
+const TAB_BADGE_COLOR    = '#DC2626';  // red, for unread and cart counts
+const TAB_BAR_BORDER     = '#E4E8EE';  // cool light grey
 
 // ───────────────────────────────────────────────────
 // GUEST TAB NAVIGATOR

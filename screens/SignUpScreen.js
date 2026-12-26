@@ -20,30 +20,39 @@ const BrandLogo = require('../assets/cedimart_logo.png');
 
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy / Orange / White Palette ─────────────────────────────────────────
 const C = {
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
+  // Brand: navy (structural)
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0A1833',
+  brandBg:      '#F3F5F8',
+  brandDim:     '#F3F5F8',
+  brandBorder:  '#D9DFE8',
+
+  // Accent: orange (buttons + primary actions)
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
+
+  // Semantic
   success:      '#059669',
   successBg:    '#ECFDF5',
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
+  info:         '#0F2347',      // navy — no stray blue
+  infoBg:       '#F3F5F8',
+
+  // Base
   white:        '#FFFFFF',
   black:        '#000000',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
   gray50:       '#FAFAFA',
-  gray100:      '#F5F5F5',
-  gray200:      '#E5E7EB',
+  gray100:      '#F3F5F8',
+  gray200:      '#E4E8EE',
 };
 
 const SignUpScreen = ({ navigation }) => {
@@ -196,11 +205,11 @@ const SignUpScreen = ({ navigation }) => {
   const handleInputChange = (field, value) => { setFormData(prev => ({ ...prev, [field]: value })); if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' })); };
 
   return (
-    
+
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container} keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}>
       <Animated.View style={[styles.animatedContainer, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
         <ScrollView ref={scrollViewRef} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-          
+
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoContainer}><Image source={BrandLogo} style={styles.brandLogo} resizeMode="contain" /></View>
@@ -232,10 +241,10 @@ const SignUpScreen = ({ navigation }) => {
 
           <View style={styles.dividerContainer}><View style={styles.divider} /><Text style={styles.dividerText}> For Buyers </Text><View style={styles.divider} /></View>
 
-          {/*  Prominent Terms Agreement — placed before social buttons */}
+          {/* Prominent Terms Agreement — placed before social buttons */}
           <View style={styles.termsAgreementCard}>
-            <TouchableOpacity 
-              style={styles.termsCheckRow} 
+            <TouchableOpacity
+              style={styles.termsCheckRow}
               onPress={() => setAgreedToTerms(!agreedToTerms)}
               disabled={isLoading}
               activeOpacity={0.7}
@@ -280,16 +289,16 @@ const SignUpScreen = ({ navigation }) => {
               <View style={[styles.nameInputGroup, { marginRight: 8 }]}>
                 <Text style={styles.label}>First Name</Text>
                 <View style={[styles.inputContainer, errors.firstName && styles.inputError]}>
-                  <Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} />
-                  <TextInput style={styles.input} placeholder="John" value={formData.firstName} onChangeText={(text) => handleInputChange('firstName', text)} autoCapitalize="words" editable={!isLoading} maxLength={30} returnKeyType="next" blurOnSubmit={false} />
+                  <Ionicons name="person-outline" size={20} color={C.t3} style={styles.inputIcon} />
+                  <TextInput style={styles.input} placeholder="John" placeholderTextColor={C.t3} value={formData.firstName} onChangeText={(text) => handleInputChange('firstName', text)} autoCapitalize="words" editable={!isLoading} maxLength={30} returnKeyType="next" blurOnSubmit={false} />
                 </View>
                 {errors.firstName && <Text style={styles.errorText}>{errors.firstName}</Text>}
               </View>
               <View style={[styles.nameInputGroup, { marginLeft: 8 }]}>
                 <Text style={styles.label}>Last Name</Text>
                 <View style={[styles.inputContainer, errors.lastName && styles.inputError]}>
-                  <Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} />
-                  <TextInput style={styles.input} placeholder="Doe" value={formData.lastName} onChangeText={(text) => handleInputChange('lastName', text)} autoCapitalize="words" editable={!isLoading} maxLength={30} returnKeyType="next" />
+                  <Ionicons name="person-outline" size={20} color={C.t3} style={styles.inputIcon} />
+                  <TextInput style={styles.input} placeholder="Doe" placeholderTextColor={C.t3} value={formData.lastName} onChangeText={(text) => handleInputChange('lastName', text)} autoCapitalize="words" editable={!isLoading} maxLength={30} returnKeyType="next" />
                 </View>
                 {errors.lastName && <Text style={styles.errorText}>{errors.lastName}</Text>}
               </View>
@@ -298,8 +307,8 @@ const SignUpScreen = ({ navigation }) => {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Phone Number</Text>
               <View style={[styles.inputContainer, errors.phone && styles.inputError]}>
-                <Ionicons name="call-outline" size={20} color="#666" style={styles.inputIcon} />
-                <TextInput style={styles.input} placeholder="e.g., 0541234567" value={formData.phone} onChangeText={(text) => handleInputChange('phone', text.replace(/[^0-9]/g, ''))} keyboardType="phone-pad" maxLength={15} editable={!isLoading} returnKeyType="next" blurOnSubmit={false} />
+                <Ionicons name="call-outline" size={20} color={C.t3} style={styles.inputIcon} />
+                <TextInput style={styles.input} placeholder="e.g., 0541234567" placeholderTextColor={C.t3} value={formData.phone} onChangeText={(text) => handleInputChange('phone', text.replace(/[^0-9]/g, ''))} keyboardType="phone-pad" maxLength={15} editable={!isLoading} returnKeyType="next" blurOnSubmit={false} />
               </View>
               {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
             </View>
@@ -307,20 +316,20 @@ const SignUpScreen = ({ navigation }) => {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Password</Text>
               <View style={[styles.inputContainer, errors.password && styles.inputError]}>
-                <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
-                <TextInput style={[styles.input, styles.passwordInput]} placeholder="••••••••" value={formData.password} onChangeText={(text) => handleInputChange('password', text)} secureTextEntry={!showPassword} editable={!isLoading} returnKeyType="next" blurOnSubmit={false} />
-                <TouchableOpacity style={styles.eyeButton} onPress={() => setShowPassword(!showPassword)} disabled={isLoading}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={isLoading ? "#999" : "#666"} /></TouchableOpacity>
+                <Ionicons name="lock-closed-outline" size={20} color={C.t3} style={styles.inputIcon} />
+                <TextInput style={[styles.input, styles.passwordInput]} placeholder="••••••••" placeholderTextColor={C.t3} value={formData.password} onChangeText={(text) => handleInputChange('password', text)} secureTextEntry={!showPassword} editable={!isLoading} returnKeyType="next" blurOnSubmit={false} />
+                <TouchableOpacity style={styles.eyeButton} onPress={() => setShowPassword(!showPassword)} disabled={isLoading}><Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={isLoading ? C.brandBorder : C.t3} /></TouchableOpacity>
               </View>
               {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
-              <View style={styles.passwordHintContainer}><Ionicons name="information-circle-outline" size={14} color="#666" /><Text style={styles.hintText}>Must be at least 6 characters long</Text></View>
+              <View style={styles.passwordHintContainer}><Ionicons name="information-circle-outline" size={14} color={C.t3} /><Text style={styles.hintText}>Must be at least 6 characters long</Text></View>
             </View>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Confirm Password</Text>
               <View style={[styles.inputContainer, errors.confirmPassword && styles.inputError]}>
-                <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
-                <TextInput style={[styles.input, styles.passwordInput]} placeholder="••••••••" value={formData.confirmPassword} onChangeText={(text) => handleInputChange('confirmPassword', text)} secureTextEntry={!showConfirmPassword} editable={!isLoading} returnKeyType="done" onSubmitEditing={() => { if (!isLoading) handleSignUp(); }} />
-                <TouchableOpacity style={styles.eyeButton} onPress={() => setShowConfirmPassword(!showConfirmPassword)} disabled={isLoading}><Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={20} color={isLoading ? "#999" : "#666"} /></TouchableOpacity>
+                <Ionicons name="lock-closed-outline" size={20} color={C.t3} style={styles.inputIcon} />
+                <TextInput style={[styles.input, styles.passwordInput]} placeholder="••••••••" placeholderTextColor={C.t3} value={formData.confirmPassword} onChangeText={(text) => handleInputChange('confirmPassword', text)} secureTextEntry={!showConfirmPassword} editable={!isLoading} returnKeyType="done" onSubmitEditing={() => { if (!isLoading) handleSignUp(); }} />
+                <TouchableOpacity style={styles.eyeButton} onPress={() => setShowConfirmPassword(!showConfirmPassword)} disabled={isLoading}><Ionicons name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} size={20} color={isLoading ? C.brandBorder : C.t3} /></TouchableOpacity>
               </View>
               {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
             </View>
@@ -344,7 +353,7 @@ const SignUpScreen = ({ navigation }) => {
         loadingText={googleLoading ? "Creating account with Google..." : appleLoading ? "Creating account with Apple..." : loading ? "Creating your account..." : "Please wait..."}
         subText={googleLoading ? "Setting up your CediMart account..." : appleLoading ? "Setting up your CediMart account..." : loading ? "We're creating your account..." : "Processing your request..."}
         icon={googleLoading ? "logo-google" : appleLoading ? "logo-apple" : "person-add"}
-        iconColor={googleLoading ? "#DB4437" : appleLoading ? "#000000" : C.brand}
+        iconColor={googleLoading ? "#DB4437" : appleLoading ? "#000000" : C.accent}
         backgroundColor="rgba(255, 255, 255, 0.98)"
       />
     <SupportFAB />
@@ -360,28 +369,28 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 40, paddingBottom: 20, alignItems: 'center' },
   logoContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   brandLogo: { width: 60, height: 60, marginRight: 8 },
-  title: { fontSize: 32, fontWeight: 'bold', color: C.brandD, marginBottom: 8, textAlign: 'center' },
+  title: { fontSize: 32, fontWeight: 'bold', color: C.brand, marginBottom: 8, textAlign: 'center' },
   subtitle: { fontSize: 16, color: C.t2, textAlign: 'center' },
 
-  // Vendor Banner
+  // Vendor Banner — orange CTA, navy frame (matches Login screen)
   vendorBannerWrapper: { marginHorizontal: 20, marginBottom: 20, borderRadius: 20, shadowColor: C.brand, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 16, elevation: 10 },
   vendorBanner: { borderRadius: 20, overflow: 'hidden', backgroundColor: C.white, borderWidth: 2, borderColor: C.brand },
-  vendorBannerAccent: { height: 4, backgroundColor: C.brand },
+  vendorBannerAccent: { height: 4, backgroundColor: C.accent },
   vendorBannerContent: { flexDirection: 'row', padding: 16, gap: 14 },
   vendorTextSection: { flex: 1 },
   vendorTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   vendorBannerTitle: { fontSize: 17, fontWeight: '800', color: C.t1 },
-  vendorBadge: { backgroundColor: C.accent, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
+  vendorBadge: { backgroundColor: C.brand, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
   vendorBadgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
   vendorCTAContainer: { backgroundColor: C.brand, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   vendorCTALeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   vendorCTAText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
-  vendorCTASubtext: { color: '#99F6E4', fontSize: 13, fontWeight: '700' },
-  vendorCTARight: { backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
+  vendorCTASubtext: { color: '#FFE8D1', fontSize: 13, fontWeight: '700' },
+  vendorCTARight: { backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
 
-  // Terms Agreement Card
+  // Terms Agreement Card — navy tint (supporting info, not a CTA)
   termsAgreementCard: {
-    backgroundColor: C.brandDim,
+    backgroundColor: C.brandBg,
     borderRadius: 14,
     padding: 16,
     marginHorizontal: 20,
@@ -420,7 +429,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   termsLink: {
-    color: C.brand,
+    color: C.accent,
     fontWeight: '700',
   },
   termsError: {
@@ -443,36 +452,36 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', marginBottom: 20 },
   nameInputGroup: { flex: 1 },
   inputGroup: { marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 8 },
+  label: { fontSize: 14, fontWeight: '600', color: C.t1, marginBottom: 8 },
   inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.gray100, borderRadius: 12, borderWidth: 1, borderColor: C.gray200, paddingHorizontal: 16 },
   inputError: { borderColor: C.danger, backgroundColor: C.dangerBg },
   inputIcon: { marginRight: 12 },
-  input: { flex: 1, fontSize: 16, color: '#333', paddingVertical: 14 },
+  input: { flex: 1, fontSize: 16, color: C.t1, paddingVertical: 14 },
   passwordInput: { paddingRight: 40 },
   eyeButton: { position: 'absolute', right: 16, padding: 8 },
   errorText: { fontSize: 12, color: C.danger, marginTop: 4, marginLeft: 4 },
   passwordHintContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 6, marginLeft: 4 },
-  hintText: { fontSize: 12, color: '#666', marginLeft: 6 },
-  signUpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.brand, borderRadius: 12, paddingVertical: 16, marginBottom: 24, shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 3 },
-  signUpButtonDisabled: { backgroundColor: C.brandBorder, shadowOpacity: 0.1 },
+  hintText: { fontSize: 12, color: C.t3, marginLeft: 6 },
+  signUpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.accent, borderRadius: 12, paddingVertical: 16, marginBottom: 24, shadowColor: C.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 3 },
+  signUpButtonDisabled: { backgroundColor: C.accentBorder, shadowOpacity: 0 },
   signUpButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: 'bold', marginRight: 8 },
   buttonLoadingContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   dividerContainer: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, marginBottom: 24 },
   divider: { flex: 1, height: 1, backgroundColor: C.gray200 },
-  dividerText: { paddingHorizontal: 12, color: '#666', fontSize: 13, fontWeight: '500', backgroundColor: C.white },
+  dividerText: { paddingHorizontal: 12, color: C.t3, fontSize: 13, fontWeight: '500', backgroundColor: C.white },
   socialContainer: { paddingHorizontal: 20, marginBottom: 20 },
-  socialButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.white, borderRadius: 12, paddingVertical: 14, borderWidth: 1, borderColor: C.gray200, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 },
+  socialButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.white, borderRadius: 12, paddingVertical: 14, borderWidth: 1, borderColor: C.gray200, shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 },
   googleLogo: { width: 20, height: 20, marginRight: 12 },
   socialButtonDisabled: { backgroundColor: C.gray100, borderColor: C.gray200 },
   socialButtonLoading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  socialButtonText: { fontSize: 16, color: '#333', fontWeight: '500' },
+  socialButtonText: { fontSize: 16, color: C.t1, fontWeight: '500' },
   appleButton: { backgroundColor: '#000000', borderColor: '#000000', marginTop: 12 },
   appleButtonText: { color: '#FFFFFF' },
   appleIcon: { marginRight: 12 },
   loginLinkContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
-  loginLinkText: { fontSize: 16, color: '#666' },
-  loginLink: { fontSize: 16, color: C.brand, fontWeight: 'bold' },
-  disabledText: { color: '#999' },
+  loginLinkText: { fontSize: 16, color: C.t2 },
+  loginLink: { fontSize: 16, color: C.accent, fontWeight: 'bold' },
+  disabledText: { color: C.t3 },
 });
 
 export default SignUpScreen;

@@ -7,27 +7,42 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-// ─── Teal + Coral Palette (unchanged) ──────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
   info:         '#0284C7',
   infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
   white:        '#FFFFFF',
   black:        '#000000',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
 };
 
 const AboutScreen = ({ navigation }) => {
@@ -131,7 +146,7 @@ const AboutScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar backgroundColor={C.brandD} barStyle="light-content" />
+      <StatusBar backgroundColor={C.brand} barStyle="light-content" />
 
       {/* Header */}
       <View style={styles.topBar}>
@@ -206,7 +221,7 @@ const AboutScreen = ({ navigation }) => {
                 <Ionicons
                   name={expandedSection === section.id ? 'chevron-up' : 'chevron-down'}
                   size={20}
-                  color="#666"
+                  color={C.t2}
                 />
               </TouchableOpacity>
               {expandedSection === section.id && (
@@ -301,7 +316,7 @@ const AboutScreen = ({ navigation }) => {
         {/* Footer */}
         <View style={styles.footer}>
           <View style={styles.footerBrand}>
-            <Ionicons name="storefront" size={16} color={C.brandBorder} />
+            <Ionicons name="storefront" size={16} color={C.t3} />
             <Text style={styles.footerBrandText}>CediMart</Text>
           </View>
           <Text style={styles.footerText}>© 2024-2026 CediMart. All rights reserved.</Text>
@@ -314,7 +329,7 @@ const AboutScreen = ({ navigation }) => {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: C.bg },
   topBar: {
     backgroundColor: C.brand,
     flexDirection: 'row',
@@ -354,7 +369,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   appName: { fontSize: 28, fontWeight: '800', color: '#FFFFFF', marginBottom: 4, textAlign: 'center' },
-  appTagline: { fontSize: 15, color: '#99F6E4', textAlign: 'center', marginBottom: 12 },
+  appTagline: { fontSize: 15, color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginBottom: 12 },
   versionBadge: {
     backgroundColor: 'rgba(255,255,255,0.18)',
     paddingHorizontal: 12,
@@ -370,7 +385,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingVertical: 24,
     paddingHorizontal: 16,
-    backgroundColor: C.white,
+    backgroundColor: C.surface,
     marginHorizontal: 16,
     marginTop: -20,
     borderRadius: 16,
@@ -381,13 +396,13 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   statItem: { alignItems: 'center', width: '45%', marginBottom: 16 },
-  statValue: { fontSize: 22, fontWeight: '700', color: C.brand, marginTop: 8, marginBottom: 2 },
+  statValue: { fontSize: 22, fontWeight: '800', color: C.brand, marginTop: 8, marginBottom: 2 },
   statLabel: { fontSize: 12, color: C.t2, textAlign: 'center' },
 
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: C.brandD,
+    fontWeight: '800',
+    color: C.brand,
     marginBottom: 14,
     marginLeft: 4,
   },
@@ -397,7 +412,7 @@ const styles = StyleSheet.create({
   featuresScroll: { paddingRight: 20 },
   featureCard: {
     width: 180,
-    backgroundColor: C.white,
+    backgroundColor: C.surface,
     borderRadius: 16,
     padding: 16,
     marginRight: 12,
@@ -406,6 +421,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 3,
+    borderWidth: 1,
+    borderColor: C.border,
   },
   featureIconContainer: {
     width: 52,
@@ -421,7 +438,7 @@ const styles = StyleSheet.create({
 
   // Story accordion
   storyContainer: {
-    backgroundColor: C.white,
+    backgroundColor: C.surface,
     marginTop: 16,
     marginHorizontal: 16,
     paddingVertical: 4,
@@ -432,8 +449,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 3,
+    borderWidth: 1,
+    borderColor: C.border,
   },
-  storyItem: { borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  storyItem: { borderBottomWidth: 1, borderBottomColor: C.border },
   storyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -443,7 +462,7 @@ const styles = StyleSheet.create({
   storyTitle: { fontSize: 16, fontWeight: '600', color: C.t1 },
   storyContent: {
     fontSize: 14,
-    color: '#555',
+    color: C.t2,
     lineHeight: 22,
     paddingBottom: 16,
     paddingRight: 8,
@@ -462,7 +481,7 @@ const styles = StyleSheet.create({
   citiesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   cityCard: {
     width: '23%',
-    backgroundColor: C.white,
+    backgroundColor: C.surface,
     borderRadius: 14,
     padding: 12,
     alignItems: 'center',
@@ -471,6 +490,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: C.border,
   },
   cityIconWrap: {
     width: 36,
@@ -482,7 +503,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   cityCode: { fontSize: 11.5, fontWeight: '800', color: C.brand, marginBottom: 2, textAlign: 'center' },
-  cityName: { fontSize: 9, color: '#888', textAlign: 'center', lineHeight: 12 },
+  cityName: { fontSize: 9, color: C.t3, textAlign: 'center', lineHeight: 12 },
   citiesMore: {
     fontSize: 12,
     color: C.t3,
@@ -493,7 +514,7 @@ const styles = StyleSheet.create({
 
   // Legal
   legalContainer: {
-    backgroundColor: C.white,
+    backgroundColor: C.surface,
     marginTop: 16,
     marginHorizontal: 16,
     paddingHorizontal: 16,
@@ -503,6 +524,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 3,
+    borderWidth: 1,
+    borderColor: C.border,
   },
   legalLink: {
     flexDirection: 'row',
@@ -510,7 +533,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: C.border,
   },
   legalLinkLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   legalLinkText: { fontSize: 15, color: C.t1, fontWeight: '500' },
@@ -519,7 +542,7 @@ const styles = StyleSheet.create({
   contactCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: C.white,
+    backgroundColor: C.surface,
     marginHorizontal: 16,
     marginTop: 16,
     padding: 16,
@@ -543,13 +566,13 @@ const styles = StyleSheet.create({
   },
   contactInfo: { flex: 1 },
   contactTitle: { fontSize: 16, fontWeight: '700', color: C.brand },
-  contactSub: { fontSize: 13, color: '#888', marginTop: 2 },
+  contactSub: { fontSize: 13, color: C.t3, marginTop: 2 },
 
   // Footer
   footer: { alignItems: 'center', paddingVertical: 28, marginTop: 12, gap: 6 },
   footerBrand: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   footerBrandText: { fontSize: 14, fontWeight: '700', color: C.t3 },
-  footerText: { fontSize: 12, color: '#999', textAlign: 'center' },
+  footerText: { fontSize: 12, color: C.t3, textAlign: 'center' },
   footerTagline: { fontSize: 11, color: C.t3, marginTop: 2 },
 });
 

@@ -1,4 +1,6 @@
-// src/components/ProductCard.js (updated for grid layout)
+// src/components/ProductCard.js
+// Self-contained, universally reusable product card.
+// Own styles + own ConditionBadge. No dependency on any screen's stylesheet.
 import React from 'react';
 import {
   View,
@@ -10,509 +12,537 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { CATEGORY_CONFIG, CONDITION_LABELS } from '../data/General';
 
 const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 48) / 2; // 2 cards per row with padding
 
+// Grid math: productsGrid uses 16px horizontal padding + 10px gap between
+// columns (matches home.js). Override with `cardWidth` prop if a screen's
+// grid uses different spacing.
+const DEFAULT_CARD_WIDTH = (width - 42) / 2;
+
+// ─── Brand palette (Navy + Orange) ───────────────────────────────────────────
+const C = {
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
+};
+
+// ─── Condition Badge (exported so screens can reuse it) ──────────────────────
+export const ConditionBadge = ({ condition }) => {
+  const cfg = CONDITION_LABELS[condition] || { label: condition, color: C.t2, bg: C.elev };
+  return (
+    <View style={[styles.conditionBadge, { backgroundColor: cfg.bg }]}>
+      <Text style={[styles.conditionBadgeText, { color: cfg.color }]}>{cfg.label}</Text>
+    </View>
+  );
+};
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+// Resolves a display string from the new `location: { city, area }` shape.
+// Falls back gracefully if only one field is present, or if `location` is
+// missing entirely (legacy products that still only have `campus`).
+const resolveLocation = (product) => {
+  const loc = product?.location;
+  const city = loc?.city?.trim?.();
+  const area = loc?.area?.trim?.();
+  if (city && area) return { primary: `${city}`, secondary: area };
+  if (city) return { primary: city, secondary: null };
+  if (area) return { primary: area, secondary: null };
+  // Legacy fallback so old products with `campus` still show something.
+  if (product?.campus) return { primary: product.campus, secondary: null };
+  return null;
+};
+
+// Resolves a display name for the vendor. Prefers `storeName`, falls back
+// to `name`. Returns null if the vendor is missing or has neither field, so
+// the caller can skip rendering the row entirely.
+const resolveVendorName = (product) => {
+  const v = product?.vendor;
+  if (!v) return null;
+  const store = v.storeName?.trim?.();
+  const name = v.name?.trim?.();
+  return store || name || null;
+};
+
+// ─── Product Card ────────────────────────────────────────────────────────────
 const ProductCard = ({
   product,
+
+  // Navigation / cart callbacks
   onPress,
   onAddToCart,
-  quantityInCart = 0,
   onIncrease,
   onDecrease,
-  isInCart = false,
+
+  // Cart state — either naming convention works
+  isAdding = false,
   loading = false,
-  isGrid = false, // New prop for grid layout
+  isInCart = false,
+  quantityInCart = 0,
+
+  // Layout
+  isGrid = true,          // reserved; card is grid-styled
+  cardWidth,              // optional override of the default grid width
+  compact = false,        // smaller image + tighter body for dense lists
 }) => {
-  const isOutOfStock = (product.stock || product.countInStock) <= 0;
+  const imageUri = product.images?.[0];
+  const catCfg = CATEGORY_CONFIG[product.category] || CATEGORY_CONFIG.other;
+  const location = resolveLocation(product);
+  const vendorName = resolveVendorName(product);
 
-  if (isGrid) {
-    // Grid layout version
-    return (
-      <TouchableOpacity 
-        style={[styles.gridContainer, { width: CARD_WIDTH }]} 
-        onPress={onPress} 
-        activeOpacity={0.7}
-      >
-        {/* Product Image */}
-        <View style={styles.gridImageContainer}>
-          <Image
-            source={{ uri: product.images?.[0] || product.image || 'https://via.placeholder.com/150' }}
-            style={styles.gridImage}
-            resizeMode="cover"
-          />
-          
-          {/* Out of Stock Overlay */}
-          {isOutOfStock && (
-            <View style={styles.gridOutOfStockOverlay}>
-              <Text style={styles.gridOutOfStockText}>Out of Stock</Text>
-            </View>
-          )}
-          
-          {/* Low Stock Badge */}
-          {!isOutOfStock && product.countInStock <= 10 && (
-            <View style={styles.lowStockBadge}>
-              <Text style={styles.lowStockText}>Low Stock</Text>
-            </View>
-          )}
-        </View>
+  // Stock — supports both `stock` and `countInStock`.
+  const stockValue = product.stock ?? product.countInStock;
+  const isOutOfStock = typeof stockValue === 'number' && stockValue <= 0;
+  const isLowStock = !isOutOfStock && typeof stockValue === 'number' && stockValue <= 10;
 
-        {/* Product Info */}
-        <View style={styles.gridInfoContainer}>
-          <Text style={styles.gridName} numberOfLines={1}>
-            {product.name}
-          </Text>
-          
-          <Text style={styles.gridCategory} numberOfLines={1}>
-            {product.category}
-          </Text>
-          
-          <View style={styles.gridPriceRow}>
-            <Text style={styles.gridPrice}>
-              GH₵ {typeof product.price === 'number' ? product.price.toFixed(2) : product.price}
-            </Text>
-            <Text style={styles.gridUnit}>/{product.unit || 'piece'}</Text>
-          </View>
+  // Discount — same logic as HomeScreen's inline card.
+  const discountInfo = product.discountInfo;
+  const hasActiveDiscount = discountInfo?.isOnSale &&
+    (!discountInfo.discountStartDate || new Date(discountInfo.discountStartDate) <= Date.now()) &&
+    (!discountInfo.discountEndDate || new Date(discountInfo.discountEndDate) >= Date.now());
 
-          {/* Add to Cart or Quantity Controls */}
-          <View style={styles.gridActionContainer}>
-            {isInCart ? (
-              <View style={styles.gridQuantityControls}>
-                <TouchableOpacity
-                  style={[styles.gridQuantityButton, (loading || quantityInCart <= 1) && styles.gridButtonDisabled]}
-                  onPress={onDecrease}
-                  disabled={loading || quantityInCart <= 1}
-                >
-                  <Ionicons 
-                    name="remove" 
-                    size={16} 
-                    color={loading || quantityInCart <= 1 ? "#CCCCCC" : "#2E7D32"} 
-                  />
-                </TouchableOpacity>
-                
-                <View style={styles.gridQuantityDisplay}>
-                  {loading ? (
-                    <ActivityIndicator size="small" color="#4CAF50" />
-                  ) : (
-                    <Text style={styles.gridQuantityText}>{quantityInCart}</Text>
-                  )}
-                </View>
-                
-                <TouchableOpacity
-                  style={[styles.gridQuantityButton, (loading || isOutOfStock) && styles.gridButtonDisabled]}
-                  onPress={onIncrease}
-                  disabled={loading || isOutOfStock}
-                >
-                  <Ionicons 
-                    name="add" 
-                    size={16} 
-                    color={loading || isOutOfStock ? "#CCCCCC" : "#2E7D32"} 
-                  />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <TouchableOpacity
-                style={[styles.gridAddButton, (loading || isOutOfStock) && styles.gridAddButtonDisabled]}
-                onPress={onAddToCart}
-                disabled={loading || isOutOfStock}
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <>
-                    <Ionicons 
-                      name={isOutOfStock ? "close-circle" : "add"} 
-                      size={16} 
-                      color="#FFFFFF" 
-                    />
-                    <Text style={styles.gridAddButtonText}>
-                      {isOutOfStock ? 'Out of Stock' : 'Add'}
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  }
+  const currentPrice = Number(product.price);
+  const originalPrice = discountInfo?.originalPrice;
+  const discountPercentage = hasActiveDiscount
+    ? (discountInfo?.discountPercentage ??
+        (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0))
+    : 0;
 
-  // Original list layout (kept for backward compatibility)
+  const showSpinner = isAdding || loading;
+  const qty = quantityInCart || 0;
+  const inCart = isInCart || qty > 0;
+  const widthStyle = cardWidth ? { width: cardWidth } : null;
+
+  // ── Cart handlers ──────────────────────────────────────────────────────
+  const handleAdd = () => {
+    if (onAddToCart) onAddToCart(product);
+    else if (onIncrease) onIncrease(product);
+  };
+  const handleIncrease = () => {
+    if (onIncrease) onIncrease(product);
+    else if (onAddToCart) onAddToCart(product);
+  };
+  const handleDecrease = () => {
+    if (onDecrease) onDecrease(product);
+  };
+
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.7}>
-      {/* Original list layout code remains the same */}
-      <Image
-        source={{ uri: product.images?.[0] || product.image || 'https://via.placeholder.com/150' }}
-        style={styles.image}
-        resizeMode="cover"
-      />
-
-      {isOutOfStock && (
-        <View style={styles.outOfStockBadge}>
-          <Text style={styles.outOfStockText}>Out of Stock</Text>
-        </View>
-      )}
-
-      <View style={styles.rightContainer}>
-        <View style={styles.infoContainer}>
-          <Text style={styles.name} numberOfLines={1}>
-            {product.name}
-          </Text>
-          
-          <Text style={styles.category} numberOfLines={1}>
-            {product.category}
-          </Text>
-          
-          <View style={styles.priceRow}>
-            <Text style={styles.price}>GH₵ {product.price.toFixed(2)}</Text>
-            {product.originalPrice && (
-              <Text style={styles.originalPrice}>GH₵ {product.originalPrice.toFixed(2)}</Text>
-            )}
-            <Text style={styles.unit}>/{product.unit || 'piece'}</Text>
+    <TouchableOpacity
+      style={[styles.productCard, widthStyle]}
+      onPress={() => onPress?.(product)}
+      activeOpacity={0.85}
+      disabled={isOutOfStock}
+    >
+      {/* ── Image wrapper ─────────────────────────────────────────────── */}
+      <View style={[styles.productImgWrap, compact && styles.productImgWrapCompact]}>
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={styles.productImg} resizeMode="cover" />
+        ) : (
+          <View style={[styles.productImgPlaceholder, { backgroundColor: catCfg.color }]}>
+            <Text style={{ fontSize: compact ? 24 : 30 }}>{catCfg.icon}</Text>
           </View>
-          
-          <Text style={styles.stock}>
-            {isOutOfStock ? 'Out of stock' : `${product.stock || product.countInStock} available`}
-          </Text>
-        </View>
+        )}
 
-        <View style={styles.actionContainer}>
-          {isInCart ? (
-            <View style={styles.quantityControls}>
-              <TouchableOpacity
-                style={styles.quantityButton}
-                onPress={onDecrease}
-                disabled={loading || quantityInCart <= 1}
-              >
-                <Ionicons 
-                  name="remove" 
-                  size={20} 
-                  color={loading || quantityInCart <= 1 ? "#CCCCCC" : "#2E7D32"} 
-                />
-              </TouchableOpacity>
-              
-              <View style={styles.quantityDisplay}>
-                {loading ? (
-                  <ActivityIndicator size="small" color="#4CAF50" />
-                ) : (
-                  <Text style={styles.quantityText}>{quantityInCart}</Text>
-                )}
+        {isOutOfStock && (
+          <View style={styles.oosOverlay}>
+            <Text style={styles.oosOverlayText}>Out of Stock</Text>
+          </View>
+        )}
+
+        {hasActiveDiscount && !isOutOfStock && (
+          <View style={styles.discountBadge}>
+            <Text style={styles.discountBadgeText}>-{discountPercentage}%</Text>
+          </View>
+        )}
+
+        {product.condition && !hasActiveDiscount && (
+          <View style={styles.conditionTopLeft}>
+            <ConditionBadge condition={product.condition} />
+          </View>
+        )}
+        {product.condition && hasActiveDiscount && (
+          <View style={styles.conditionTopRight}>
+            <ConditionBadge condition={product.condition} />
+          </View>
+        )}
+
+        {product.negotiable && !product.condition && (
+          <View style={styles.negotiableTag}>
+            <Text style={styles.negotiableTagText}>Negotiable</Text>
+          </View>
+        )}
+
+        {isLowStock && (
+          <View style={styles.lowStockBadge}>
+            <Text style={styles.lowStockBadgeText}>Only {stockValue} left</Text>
+          </View>
+        )}
+      </View>
+
+      {/* ── Body ──────────────────────────────────────────────────────── */}
+      <View style={[styles.productBody, compact && styles.productBodyCompact]}>
+        <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
+
+        {/* Location — city / area */}
+        {location && (
+          <View style={styles.locationRow}>
+            <Ionicons name="location-outline" size={11} color={C.brand} />
+            <Text style={styles.locationPrimary} numberOfLines={1}>
+              {location.primary}
+            </Text>
+            {location.secondary ? (
+              <Text style={styles.locationSecondary} numberOfLines={1}>
+                · {location.secondary}
+              </Text>
+            ) : null}
+          </View>
+        )}
+
+        <View style={styles.productFooter}>
+          {hasActiveDiscount ? (
+            <View style={styles.productPriceStack}>
+              <View style={styles.productPriceRow}>
+                <Text style={styles.productPrice}>GH₵ {currentPrice.toFixed(2)}</Text>
+                <View style={styles.productDiscountPill}>
+                  <Text style={styles.productDiscountPillText}>-{discountPercentage}%</Text>
+                </View>
               </View>
-              
+              {originalPrice && (
+                <Text style={styles.productOriginalPrice}>GH₵ {originalPrice.toFixed(2)}</Text>
+              )}
+            </View>
+          ) : (
+            <View>
+              <Text style={styles.productPrice}>GH₵ {currentPrice.toFixed(2)}</Text>
+            </View>
+          )}
+
+          {inCart && qty > 0 ? (
+            <View style={styles.qtyPill}>
               <TouchableOpacity
-                style={styles.quantityButton}
-                onPress={onIncrease}
-                disabled={loading || isOutOfStock}
+                style={styles.qtyBtn}
+                onPress={handleDecrease}
+                disabled={showSpinner || !onDecrease}
               >
-                <Ionicons 
-                  name="add" 
-                  size={20} 
-                  color={loading || isOutOfStock ? "#CCCCCC" : "#2E7D32"} 
-                />
+                <Ionicons name="remove" size={13} color={C.brand} />
+              </TouchableOpacity>
+              <Text style={styles.qtyNum}>{qty}</Text>
+              <TouchableOpacity
+                style={styles.qtyBtn}
+                onPress={handleIncrease}
+                disabled={showSpinner || isOutOfStock}
+              >
+                <Ionicons name="add" size={13} color={C.brand} />
               </TouchableOpacity>
             </View>
           ) : (
             <TouchableOpacity
-              style={[styles.addButton, (loading || isOutOfStock) && styles.addButtonDisabled]}
-              onPress={onAddToCart}
-              disabled={loading || isOutOfStock}
+              style={[styles.addBtn, inCart && styles.addBtnActive, isOutOfStock && styles.addBtnDisabled]}
+              onPress={handleAdd}
+              disabled={showSpinner || isOutOfStock}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              {loading ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+              {showSpinner ? (
+                <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <>
-                  <Ionicons 
-                    name="add" 
-                    size={20} 
-                    color={isOutOfStock ? "#CCCCCC" : "#FFFFFF"} 
-                  />
-                  <Text style={[styles.addButtonText, isOutOfStock && styles.addButtonTextDisabled]}>
-                    {isOutOfStock ? 'Out of Stock' : 'Add'}
-                  </Text>
-                </>
+                <Ionicons
+                  name={isOutOfStock ? 'close' : (inCart ? 'checkmark' : 'add')}
+                  size={16}
+                  color="#fff"
+                />
               )}
             </TouchableOpacity>
           )}
+          
         </View>
+        {/* Vendor (store) name — shown only when the product has a vendor */}
+        {vendorName && (
+          <View style={styles.vendorRow}>
+            <Ionicons name="storefront-outline" size={11} color={C.t2} />
+            <Text style={styles.vendorName} numberOfLines={1}>{vendorName}</Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
 };
 
+// ─── Styles ──────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  // Original list styles (keep as is)
-  container: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    marginHorizontal: 16,
-    marginVertical: 8,
-    padding: 12,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-  image: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-    backgroundColor: '#F5F5F5',
-  },
-  outOfStockBadge: {
-    position: 'absolute',
-    top: 12,
-    left: 12,
-    backgroundColor: 'rgba(244, 67, 54, 0.9)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-  },
-  outOfStockText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  rightContainer: {
-    flex: 1,
-    marginLeft: 12,
-    justifyContent: 'space-between',
-  },
-  infoContainer: {
-    flex: 1,
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#212121',
-    marginBottom: 4,
-  },
-  category: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 8,
-    textTransform: 'capitalize',
-  },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginBottom: 4,
-  },
-  price: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#2E7D32',
-    marginRight: 8,
-  },
-  originalPrice: {
-    fontSize: 14,
-    color: '#999',
-    textDecorationLine: 'line-through',
-    marginRight: 8,
-  },
-  unit: {
-    fontSize: 12,
-    color: '#666',
-  },
-  stock: {
-    fontSize: 12,
-    color: '#666',
-    fontStyle: 'italic',
-  },
-  actionContainer: {
-    marginTop: 12,
-    alignSelf: 'flex-end',
-  },
-  quantityControls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-  quantityButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
-  },
-  quantityDisplay: {
-    minWidth: 40,
-    alignItems: 'center',
-  },
-  quantityText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#212121',
-  },
-  addButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-    minWidth: 100,
-    justifyContent: 'center',
-  },
-  addButtonDisabled: {
-    backgroundColor: '#E0E0E0',
-  },
-  addButtonText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '600',
-    marginLeft: 4,
-  },
-  addButtonTextDisabled: {
-    color: '#999',
-  },
-  
-  // Grid layout styles
-  gridContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
+  productCard: {
+    width: DEFAULT_CARD_WIDTH,
+    backgroundColor: C.surface,
+    borderRadius: 14,
     overflow: 'hidden',
-    shadowColor: '#000',
+    borderWidth: 1,
+    borderColor: C.brandBorder,
+    shadowColor: C.black,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 0.04,
+    shadowRadius: 5,
+    elevation: 2,
   },
-  gridImageContainer: {
+
+  // ── Image ────────────────────────────────────────────────────────────
+  productImgWrap: {
     position: 'relative',
+    height: 120,
+    backgroundColor: C.elev,
   },
-  gridImage: {
+  productImgWrapCompact: { height: 96 },
+  productImg: { width: '100%', height: '100%' },
+  productImgPlaceholder: {
     width: '100%',
-    height: 140,
-    backgroundColor: '#F5F5F5',
-  },
-  gridOutOfStockOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  gridOutOfStockText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: 'bold',
+
+  // ── Overlays ─────────────────────────────────────────────────────────
+  oosOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  lowStockBadge: {
+  oosOverlayText: {
+    color: C.white,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+
+  discountBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: C.danger,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 5,
+    zIndex: 3,
+  },
+  discountBadgeText: {
+    color: C.white,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+
+  conditionTopLeft: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    zIndex: 3,
+  },
+  conditionTopRight: {
     position: 'absolute',
     top: 8,
     right: 8,
-    backgroundColor: '#FF9800',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
+    zIndex: 3,
   },
-  lowStockText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: 'bold',
+
+  negotiableTag: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    backgroundColor: C.accent,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
-  gridInfoContainer: {
-    padding: 12,
+  negotiableTagText: {
+    color: C.white,
+    fontSize: 9,
+    fontWeight: '700',
   },
-  gridName: {
-    fontSize: 14,
+
+  lowStockBadge: {
+    position: 'absolute',
+    bottom: 6,
+    left: 6,
+    backgroundColor: C.accent,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  lowStockBadgeText: {
+    color: C.white,
+    fontSize: 9,
+    fontWeight: '700',
+  },
+
+  conditionBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 6,
+    alignSelf: 'flex-start',
+  },
+  conditionBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+  },
+
+  // ── Body ─────────────────────────────────────────────────────────────
+  productBody: {
+    padding: 10,
+  },
+  productBodyCompact: { padding: 8 },
+  productName: {
+    fontSize: 13,
     fontWeight: '600',
-    color: '#212121',
+    color: C.t1,
     marginBottom: 4,
-    lineHeight: 18,
+    lineHeight: 17,
   },
-  gridCategory: {
-    fontSize: 11,
-    color: '#666',
-    marginBottom: 6,
-    textTransform: 'capitalize',
-  },
-  gridPriceRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginBottom: 8,
-  },
-  gridPrice: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#2E7D32',
-    marginRight: 4,
-  },
-  gridUnit: {
-    fontSize: 11,
-    color: '#666',
-  },
-  gridActionContainer: {
-    marginTop: 8,
-  },
-  gridQuantityControls: {
+
+  // ── Vendor row (store name) ──────────────────────────────────────────
+  vendorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5F5',
-    borderRadius: 8,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: '#E0E0E0',
+    gap: 3,
+    marginBottom: 5,
+    maxWidth: '100%',
   },
-  gridQuantityButton: {
+  vendorName: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: C.t2,
+    flexShrink: 1,
+  },
+
+  // ── Location row (city / area) ───────────────────────────────────────
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: C.brandBg,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
+    marginBottom: 8,
+    maxWidth: '100%',
+  },
+  locationPrimary: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: C.brand,
+    flexShrink: 1,
+  },
+  locationSecondary: {
+    fontSize: 10,
+    fontWeight: '500',
+    color: C.t2,
+    flexShrink: 1,
+  },
+
+  productFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  // ── Price ────────────────────────────────────────────────────────────
+  productPriceStack: { gap: 2 },
+  productPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  productPrice: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: C.accent,
+  },
+  productOriginalPrice: {
+    fontSize: 10.5,
+    color: C.t3,
+    fontWeight: '600',
+    textDecorationLine: 'line-through',
+  },
+  productDiscountPill: {
+    backgroundColor: C.dangerBg,
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: C.dangerBorder,
+  },
+  productDiscountPillText: {
+    fontSize: 8.5,
+    fontWeight: '800',
+    color: C.danger,
+  },
+
+  // ── Add button ───────────────────────────────────────────────────────
+  addBtn: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: C.accent,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  addBtnActive: { backgroundColor: C.brandD },
+  addBtnDisabled: { backgroundColor: C.t3 },
+
+  // ── Quantity stepper ─────────────────────────────────────────────────
+  qtyPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: C.brandBg,
+    borderRadius: 20,
+    paddingHorizontal: 3,
+    paddingVertical: 3,
+    borderWidth: 1.5,
+    borderColor: C.brandBorder,
+    gap: 2,
+  },
+  qtyBtn: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: C.white,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: C.brandBorder,
   },
-  gridButtonDisabled: {
-    backgroundColor: '#F5F5F5',
-  },
-  gridQuantityDisplay: {
-    minWidth: 32,
-    alignItems: 'center',
-  },
-  gridQuantityText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#212121',
-  },
-  gridAddButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    justifyContent: 'center',
-  },
-  gridAddButtonDisabled: {
-    backgroundColor: '#CCCCCC',
-  },
-  gridAddButtonText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '600',
-    marginLeft: 4,
+  qtyNum: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: C.brand,
+    minWidth: 20,
+    textAlign: 'center',
   },
 });
 

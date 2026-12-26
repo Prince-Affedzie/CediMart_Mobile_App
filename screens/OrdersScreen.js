@@ -13,32 +13,33 @@ import { getMyOrder } from '../apis/orderApi';
 
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy / Orange / White Palette ─────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
+  bg:           '#FFFFFF',
   surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentL:      '#FB923C',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0A1833',
+  brandBg:      '#F3F5F8',
+  brandBorder:  '#D9DFE8',
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
   success:      '#059669',
   successBg:    '#ECFDF5',
   successBorder:'#A7F3D0',
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
-  infoBorder:   '#BAE6FD',
+  info:         '#0F2347',
+  infoBg:       '#F3F5F8',
+  infoBorder:   '#D9DFE8',
   purple:       '#7E22CE',
   purpleBg:     '#F3E8FF',
   white:        '#FFFFFF',
@@ -47,7 +48,7 @@ const C = {
 
 const Stat = ({ value, label, highlight }) => (
   <View style={styles.statItem}>
-    <Text style={[styles.statValue, highlight && { color: C.accentL }]}>{value}</Text>
+    <Text style={[styles.statValue, highlight && { color: C.accent }]}>{value}</Text>
     <Text style={styles.statLabel}>{label}</Text>
   </View>
 );
@@ -68,7 +69,7 @@ const OrdersScreen = () => {
   const filters = [
     { id: 'all',              label: 'All',        icon: 'apps-outline',             color: C.brand },
     { id: 'pending',          label: 'Pending',     icon: 'time-outline',             color: C.accent },
-    { id: 'processing',       label: 'Processing',  icon: 'sync-outline',             color: C.info },
+    { id: 'processing',       label: 'Processing',  icon: 'sync-outline',             color: C.brand },
     { id: 'out_for_delivery', label: 'On the way',  icon: 'bicycle-outline',          color: C.purple },
     { id: 'delivered',        label: 'Delivered',   icon: 'checkmark-circle-outline', color: C.success },
     { id: 'cancelled',        label: 'Cancelled',   icon: 'close-circle-outline',     color: C.danger },
@@ -76,7 +77,7 @@ const OrdersScreen = () => {
 
   const STATUS_META = {
     'Pending':           { color: C.accent,   bg: C.accentBg,    icon: 'time-outline' },
-    'Processing':        { color: C.info,     bg: C.infoBg,      icon: 'sync-outline' },
+    'Processing':        { color: C.brand,    bg: C.brandBg,     icon: 'sync-outline' },
     'Out for Delivery':  { color: C.purple,   bg: C.purpleBg,    icon: 'bicycle-outline' },
     'Delivered':         { color: C.success,  bg: C.successBg,   icon: 'checkmark-circle-outline' },
     'Cancelled':         { color: C.danger,   bg: C.dangerBg,    icon: 'close-circle-outline' },
@@ -152,12 +153,12 @@ const OrdersScreen = () => {
   };
 
   const getProductImage = (item) => {
-    if (!item) return 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80';
+    if (!item) return 'https://placehold.co/400x400/F3F5F8/7D8797?text=No+Image';
     if (item.image && item.image !== null) return item.image;
     const product = item.product;
     if (product?.images?.length > 0) return product.images[0];
     if (product?.image) return product.image;
-    return 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80';
+    return 'https://placehold.co/400x400/F3F5F8/7D8797?text=No+Image';
   };
 
   const handleReorder = () => { Alert.alert('Reorder', 'This feature is coming soon!', [{ text: 'OK' }]); };
@@ -314,7 +315,7 @@ const OrdersScreen = () => {
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
-      <View style={styles.emptyIconBg}><Ionicons name="bag-handle-outline" size={38} color={C.brandBorder} /></View>
+      <View style={styles.emptyIconBg}><Ionicons name="bag-handle-outline" size={38} color={C.brand} /></View>
       <Text style={styles.emptyTitle}>{filter === 'all' ? 'No orders yet' : `No ${filter.replace('_', ' ')} orders`}</Text>
       <Text style={styles.emptySub}>{filter === 'all' ? "You haven't placed any orders yet. Start shopping!" : `You don't have any ${filter.replace('_', ' ')} orders at the moment.`}</Text>
       {filter !== 'all' ? (
@@ -366,7 +367,7 @@ const OrdersScreen = () => {
           </View>
         </SafeAreaView>
         <View style={styles.loadingBody}>
-          <View style={styles.loadingIconWrap}><ActivityIndicator size="large" color={C.brand} /></View>
+          <View style={styles.loadingIconWrap}><ActivityIndicator size="large" color={C.accent} /></View>
           <Text style={styles.loadingTitle}>Fetching your orders</Text>
           <Text style={styles.loadingSub}>Please wait a moment…</Text>
         </View>
@@ -394,7 +395,7 @@ const OrdersScreen = () => {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
   listContent: { flexGrow: 1, paddingBottom: 32 },
-  navBarContainer: { backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: '#F0F0F0', elevation: 2, shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 3, zIndex: 10 },
+  navBarContainer: { backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border, elevation: 2, shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 3, zIndex: 10 },
   navBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   navButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center' },
   navRight: { flexDirection: 'row', gap: 12 },
@@ -406,27 +407,27 @@ const styles = StyleSheet.create({
   avatarContainer: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center', overflow: 'hidden', borderWidth: 2, borderColor: C.brand, elevation: 4, shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 4 },
   avatarImage: { width: '100%', height: '100%', resizeMode: 'cover' },
   statsContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.elev, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 12 },
-  statsDivider: { width: 1, height: 32, backgroundColor: '#E9ECEF' },
+  statsDivider: { width: 1, height: 32, backgroundColor: C.border },
   statItem: { alignItems: 'center', flex: 1 },
   statValue: { fontSize: 20, fontWeight: '900', color: C.t1, marginBottom: 2 },
   statLabel: { fontSize: 11, color: C.t2, fontWeight: '600', letterSpacing: 0.3 },
   activeNudge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.accentBg, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, alignSelf: 'flex-start', borderWidth: 1, borderColor: C.accentBorder },
-  nudgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.accentL },
+  nudgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.accent },
   nudgeText: { fontSize: 12, color: C.accent, fontWeight: '700' },
-  filtersContainer: { backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  filtersContainer: { backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border },
   filtersScroll: { paddingHorizontal: 14, paddingVertical: 12, gap: 8, flexDirection: 'row' },
-  filterChip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#E9ECEF', backgroundColor: C.elev, gap: 5 },
+  filterChip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.border, backgroundColor: C.elev, gap: 5 },
   filterChipText: { fontSize: 13, color: C.t2, fontWeight: '600' },
   filterChipTextActive: { color: '#fff' },
   filterBadge: { borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, minWidth: 18, alignItems: 'center' },
   filterBadgeActive: { backgroundColor: 'rgba(255,255,255,0.25)' },
-  filterBadgeInactive: { backgroundColor: '#E9ECEF' },
+  filterBadgeInactive: { backgroundColor: C.border },
   filterBadgeText: { fontSize: 10, fontWeight: '800', color: C.t2 },
-  resultsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 11, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: '#F0F0F0', marginBottom: 10 },
+  resultsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 11, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border, marginBottom: 10 },
   resultsText: { fontSize: 13, color: C.t3, fontWeight: '500' },
   clearButton: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.elev, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
   clearButtonText: { fontSize: 12, color: C.t3, fontWeight: '600' },
-  orderCard: { backgroundColor: C.surface, borderRadius: 18, marginHorizontal: 14, marginBottom: 12, shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 2, overflow: 'hidden' },
+  orderCard: { backgroundColor: C.surface, borderRadius: 18, marginHorizontal: 14, marginBottom: 12, shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 2, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
   orderAccent: { height: 3.5, width: '100%' },
   orderCardInner: { padding: 16 },
   orderCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
@@ -436,11 +437,11 @@ const styles = StyleSheet.create({
   orderDateText: { fontSize: 11, color: C.t3, marginTop: 2 },
   statusPill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, gap: 4 },
   statusPillText: { fontSize: 11, fontWeight: '700' },
-  orderPreviewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: '#F8F9FA' },
+  orderPreviewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: C.elev },
   orderPreviewRowLast: { marginBottom: 0, paddingBottom: 0, borderBottomWidth: 0 },
   previewImageWrap: { position: 'relative' },
   previewImage: { width: 72, height: 72, borderRadius: 12, backgroundColor: C.elev },
-  previewMore: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center' },
+  previewMore: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, backgroundColor: 'rgba(10,24,51,0.55)', justifyContent: 'center', alignItems: 'center' },
   previewMoreText: { color: '#fff', fontSize: 15, fontWeight: '800' },
   previewDetails: { flex: 1 },
   previewItemCountRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
@@ -451,26 +452,26 @@ const styles = StyleSheet.create({
   quickAction: { width: 46, height: 46, borderRadius: 23, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
   orderActionsRow: { flexDirection: 'row', gap: 8 },
   actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, gap: 5 },
-  actionBtnPrimary: { backgroundColor: C.brand, shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 5, elevation: 3 },
+  actionBtnPrimary: { backgroundColor: C.accent, shadowColor: C.accent, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 5, elevation: 3 },
   actionBtnPrimaryText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   emptyContainer: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 40, paddingBottom: 32 },
   emptyIconBg: { width: 90, height: 90, borderRadius: 45, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
   emptyTitle: { fontSize: 20, fontWeight: '800', color: C.brand, marginBottom: 8, textAlign: 'center' },
   emptySub: { fontSize: 14, color: C.t3, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
-  emptyBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.brand, paddingVertical: 13, paddingHorizontal: 24, borderRadius: 13, gap: 8, shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 4 },
+  emptyBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.accent, paddingVertical: 13, paddingHorizontal: 24, borderRadius: 13, gap: 8, shadowColor: C.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 4 },
   emptyBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   riderAvatarImage: { width: 80, height: 80, resizeMode: 'contain' },
-  navBtnLight: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F1F3F5', justifyContent: 'center', alignItems: 'center' },
-  authHero: { backgroundColor: C.surface, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: '#F1F3F5', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  navBtnLight: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center' },
+  authHero: { backgroundColor: C.surface, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   authHeroText: { flex: 1, alignItems: 'center' },
   authHeroTitleLight: { fontSize: 28, fontWeight: '900', color: C.t1, letterSpacing: -0.3, textAlign: 'center', marginBottom: 4 },
   authHeroSubLight: { fontSize: 13, color: C.t2, marginTop: 3, textAlign: 'center' },
   authBody: { flex: 1, padding: 20, justifyContent: 'center', backgroundColor: C.bg },
-  authCard: { backgroundColor: C.surface, borderRadius: 22, padding: 28, alignItems: 'center', shadowColor: C.black, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 4 },
+  authCard: { backgroundColor: C.surface, borderRadius: 22, padding: 28, alignItems: 'center', shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 4, borderWidth: 1, borderColor: C.border },
   authIconBg: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 14 },
   authCardTitle: { fontSize: 20, fontWeight: '800', color: C.brand, marginBottom: 8 },
   authCardSub: { fontSize: 14, color: C.t3, textAlign: 'center', lineHeight: 20, marginBottom: 22 },
-  loginBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.brand, paddingVertical: 13, paddingHorizontal: 28, borderRadius: 13, gap: 8, shadowColor: C.brand, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4 },
+  loginBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.accent, paddingVertical: 13, paddingHorizontal: 28, borderRadius: 13, gap: 8, shadowColor: C.accent, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4 },
   loginBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   loadingBody: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40, backgroundColor: C.bg },
   loadingIconWrap: { width: 80, height: 80, borderRadius: 40, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 18 },

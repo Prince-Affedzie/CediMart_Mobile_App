@@ -52,7 +52,7 @@ export default function App() {
     return (
     
       <SafeAreaProvider>
-        <StatusBar style="light" backgroundColor="#2E7D32" translucent={true} />
+        <StatusBar style="light" backgroundColor="#0F2347" translucent={true} />
         <AuthProvider>
           <VendorProvider>
           <NotificationProvider>
@@ -74,7 +74,7 @@ export default function App() {
           }}
          > 
          <PushNotificationInitializer/>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#008080' }} edges={['top']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#0F2347' }} edges={['top']}>
         <AppNavigator />
         </SafeAreaView>
         </PaystackProvider>

@@ -6,8 +6,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
-const BRAND_GREEN = '#0D9488'; // Teal
+// ─── Navy + Orange Palette ──────────────────────────────────────────────────
+const BRAND_ORANGE = '#EA580C';
 
 const AIFAB = ({ style, label = true }) => {
   const navigation = useNavigation();
@@ -77,13 +77,13 @@ const AIFAB = ({ style, label = true }) => {
 // ─── Styles ─────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: { alignItems: 'center', justifyContent: 'center', position: 'relative', width: 145, height: 82 },
-  glowRingOuter: { position: 'absolute', width: 70, height: 70, borderRadius: 35, backgroundColor: 'rgba(13, 148, 136, 0.08)' },
-  glowRingInner: { position: 'absolute', width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(13, 148, 136, 0.12)' },
+  glowRingOuter: { position: 'absolute', width: 70, height: 70, borderRadius: 35, backgroundColor: 'rgba(234, 88, 12, 0.10)' },
+  glowRingInner: { position: 'absolute', width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(234, 88, 12, 0.16)' },
   fab: {
-    height: 46, borderRadius: 23, backgroundColor: BRAND_GREEN,
+    height: 46, borderRadius: 23, backgroundColor: BRAND_ORANGE,
     justifyContent: 'center', alignItems: 'center', flexDirection: 'row',
     paddingHorizontal: 21,
-    shadowColor: BRAND_GREEN,
+    shadowColor: BRAND_ORANGE,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 12,

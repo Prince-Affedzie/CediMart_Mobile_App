@@ -3,42 +3,45 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, Image, StyleSheet,
   ActivityIndicator, RefreshControl, Dimensions, StatusBar,
-  Animated, ImageBackground,
+  Animated, ImageBackground, Alert, Modal, TouchableWithoutFeedback,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { getProductsByTag } from '../apis/productApi';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import ProductCard from '../components/ProductCard';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = (width - 44) / 2;
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Palette ──────────────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
+  bg:           '#FFFFFF',
   surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentL:      '#FB923C',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
+  elev:         '#F3F5F8',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0A1833',
+  brandBg:      '#F3F5F8',
+  brandBorder:  '#D9DFE8',
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
   success:      '#059669',
   successBg:    '#ECFDF5',
   successBorder:'#A7F3D0',
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
-  infoBorder:   '#BAE6FD',
+  info:         '#0F2347',
+  infoBg:       '#F3F5F8',
+  infoBorder:   '#D9DFE8',
   purple:       '#7E22CE',
   purpleBg:     '#F3E8FF',
   rose:         '#BE185D',
@@ -48,146 +51,19 @@ const C = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STATIC CONFIG — tag colors now use teal/coral/purple instead of greens
+// STATIC CONFIG — per-tag identity
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TAG_CONFIG = {
   'featured':         { label: 'Featured',         icon: 'star',        accent: '#D97706', accentBg: C.accentBg,  headerBg: ['#EA580C', '#F97316'], heroEmoji: '⭐' },
   'urgent-sale':      { label: 'Urgent Sales',      icon: 'flash',       accent: C.danger,    accentBg: C.dangerBg,  headerBg: ['#991B1B', '#DC2626'], heroEmoji: '⚡' },
   'popular':          { label: 'Popular',           icon: 'trending-up', accent: C.purple,    accentBg: C.purpleBg,  headerBg: ['#581C87', '#7E22CE'], heroEmoji: '🔥' },
-  'discounted':       { label: 'Discounted',        icon: 'pricetag',    accent: C.brand,     accentBg: C.brandBg,   headerBg: ['#0F766E', '#0D9488'], heroEmoji: '🏷️' },
+  'discounted':       { label: 'Discounted',        icon: 'pricetag',    accent: C.brand,     accentBg: C.brandBg,   headerBg: ['#0F2347', '#1B3566'], heroEmoji: '🏷️' },
   'new-arrival':      { label: 'New Arrivals',      icon: 'sparkles',    accent: C.info,      accentBg: C.infoBg,    headerBg: ['#0369A1', '#0284C7'], heroEmoji: '✨' },
   'student-favorite': { label: 'Student Favorites', icon: 'heart',       accent: C.rose,      accentBg: C.roseBg,    headerBg: ['#9D174D', '#BE185D'], heroEmoji: '🎓' },
 };
 
-const CONDITION_CONFIG = {
-  'new':           { label: 'Brand New',     bg: C.successBg, text: C.success },
-  'like-new':      { label: 'Like New',      bg: C.infoBg,    text: C.info },
-  'excellent':     { label: 'Excellent',     bg: C.brandBg,   text: C.brand },
-  'good':          { label: 'Good',          bg: C.accentBg,  text: '#D97706' },
-  'fair':          { label: 'Fair',          bg: '#FFF7ED',   text: '#EA580C' },
-  'slightly-used': { label: 'Slight Used',   bg: '#F5F5F4',   text: '#57534E' },
-  'for-parts':     { label: 'For Parts',     bg: C.dangerBg,  text: C.danger },
-};
-
 const HERO_BACKGROUND_IMAGE = 'https://res.cloudinary.com/duv3qvvjz/image/upload/v1790335121/hero_flyer_1_1_ney3mo.png';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// PRODUCT CARD
-// ─────────────────────────────────────────────────────────────────────────────
-const ProductCard = ({ item, onPress, tagConfig, cardAnim }) => {
-  const imageUri   = item.images?.[0];
-  const condCfg    = CONDITION_CONFIG[item.condition];
-  const isAvail    = item.isAvailable !== false && (item.countInStock ?? 0) > 0;
-  const isLowStock = isAvail && (item.countInStock ?? 0) <= 3;
-
-  const discountInfo = item.discountInfo;
-  const hasActiveDiscount = discountInfo?.isOnSale && 
-    (!discountInfo.discountStartDate || new Date(discountInfo.discountStartDate) <= Date.now()) &&
-    (!discountInfo.discountEndDate || new Date(discountInfo.discountEndDate) >= Date.now());
-  
-  const currentPrice = Number(item.price);
-  const originalPrice = discountInfo?.originalPrice;
-  const discountPercentage = hasActiveDiscount 
-    ? (discountInfo?.discountPercentage ?? (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0))
-    : 0;
-
-  return (
-    <Animated.View style={{ opacity: cardAnim, transform: [{ translateY: cardAnim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] }}>
-      <TouchableOpacity style={s.card} onPress={() => onPress(item)} activeOpacity={0.87}>
-
-        {/* ── Image ── */}
-        <View style={s.imgWrap}>
-          {imageUri ? (
-            <Image source={{ uri: imageUri }} style={s.img} resizeMode="cover" />
-          ) : (
-            <View style={[s.imgPlaceholder, { backgroundColor: tagConfig.accentBg }]}>
-              <Text style={{ fontSize: 32 }}>{tagConfig.heroEmoji}</Text>
-            </View>
-          )}
-          <View style={s.imgScrim} />
-
-          {hasActiveDiscount && isAvail && (
-            <View style={s.discountBadge}>
-              <Text style={s.discountBadgeText}>-{discountPercentage}%</Text>
-            </View>
-          )}
-
-          {condCfg && !hasActiveDiscount && (
-            <View style={[s.condBadge, { backgroundColor: condCfg.bg }]}>
-              <Text style={[s.condBadgeText, { color: condCfg.text }]}>{condCfg.label}</Text>
-            </View>
-          )}
-          {condCfg && hasActiveDiscount && (
-            <View style={[s.condBadgeSecondary, { backgroundColor: condCfg.bg }]}>
-              <Text style={[s.condBadgeText, { color: condCfg.text }]}>{condCfg.label}</Text>
-            </View>
-          )}
-
-          {item.negotiable && (
-            <View style={[s.negTag, { backgroundColor: C.accent }]}>
-              <Text style={s.negTagText}>Nego</Text>
-            </View>
-          )}
-
-          {isLowStock && (
-            <View style={s.lowStockRibbon}>
-              <Ionicons name="flame" size={9} color="#fff" />
-              <Text style={s.lowStockText}>Only {item.countInStock} left</Text>
-            </View>
-          )}
-
-          {!isAvail && (
-            <View style={s.soldOverlay}>
-              <View style={s.soldBadge}>
-                <Ionicons name="close-circle-outline" size={20} color="#fff" />
-                <Text style={s.soldText}>Sold Out</Text>
-              </View>
-            </View>
-          )}
-        </View>
-
-        {/* ── Body ── */}
-        <View style={s.body}>
-          <Text style={s.name} numberOfLines={2}>{item.name}</Text>
-
-          {item.campus && (
-            <View style={[s.campusPill, { backgroundColor: C.brandBg }]}>
-              <Ionicons name="school-outline" size={9} color={C.brand} />
-              <Text style={[s.campusPillText, { color: C.brand }]}>{item.campus}</Text>
-            </View>
-          )}
-
-          <View style={s.footer}>
-            {hasActiveDiscount ? (
-              <View style={s.priceStack}>
-                <View style={s.priceRow}>
-                  <Text style={s.price}>GH₵ {currentPrice.toFixed(2)}</Text>
-                  <View style={s.discountPill}>
-                    <Text style={s.discountPillText}>-{discountPercentage}%</Text>
-                  </View>
-                </View>
-                {originalPrice && (
-                  <Text style={s.originalPrice}>GH₵ {originalPrice.toFixed(2)}</Text>
-                )}
-              </View>
-            ) : (
-              <Text style={s.price}>GH₵ {currentPrice.toFixed(2)}</Text>
-            )}
-            
-            <TouchableOpacity
-              style={[s.viewBtn, { backgroundColor: tagConfig.accentBg }]}
-              onPress={() => onPress(item)}
-              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            >
-              <Ionicons name="arrow-forward" size={13} color={tagConfig.accent} />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </TouchableOpacity>
-    </Animated.View>
-  );
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // EMPTY STATE
@@ -202,7 +78,7 @@ const EmptyState = ({ tagConfig, onBrowseAll }) => (
       There are no products with this tag right now.{'\n'}Check back soon!
     </Text>
     <TouchableOpacity
-      style={[s.browseBtn, { backgroundColor: tagConfig.accent }]}
+      style={[s.browseBtn, { backgroundColor: C.accent }]}
       onPress={onBrowseAll}
       activeOpacity={0.88}
     >
@@ -220,10 +96,19 @@ const TagProductsScreen = () => {
   const route      = useRoute();
   const { tag }    = route.params;
 
+  const { addToCart, updateQuantity, removeFromCart, cartItems } = useCart();
+  const { isAuthenticated } = useAuth();
+
   const [products,   setProducts]   = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error,      setError]      = useState(null);
+  const [addingProductId, setAddingProductId] = useState(null);
+  const [updatingProductId, setUpdatingProductId] = useState(null);
+
+  // ── Feedback state (new) ───────────────────────────────────────────────
+  const [successModalVisible, setSuccessModalVisible] = useState(false);
+  const [addedProductName, setAddedProductName] = useState('');
 
   const tagConfig  = TAG_CONFIG[tag] || { label: tag, icon: 'pricetag', accent: C.brand, accentBg: C.brandBg, headerBg: [C.brandD, C.brand], heroEmoji: '🏷️' };
 
@@ -267,12 +152,115 @@ const TagProductsScreen = () => {
   const handleProductPress = (product) =>
     navigation.navigate('ProductDetail', { productId: product._id, product });
 
-  const renderItem = ({ item, index }) => (
-    <ProductCard
-      item={item} onPress={handleProductPress}
-      tagConfig={tagConfig} cardAnim={cardAnims[index] || new Animated.Value(1)}
-    />
-  );
+  // ── Cart quantity map ───────────────────────────────────────────────────
+  const cartQtyMap = useCallback(() => {
+    const map = {};
+    (cartItems || []).forEach(i => {
+      const id = i.product?._id || i.productId || i.id;
+      if (id) map[id] = i.quantity ?? 0;
+    });
+    return map;
+  }, [cartItems])();
+
+  // ── Add to cart ─────────────────────────────────────────────────────────
+  const handleAddToCart = useCallback(async (product) => {
+    if (!isAuthenticated) {
+      Alert.alert('Login Required', 'Please sign in to add items to your cart.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Login', onPress: () => navigation.navigate('Login') },
+      ]);
+      return;
+    }
+    if ((product.countInStock ?? 0) <= 0) {
+      Alert.alert('Unavailable', `${product.name} is no longer available.`);
+      return;
+    }
+    try {
+      const id = product._id || product.id;
+      setAddingProductId(id);
+      await addToCart(id, 1);
+
+      // ── Success feedback ─────────────────────────────────────────────
+      setAddedProductName(product.name);
+      setSuccessModalVisible(true);
+    } catch (err) {
+      // ── Failure feedback ─────────────────────────────────────────────
+      console.error('Add to cart error:', err);
+      Alert.alert(
+        'Could not add to cart',
+        err?.message || 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setAddingProductId(null);
+    }
+  }, [isAuthenticated, addToCart, navigation]);
+
+  // ── Qty stepper handler ─────────────────────────────────────────────────
+  const handleQtyChange = useCallback(async (product, action) => {
+    const productId = product._id || product.id;
+    const qty = cartQtyMap[productId] || 0;
+    try {
+      if (action === 'increase') {
+        if (qty >= (product.countInStock ?? 0)) {
+          Alert.alert('Stock Limit', `Only ${product.countInStock} unit(s) available.`);
+          return;
+        }
+        setUpdatingProductId(productId);
+        await addToCart(productId, 1);
+      } else if (action === 'decrease' && qty > 1) {
+        setUpdatingProductId(productId);
+        await updateQuantity(productId, qty - 1);
+      } else if (action === 'decrease' && qty === 1) {
+        Alert.alert('Remove Item?', `Remove ${product.name} from cart?`, [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Remove', style: 'destructive',
+            onPress: async () => {
+              setUpdatingProductId(productId);
+              await removeFromCart(productId);
+              setUpdatingProductId(null);
+            },
+          },
+        ]);
+        return;
+      }
+    } catch (err) {
+      console.error('Qty change error:', err);
+      Alert.alert('Error', err?.message || 'Could not update cart.');
+    } finally {
+      setUpdatingProductId(null);
+    }
+  }, [cartQtyMap, addToCart, updateQuantity, removeFromCart]);
+
+  // ── Adapters: map screen's item-shaped props onto shared card's API ─────
+  const renderItem = ({ item, index }) => {
+    const id = item._id || item.id;
+    return (
+      <Animated.View
+        style={{
+          opacity: cardAnims[index] || 1,
+          transform: [{
+            translateY: (cardAnims[index] || new Animated.Value(1)).interpolate({
+              inputRange: [0, 1], outputRange: [20, 0],
+            }),
+          }],
+        }}
+      >
+        <ProductCard
+          product={item}
+          onPress={handleProductPress}
+          onAddToCart={handleAddToCart}
+          onIncrease={(p) => handleQtyChange(p, 'increase')}
+          onDecrease={(p) => handleQtyChange(p, 'decrease')}
+          isAdding={addingProductId === id}
+          loading={updatingProductId === id}
+          isInCart={(cartQtyMap[id] || 0) > 0}
+          quantityInCart={cartQtyMap[id] || 0}
+          cardWidth={CARD_WIDTH}
+        />
+      </Animated.View>
+    );
+  };
 
   const renderListHeader = () => (
     <>
@@ -347,9 +335,52 @@ const TagProductsScreen = () => {
         contentContainerStyle={s.listContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={tagConfig.accent} colors={[tagConfig.accent]} progressViewOffset={180} />}
         showsVerticalScrollIndicator={false}
+        extraData={{ cartQtyMap, addingProductId, updatingProductId }}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
         scrollEventThrottle={16}
       />
+
+      {/* ── Success modal ─────────────────────────────────────────────── */}
+      <Modal
+        animationType="fade"
+        transparent
+        visible={successModalVisible}
+        onRequestClose={() => setSuccessModalVisible(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setSuccessModalVisible(false)}>
+          <View style={s.modalOverlay}>
+            <TouchableWithoutFeedback onPress={() => {}}>
+              <View style={s.successModal}>
+                <Ionicons name="checkmark-circle" size={64} color={C.success} />
+                <Text style={s.successTitle}>Added to Cart</Text>
+                <Text style={s.successMessage}>
+                  <Text style={{ fontWeight: '700' }}>{addedProductName}</Text>
+                  {'\n'}has been added to your cart.
+                </Text>
+
+                <TouchableOpacity
+                  style={s.viewCartBtn}
+                  onPress={() => {
+                    setSuccessModalVisible(false);
+                    navigation.navigate('Cart');
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Text style={s.viewCartBtnText}>View Cart</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={s.continueBtn}
+                  onPress={() => setSuccessModalVisible(false)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={s.continueBtnText}>Continue Shopping</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 };
@@ -364,13 +395,13 @@ const s = StyleSheet.create({
 
   heroHeader: { paddingBottom: 28, zIndex: 10 },
   heroHeaderBg: { width: '100%' },
-  heroHeaderOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.45)' },
+  heroHeaderOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,24,51,0.5)' },
   heroHeaderInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 },
   heroCenter: { flex: 1, alignItems: 'center', gap: 8 },
-  heroTitle: { fontSize: 22, fontWeight: '900', color: '#fff', letterSpacing: -0.4, textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
+  heroTitle: { fontSize: 22, fontWeight: '900', color: '#fff', letterSpacing: -0.4, textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   heroSubtitle: { fontSize: 12, color: 'rgba(255,255,255,0.85)', fontWeight: '600' },
   headerCurve: { position: 'absolute', bottom: -18, left: 0, right: 0, height: 28, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
-  backBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.18)', justifyContent: 'center', alignItems: 'center' },
+  backBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(10,24,51,0.45)', justifyContent: 'center', alignItems: 'center' },
 
   errorBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, padding: 12, marginHorizontal: 16, marginBottom: 12, borderWidth: 1 },
   errorText: { flex: 1, fontSize: 13 },
@@ -379,48 +410,61 @@ const s = StyleSheet.create({
   listContent:   { paddingTop: 20, paddingHorizontal: 16, paddingBottom: 40 },
   columnWrapper: { gap: 12, marginBottom: 12 },
 
-  card: { width: CARD_WIDTH, backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0', shadowColor: C.black, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 4 },
-  imgWrap: { position: 'relative', height: 145, backgroundColor: '#F5F5F5' },
-  img: { width: '100%', height: '100%' },
-  imgPlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
-  imgScrim: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 50, backgroundColor: 'rgba(0,0,0,0.10)' },
-
-  discountBadge: { position: 'absolute', top: 7, left: 7, backgroundColor: C.danger, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 7, zIndex: 3 },
-  discountBadgeText: { fontSize: 9, fontWeight: '800', color: '#FFFFFF' },
-  condBadge: { position: 'absolute', top: 7, left: 7, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 7 },
-  condBadgeSecondary: { position: 'absolute', top: 7, right: 7, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 7 },
-  condBadgeText: { fontSize: 9, fontWeight: '800' },
-  negTag: { position: 'absolute', top: 7, right: 7, backgroundColor: C.accent, borderRadius: 7, paddingHorizontal: 7, paddingVertical: 3 },
-  negTagText: { color: '#fff', fontSize: 9, fontWeight: '800' },
-
-  lowStockRibbon: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: 'rgba(255,87,34,0.88)', paddingVertical: 4 },
-  lowStockText: { color: '#fff', fontSize: 10, fontWeight: '700' },
-
-  soldOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
-  soldBadge: { alignItems: 'center', gap: 4 },
-  soldText:  { color: '#fff', fontSize: 12, fontWeight: '800' },
-
-  body: { padding: 11 },
-  name: { fontSize: 13, fontWeight: '700', color: C.t1, lineHeight: 18, marginBottom: 6 },
-  campusPill: { flexDirection: 'row', alignItems: 'center', gap: 3, alignSelf: 'flex-start', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, marginBottom: 8 },
-  campusPillText: { fontSize: 10, fontWeight: '700' },
-  footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  
-  priceStack: { gap: 2 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  price:  { fontSize: 15, fontWeight: '900', color: C.accent },
-  originalPrice: { fontSize: 10, color: C.t3, fontWeight: '600', textDecorationLine: 'line-through' },
-  discountPill: { backgroundColor: C.dangerBg, paddingHorizontal: 5, paddingVertical: 1.5, borderRadius: 3, borderWidth: 1, borderColor: C.dangerBorder },
-  discountPillText: { fontSize: 8, fontWeight: '800', color: C.danger },
-  
-  viewBtn:{ width: 30, height: 30, borderRadius: 10, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'transparent' },
-
   emptyWrap: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 40 },
   emptyIconBg: { width: 100, height: 100, borderRadius: 30, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
   emptyTitle: { fontSize: 20, fontWeight: '800', color: C.t1, marginBottom: 8 },
   emptySub: { fontSize: 14, color: C.t3, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
-  browseBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 14, borderRadius: 14, shadowColor: C.black, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.15, shadowRadius: 6, elevation: 4 },
+  browseBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 14, borderRadius: 14, shadowColor: C.accent, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.15, shadowRadius: 6, elevation: 4 },
   browseBtnText: { color: '#fff', fontSize: 14, fontWeight: '800' },
+
+  // ── Success modal styles ────────────────────────────────────────────
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(10,24,51,0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  successModal: {
+    backgroundColor: C.surface,
+    borderRadius: 24,
+    padding: 30,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 340,
+  },
+  successTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: C.brand,
+    marginTop: 14,
+    marginBottom: 8,
+  },
+  successMessage: {
+    fontSize: 14,
+    color: C.t2,
+    textAlign: 'center',
+    marginBottom: 24,
+    lineHeight: 20,
+  },
+  viewCartBtn: {
+    backgroundColor: C.brand,
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  viewCartBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  continueBtn: {
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: C.brandBorder,
+  },
+  continueBtnText: { color: C.brand, fontSize: 15, fontWeight: '600' },
 });
 
 export default TagProductsScreen;

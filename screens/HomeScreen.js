@@ -25,13 +25,14 @@ import { useAuth } from '../context/AuthContext';
 import { useChat } from '../context/ChatContext';
 import { NotificationContext } from '../context/NotificationContext';
 import { useNavigation } from '@react-navigation/native';
-import {styles} from '../styles/home'
+import { styles } from '../styles/home';
 import AIFAB from '../components/AIFAB';
-import HeroCarousel from '../components/HeroCarousel'
-import {CATEGORY_CONFIG,CONDITION_LABELS,ALL_CAMPUSES} from '../data/General'
-import RecommendEarnBanner from '../components/RecommendEarnNotice'
-import WelcomeTipsSheet  from "../components/WelcomeTipsSheet"
-import {ProductGridSkeleton} from '../components/SkeletonLoader'
+import HeroCarousel from '../components/HeroCarousel';
+import ProductCard, { ConditionBadge } from '../components/ProductCard';
+import { CATEGORY_CONFIG, CONDITION_LABELS, ALL_CAMPUSES } from '../data/General';
+import RecommendEarnBanner from '../components/RecommendEarnNotice';
+import WelcomeTipsSheet from '../components/WelcomeTipsSheet';
+import { ProductGridSkeleton } from '../components/SkeletonLoader';
 import VisualSearchFab from '../components/VisualSearchFab';
 import VendorSpotlight from '../components/VendorSpotlight';
 
@@ -45,18 +46,7 @@ const FEATURED_CATEGORIES = [
   { key: 'beauty and grooming', label: 'Beauty & Grooming', icon: '💄', color: '#9C27B0' },
 ];
 
-// How close to the bottom of the currently-rendered content (in px) before
-// a scroll-triggered fast-forward kicks in. The background batch chain
-// (see triggerNextBatch below) is what actually drives most loading now —
-// this threshold only matters for the case where the user scrolls faster
-// than that chain keeps up.
 const LAZY_LOAD_THRESHOLD = 700;
-
-//  NEW: how many queued sections load together per batch, and how long
-// to wait after a batch finishes before automatically starting the next
-// one. This is what makes sections keep loading in the background even if
-// the user never scrolls — previously nothing past the first section ever
-// fired until a scroll event crossed the threshold.
 const BATCH_SIZE = 2;
 const SECTION_STAGGER_MS = 400;
 
@@ -81,9 +71,6 @@ const SkeletonSectionHeader = ({ titleWidth = 140 }) => (
   </View>
 );
 
-// Grid-style skeleton — used for category sections and the grid-style tag
-// sections (Popular, Student Favorites) while their turn in the lazy queue
-// hasn't come up yet.
 const SkeletonCategorySection = () => (
   <View style={styles.section}>
     <SkeletonSectionHeader />
@@ -93,8 +80,6 @@ const SkeletonCategorySection = () => (
   </View>
 );
 
-// Horizontal-row skeleton — used for the two DealCard-based sections
-// (Urgent Sales, New Arrivals), which scroll sideways rather than gridding.
 const SkeletonDealSection = () => (
   <View style={styles.section}>
     <SkeletonSectionHeader titleWidth={120} />
@@ -106,114 +91,19 @@ const SkeletonDealSection = () => (
   </View>
 );
 
-// ─── Condition Badge ──────────────────────────────────────────────────────────
-const ConditionBadge = ({ condition }) => {
-  const cfg = CONDITION_LABELS[condition] || { label: condition, color: '#616161', bg: '#F5F5F5' };
-  return (
-    <View style={[styles.conditionBadge, { backgroundColor: cfg.bg }]}>
-      <Text style={[styles.conditionBadgeText, { color: cfg.color }]}>{cfg.label}</Text>
-    </View>
-  );
-};
-
-// ─── Product Card ─────────────────────────────────────────────────────────────
-const ProductCard = ({ product, onPress, onAddToCart, isAdding, isInCart }) => {
-  const imageUri = product.images?.[0];
-  const catCfg = CATEGORY_CONFIG[product.category] || CATEGORY_CONFIG.other;
-
-  const discountInfo = product.discountInfo;
-  const hasActiveDiscount = discountInfo?.isOnSale && 
-    (!discountInfo.discountStartDate || new Date(discountInfo.discountStartDate) <= Date.now()) &&
-    (!discountInfo.discountEndDate || new Date(discountInfo.discountEndDate) >= Date.now());
-  
-  const currentPrice = Number(product.price);
-  const originalPrice = discountInfo?.originalPrice;
-  const discountPercentage = hasActiveDiscount 
-    ? (discountInfo?.discountPercentage ?? (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0))
-    : 0;
-
-  return (
-    <TouchableOpacity style={styles.productCard} onPress={() => onPress(product)} activeOpacity={0.85}>
-      <View style={styles.productImgWrap}>
-        {imageUri ? (
-          <Image source={{ uri: imageUri }} style={styles.productImg} resizeMode="cover" />
-        ) : (
-          <View style={[styles.productImgPlaceholder, { backgroundColor: catCfg.color }]}>
-            <Text style={{ fontSize: 30 }}>{catCfg.icon}</Text>
-          </View>
-        )}
-        {hasActiveDiscount && (
-          <View style={styles.discountBadgeProduct}>
-            <Text style={styles.discountBadgeProductText}>-{discountPercentage}%</Text>
-          </View>
-        )}
-        {product.condition && !hasActiveDiscount && (
-          <View style={styles.conditionOverlay}>
-            <ConditionBadge condition={product.condition} />
-          </View>
-        )}
-        {product.condition && hasActiveDiscount && (
-          <View style={styles.conditionOverlaySecondary}>
-            <ConditionBadge condition={product.condition} />
-          </View>
-        )}
-        {product.negotiable && (
-          <View style={styles.negotiableTag}>
-            <Text style={styles.negotiableTagText}>Negotiable</Text>
-          </View>
-        )}
-      </View>
-
-      <View style={styles.productBody}>
-        <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
-        {product.campus && (
-          <View style={styles.campusPill}>
-            <Ionicons name="school-outline" size={9} color="#2E7D32" />
-            <Text style={styles.campusPillText}>{product.campus}</Text>
-          </View>
-        )}
-        <View style={styles.productFooter}>
-          {hasActiveDiscount ? (
-            <View style={styles.productPriceStack}>
-              <View style={styles.productPriceRow}>
-                <Text style={styles.productPrice}>GH₵ {currentPrice.toFixed(2)}</Text>
-                <View style={styles.productDiscountPill}>
-                  <Text style={styles.productDiscountPillText}>-{discountPercentage}%</Text>
-                </View>
-              </View>
-              {originalPrice && (
-                <Text style={styles.productOriginalPrice}>GH₵ {originalPrice.toFixed(2)}</Text>
-              )}
-            </View>
-          ) : (
-            <View><Text style={styles.productPrice}>GH₵ {currentPrice.toFixed(2)}</Text></View>
-          )}
-          <TouchableOpacity
-            style={[styles.addBtn, isInCart && styles.addBtnActive]}
-            onPress={() => onAddToCart(product)}
-            disabled={isAdding}
-          >
-            {isAdding ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name={isInCart ? 'checkmark' : 'add'} size={16} color="#fff" />}
-          </TouchableOpacity>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
-
 // ─── Deal Card ────────────────────────────────────────────────────────────────
 const DealCard = ({ product, onPress, onAddToCart, isAdding, isInCart }) => {
   const imageUri = product.images?.[0];
   const catCfg = CATEGORY_CONFIG[product.category] || CATEGORY_CONFIG.other;
 
   const discountInfo = product.discountInfo;
-  const hasActiveDiscount = discountInfo?.isOnSale && 
+  const hasActiveDiscount = discountInfo?.isOnSale &&
     (!discountInfo.discountStartDate || new Date(discountInfo.discountStartDate) <= Date.now()) &&
     (!discountInfo.discountEndDate || new Date(discountInfo.discountEndDate) >= Date.now());
-  
+
   const currentPrice = Number(product.price);
   const originalPrice = discountInfo?.originalPrice;
-  const discountPercentage = hasActiveDiscount 
+  const discountPercentage = hasActiveDiscount
     ? (discountInfo?.discountPercentage ?? (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0))
     : 0;
 
@@ -281,7 +171,17 @@ const StatsBanner = ({ stats }) => {
 };
 
 // ─── Category Product Section ─────────────────────────────────────────────────
-const CategoryProductSection = ({ category, products, loading, onProductPress, onAddToCart, addingProductId, getQtyInCart, onSeeAll }) => {
+const CategoryProductSection = ({
+  category,
+  products,
+  loading,
+  onProductPress,
+  onAddToCart,
+  onDecrease,
+  addingProductId,
+  getQtyInCart,
+  onSeeAll,
+}) => {
   if (loading) return <SkeletonCategorySection />;
   if (!products || products.length === 0) return null;
 
@@ -311,6 +211,8 @@ const CategoryProductSection = ({ category, products, loading, onProductPress, o
             onAddToCart={onAddToCart}
             isAdding={addingProductId === p._id}
             isInCart={getQtyInCart(p._id) > 0}
+            quantityInCart={getQtyInCart(p._id)}
+            onDecrease={onDecrease}
           />
         ))}
       </View>
@@ -322,7 +224,7 @@ const CategoryProductSection = ({ category, products, loading, onProductPress, o
 const HomeScreen = () => {
   const navigation = useNavigation();
   const { isAuthenticated, user } = useAuth();
-  const { addToCart, cartCount, cartItems } = useCart();
+  const { addToCart, cartCount, cartItems, updateQuantity } = useCart();
   const { notifications } = useContext(NotificationContext);
 
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -333,11 +235,8 @@ const HomeScreen = () => {
   const [campusStats, setCampusStats] = useState({});
   const [platformStats, setPlatformStats] = useState(null);
 
-  // Category products
   const [categoryProducts, setCategoryProducts] = useState({});
   const [categoryLoading, setCategoryLoading] = useState({});
-  // Loading flags for the tag-based sections that are lazy-loaded (Featured
-  // is not in here — it loads eagerly up front, see loadInitialProducts).
   const [tagLoading, setTagLoading] = useState({
     urgentSales: true,
     popularProducts: true,
@@ -355,17 +254,10 @@ const HomeScreen = () => {
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
-  const {totalUnread} = useChat();
+  const { totalUnread } = useChat();
 
   const unreadCount = notifications?.filter(n => !n.read).length ?? 0;
 
-  // ── Lazy section queue ────────────────────────────────────────────────
-  // Everything below the hero/featured fold loads in the same order the
-  // sections appear on screen, in batches of BATCH_SIZE, instead of all 8
-  // requests firing in parallel on mount. Unlike before, this queue now
-  // drives itself in the background (see triggerNextBatch) — it doesn't
-  // wait for the user to scroll near the next section. Scrolling can still
-  // fast-forward it if the user gets there before the background chain does.
   const lazySections = useRef([
     { id: 'cat-fashion', type: 'category', key: 'fashion' },
     { id: 'cat-computers', type: 'category', key: 'computers and laptops' },
@@ -378,9 +270,6 @@ const HomeScreen = () => {
   ]).current;
   const nextSectionIndexRef = useRef(0);
   const isLoadingSectionRef = useRef(false);
-  //  NEW: handle for the pending "start next batch" timer, so a
-  // scroll-triggered fast-forward can cancel it (no point firing twice)
-  // and so it can be cleared on refresh/unmount.
   const backgroundTimerRef = useRef(null);
   const isMountedRef = useRef(true);
 
@@ -407,18 +296,12 @@ const HomeScreen = () => {
     }
   }, []);
 
-  // NEW: loads the next BATCH_SIZE queued sections together, and once
-  // they've all resolved, automatically schedules the batch after that —
-  // this is the actual background chain. onEndReached-style scroll calls
-  // this same function; if a batch is already in flight or a stagger timer
-  // is already pending, it's a no-op (guarded below), so calling it from
-  // both scroll and the auto-chain is always safe.
   const triggerNextBatch = useCallback(() => {
     if (isLoadingSectionRef.current) return;
     clearTimeout(backgroundTimerRef.current);
 
     const startIdx = nextSectionIndexRef.current;
-    if (startIdx >= lazySections.length) return; // queue exhausted
+    if (startIdx >= lazySections.length) return;
 
     const batch = lazySections.slice(startIdx, startIdx + BATCH_SIZE);
     nextSectionIndexRef.current = startIdx + batch.length;
@@ -428,18 +311,11 @@ const HomeScreen = () => {
       isLoadingSectionRef.current = false;
       if (!isMountedRef.current) return;
       if (nextSectionIndexRef.current < lazySections.length) {
-        // Stagger before the next batch rather than firing immediately —
-        // keeps this from reading as "load everything at once" while still
-        // requiring zero scrolling to make progress.
         backgroundTimerRef.current = setTimeout(triggerNextBatch, SECTION_STAGGER_MS);
       }
     });
   }, [lazySections, loadSection]);
 
-  // Fires as the main ScrollView scrolls — if the user reaches the bottom
-  // of what's currently rendered before the background chain has caught up
-  // (e.g. they scroll fast, or right after opening the app), this jumps
-  // the queue forward immediately instead of waiting out the stagger delay.
   const handleScroll = useCallback(({ nativeEvent }) => {
     const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
     const distanceFromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
@@ -458,7 +334,10 @@ const HomeScreen = () => {
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => { if (searchQuery.trim().length > 1) performSearch(); else clearSearchResults(); }, 400);
+    const t = setTimeout(() => {
+      if (searchQuery.trim().length > 1) performSearch();
+      else clearSearchResults();
+    }, 400);
     return () => clearTimeout(t);
   }, [searchQuery]);
 
@@ -467,8 +346,6 @@ const HomeScreen = () => {
       setLoading(true);
       await Promise.all([loadInitialProducts(), loadStatsData()]);
 
-      // Reset the lazy queue (also covers pull-to-refresh re-runs) and
-      // seed every section back to its "pending" skeleton state.
       clearTimeout(backgroundTimerRef.current);
       nextSectionIndexRef.current = 0;
       isLoadingSectionRef.current = false;
@@ -485,23 +362,22 @@ const HomeScreen = () => {
         studentFavorites: true,
       });
 
-      // Kick off the first batch (Fashion + the Urgent Sales tag section)
-      // right away — from here the chain keeps itself going in the
-      // background regardless of whether the user ever scrolls.
       triggerNextBatch();
+    } catch (err) {
+      console.error('HomeScreen load error:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
-    catch (err) { console.error('HomeScreen load error:', err); }
-    finally { setLoading(false); setRefreshing(false); }
   };
 
-  // Only what's needed above the fold: the hero carousel and the Featured
-  // Listings section both read from featuredProducts, so it loads eagerly.
-  // Every other tag/category is queued — see lazySections above.
   const loadInitialProducts = async () => {
     try {
       const featuredRes = await productService.getProductByTag('featured');
       if (featuredRes?.data?.data) setFeaturedProducts(featuredRes.data.data);
-    } catch (err) { console.error('Featured products error:', err); }
+    } catch (err) {
+      console.error('Featured products error:', err);
+    }
   };
 
   const loadStatsData = async () => {
@@ -514,7 +390,9 @@ const HomeScreen = () => {
         (stats.byCampus || []).forEach(c => { map[c._id] = c.count; });
         setCampusStats(map);
       }
-    } catch (err) { console.log('Stats load skipped:', err.message); }
+    } catch (err) {
+      console.log('Stats load skipped:', err.message);
+    }
   };
 
   const onRefresh = useCallback(() => { setRefreshing(true); loadHomeData(); }, []);
@@ -522,33 +400,115 @@ const HomeScreen = () => {
   const performSearch = async () => { /* ... same as before ... */ };
   const clearSearchResults = () => { setSearchResults([]); setShowSearchResults(false); };
   const clearSearch = () => { setSearchQuery(''); clearSearchResults(); };
-  const handleSearchSubmit = () => { if (searchQuery.trim()) { navigation.navigate('Products', { search: searchQuery }); clearSearch(); } };
+  const handleSearchSubmit = () => {
+    if (searchQuery.trim()) {
+      navigation.navigate('Products', { search: searchQuery });
+      clearSearch();
+    }
+  };
 
-  const getQtyInCart = (productId) => { const item = cartItems?.find(i => i.product?._id === productId || i.productId === productId); return item?.quantity ?? 0; };
+  const getQtyInCart = (productId) => {
+    const item = cartItems?.find(i => i.product?._id === productId || i.productId === productId);
+    return item?.quantity ?? 0;
+  };
 
-  const handleAddToCart = async (product) => { /* ... same as before ... */ };
+  const handleAddToCart = async (product) => {
+  // Guard against double-taps while a request is in flight.
+  if (addingProductId) return;
 
-  const handleProductPress = (product) => { navigation.navigate('ProductDetail', { productId: product._id, product }); };
-  const handleCategoryPress = (category, categoryName) => { navigation.navigate('Category', { category, categoryName }); };
+  try {
+    setAddingProductId(product._id);
+
+    // CartContext's addToCart — usually accepts (product, quantity=1).
+    // Wrap in a try/catch so a network failure surfaces as an alert rather
+    // than silently doing nothing.
+    await addToCart(product, 1);
+
+    // Success feedback — reuse the modal state that's already declared.
+    setAddedProductName(product.name);
+    setModalVisible(true);
+
+    // Auto-dismiss the success modal after a short delay so the user can
+    // keep shopping without an extra tap.
+    setTimeout(() => setModalVisible(false), 1800);
+  } catch (err) {
+    console.error('Add to cart error:', err);
+    Alert.alert(
+      'Could not add to cart',
+      err?.message || 'Something went wrong. Please try again.'
+    );
+  } finally {
+    setAddingProductId(null);
+  }
+};
+
+  // Decrement helper — uses updateQuantity if the cart context exposes it.
+  const handleDecrease = (product) => {
+    const qty = getQtyInCart(product._id);
+    if (qty > 1 && typeof updateQuantity === 'function') {
+      updateQuantity(product._id, qty - 1);
+    }
+  };
+
+  const handleProductPress = (product) => {
+    navigation.navigate('ProductDetail', { productId: product._id, product });
+  };
+  const handleCategoryPress = (category, categoryName) => {
+    navigation.navigate('Category', { category, categoryName });
+  };
   const handleCategorySeeAll = (category) => {
     const catCfg = FEATURED_CATEGORIES.find(c => c.key === category);
     navigation.navigate('Category', { category, categoryName: catCfg?.label || category });
   };
 
   if (loading && !refreshing) {
-    return (
-      <ProductGridSkeleton/>
-    )
+    return <ProductGridSkeleton />;
   }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar backgroundColor="#0D9488" barStyle="light-content" />
 
-      <Modal animationType="fade" transparent visible={modalVisible} onRequestClose={() => setModalVisible(false)}>
-        {/* ... same modal ... */}
-      </Modal>
+      <Modal
+  animationType="fade"
+  transparent
+  visible={modalVisible}
+  onRequestClose={() => setModalVisible(false)}
+>
+  <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
+    <View style={styles.modalOverlay}>
+      <TouchableWithoutFeedback onPress={() => {}}>
+        <View style={styles.successModal}>
+          <Ionicons name="checkmark-circle" size={64} color="#059669" />
+          <Text style={styles.successTitle}>Added to Cart</Text>
+          <Text style={styles.successMessage}>
+            <Text style={{ fontWeight: '700' }}>{addedProductName}</Text>
+            {'\n'}has been added to your cart.
+          </Text>
 
+          <TouchableOpacity
+            style={styles.viewCartBtn}
+            onPress={() => {
+              setModalVisible(false);
+              navigation.navigate('Cart');
+            }}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.viewCartBtnText}>View Cart</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.continueBtn}
+            onPress={() => setModalVisible(false)}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.continueBtnText}>Continue Shopping</Text>
+          </TouchableOpacity>
+        </View>
+      </TouchableWithoutFeedback>
+    </View>
+  </TouchableWithoutFeedback>
+</Modal>
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#0D9488" colors={['#2E7D32']} />}
         showsVerticalScrollIndicator={false}
@@ -573,7 +533,7 @@ const HomeScreen = () => {
               </View>
             </View>
             <View style={styles.headerActions}>
-               <TouchableOpacity style={styles.headerIconBtn} onPress={() => navigation.navigate('Cart')}>
+              <TouchableOpacity style={styles.headerIconBtn} onPress={() => navigation.navigate('Cart')}>
                 <Ionicons name="cart-outline" size={24} color="#3a3b3a" />
                 {cartCount > 0 && <View style={styles.notifBadge}><Text style={styles.notifBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text></View>}
               </TouchableOpacity>
@@ -581,23 +541,40 @@ const HomeScreen = () => {
                 <Ionicons name={unreadCount > 0 ? 'notifications' : 'notifications-outline'} size={24} color="#3a3b3a" />
                 {unreadCount > 0 && <View style={styles.notifBadge}><Text style={styles.notifBadgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text></View>}
               </TouchableOpacity>
-             
             </View>
           </View>
 
           {/* Search bar */}
           <View style={styles.searchWrapper}>
             <View style={styles.searchBar}>
-              <TextInput style={styles.searchInput} placeholder="Search products, categories…" placeholderTextColor="#BDBDBD" value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearchSubmit} returnKeyType="search" autoCapitalize="none" autoCorrect={false} />
-              {searching ? <ActivityIndicator size="small" color="#0D9488" /> : searchQuery.length > 0 ? (
-                <TouchableOpacity onPress={clearSearch} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}><Ionicons name="close-circle" size={17} color="#BDBDBD" /></TouchableOpacity>
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search products, categories…"
+                placeholderTextColor="#BDBDBD"
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onSubmitEditing={handleSearchSubmit}
+                returnKeyType="search"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              {searching ? (
+                <ActivityIndicator size="small" color="#0D9488" />
+              ) : searchQuery.length > 0 ? (
+                <TouchableOpacity onPress={clearSearch} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <Ionicons name="close-circle" size={17} color="#BDBDBD" />
+                </TouchableOpacity>
               ) : (
-                <TouchableOpacity style={styles.searchIconBtn} onPress={handleSearchSubmit} activeOpacity={0.8}><Ionicons name="search-outline" size={16} color="#FFFFFF" /></TouchableOpacity>
+                <TouchableOpacity style={styles.searchIconBtn} onPress={handleSearchSubmit} activeOpacity={0.8}>
+                  <Ionicons name="search-outline" size={16} color="#FFFFFF" />
+                </TouchableOpacity>
               )}
             </View>
             {showSearchResults && (
               <>
-                <TouchableWithoutFeedback onPress={() => setShowSearchResults(false)}><View style={styles.searchBackdrop} /></TouchableWithoutFeedback>
+                <TouchableWithoutFeedback onPress={() => setShowSearchResults(false)}>
+                  <View style={styles.searchBackdrop} />
+                </TouchableWithoutFeedback>
                 <View style={styles.searchDropdown}>
                   <ScrollView style={{ maxHeight: 380 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled showsVerticalScrollIndicator={false}>
                     {searchResults.length > 0 ? (
@@ -605,7 +582,9 @@ const HomeScreen = () => {
                         <Text style={styles.searchSectionLabel}>Products</Text>
                         {searchResults.map(p => (
                           <TouchableOpacity key={p._id} style={styles.searchRow} onPress={() => { handleProductPress(p); clearSearch(); }}>
-                            {p.images?.[0] ? <Image source={{ uri: p.images[0] }} style={styles.searchThumb} /> : (
+                            {p.images?.[0] ? (
+                              <Image source={{ uri: p.images[0] }} style={styles.searchThumb} />
+                            ) : (
                               <View style={[styles.searchThumb, { backgroundColor: CATEGORY_CONFIG[p.category]?.color || '#F5F5F5', justifyContent: 'center', alignItems: 'center' }]}>
                                 <Text style={{ fontSize: 18 }}>{CATEGORY_CONFIG[p.category]?.icon || '📦'}</Text>
                               </View>
@@ -622,12 +601,16 @@ const HomeScreen = () => {
                         ))}
                       </View>
                     ) : !searching ? (
-                      <View style={styles.noResults}><Ionicons name="search-outline" size={36} color="#C8E6C9" /><Text style={styles.noResultsTitle}>No results</Text><Text style={styles.noResultsSub}>Try a different keyword</Text></View>
+                      <View style={styles.noResults}>
+                        <Ionicons name="search-outline" size={36} color="#C8E6C9" />
+                        <Text style={styles.noResultsTitle}>No results</Text>
+                        <Text style={styles.noResultsSub}>Try a different keyword</Text>
+                      </View>
                     ) : null}
                     {searchResults.length > 0 && (
                       <TouchableOpacity style={styles.viewAllRow} onPress={handleSearchSubmit}>
                         <Text style={styles.viewAllText}>See all results for "{searchQuery}"</Text>
-                        <Ionicons name="arrow-forward" size={14} color="#0D9488" />
+                        <Ionicons name="arrow-forward" size={14} color="#EA580C" />
                       </TouchableOpacity>
                     )}
                   </ScrollView>
@@ -644,8 +627,6 @@ const HomeScreen = () => {
           <HeroCarousel navigation={navigation} />
         </View>
 
-        
-
         {/* CATEGORIES */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
@@ -654,7 +635,9 @@ const HomeScreen = () => {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryScroll}>
             {Object.entries(CATEGORY_CONFIG).map(([key, cfg]) => (
               <TouchableOpacity key={key} style={styles.categoryPill} onPress={() => handleCategoryPress(key, cfg.label)} activeOpacity={0.8}>
-                <View style={[styles.categoryIconCircle, { backgroundColor: cfg.color, borderColor: cfg.color }]}><Ionicons style={styles.categoryEmoji} name ={cfg.icon}  size={14}/></View>
+                <View style={[styles.categoryIconCircle, { backgroundColor: cfg.color, borderColor: cfg.color }]}>
+                  <Ionicons style={styles.categoryEmoji} name={cfg.icon} size={14} />
+                </View>
                 <Text style={styles.categoryName} numberOfLines={1}>{cfg.label}</Text>
               </TouchableOpacity>
             ))}
@@ -662,45 +645,63 @@ const HomeScreen = () => {
         </View>
 
         <VendorSpotlight
-            title="Featured vendors"
-             subtitle="Top-rated Vendors "
-            limit={5}
-            sortBy="rating"
-          />
+          title="Featured vendors"
+          subtitle="Top-rated Vendors "
+          limit={5}
+          sortBy="rating"
+        />
 
-
-        {/* FEATURED — loaded eagerly (feeds the hero carousel too), no skeleton branch needed */}
+        {/* FEATURED — loaded eagerly */}
         {featuredProducts.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>Featured Listings</Text><Text style={styles.sectionSubtitle}>Hand-picked by our team</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'featured' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>Featured Listings</Text>
+                <Text style={styles.sectionSubtitle}>Hand-picked by our team</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'featured' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#EA580C" />
+              </TouchableOpacity>
             </View>
-            <View style={styles.productsGrid}>{featuredProducts.slice(0, 10).map(p => <ProductCard key={p._id} product={p} onPress={handleProductPress} onAddToCart={handleAddToCart} isAdding={addingProductId === p._id} isInCart={getQtyInCart(p._id) > 0} />)}</View>
+            <View style={styles.productsGrid}>
+              {featuredProducts.slice(0, 10).map(p => (
+                <ProductCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                  onAddToCart={handleAddToCart}
+                  isAdding={addingProductId === p._id}
+                  isInCart={getQtyInCart(p._id) > 0}
+                  quantityInCart={getQtyInCart(p._id)}
+                  onDecrease={handleDecrease}
+                />
+              ))}
+            </View>
           </View>
         )}
 
-        {/*  FASHION — first lazy section, kicked off right after initial load */}
+        {/* FASHION — first lazy section */}
         <CategoryProductSection
           category="fashion"
           products={categoryProducts['fashion']}
           loading={categoryLoading['fashion']}
           onProductPress={handleProductPress}
           onAddToCart={handleAddToCart}
+          onDecrease={handleDecrease}
           addingProductId={addingProductId}
           getQtyInCart={getQtyInCart}
           onSeeAll={handleCategorySeeAll}
         />
 
-        
-
-        {/*  COMPUTERS & LAPTOPS */}
+        {/* COMPUTERS & LAPTOPS */}
         <CategoryProductSection
           category="computers and laptops"
           products={categoryProducts['computers and laptops']}
           loading={categoryLoading['computers and laptops']}
           onProductPress={handleProductPress}
           onAddToCart={handleAddToCart}
+          onDecrease={handleDecrease}
           addingProductId={addingProductId}
           getQtyInCart={getQtyInCart}
           onSeeAll={handleCategorySeeAll}
@@ -712,20 +713,41 @@ const HomeScreen = () => {
         ) : urgentSales.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleRow}><View style={styles.urgentDot} /><View><Text style={styles.sectionTitle}>Flash Sales</Text><Text style={styles.sectionSubtitle}>Grab them before they're gone</Text></View></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'urgent-sale' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View style={styles.sectionTitleRow}>
+                <View style={styles.urgentDot} />
+                <View>
+                  <Text style={styles.sectionTitle}>Flash Sales</Text>
+                  <Text style={styles.sectionSubtitle}>Grab them before they're gone</Text>
+                </View>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'urgent-sale' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#EA580C" />
+              </TouchableOpacity>
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>{urgentSales.map(p => <DealCard key={p._id} product={p} onPress={handleProductPress} onAddToCart={handleAddToCart} isAdding={addingProductId === p._id} isInCart={getQtyInCart(p._id) > 0} />)}</ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>
+              {urgentSales.map(p => (
+                <DealCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                  onAddToCart={handleAddToCart}
+                  isAdding={addingProductId === p._id}
+                  isInCart={getQtyInCart(p._id) > 0}
+                />
+              ))}
+            </ScrollView>
           </View>
         )}
 
-        {/*  PHONES & TABLETS */}
+        {/* PHONES & TABLETS */}
         <CategoryProductSection
           category="phones and tablets"
           products={categoryProducts['phones and tablets']}
           loading={categoryLoading['phones and tablets']}
           onProductPress={handleProductPress}
           onAddToCart={handleAddToCart}
+          onDecrease={handleDecrease}
           addingProductId={addingProductId}
           getQtyInCart={getQtyInCart}
           onSeeAll={handleCategorySeeAll}
@@ -737,20 +759,40 @@ const HomeScreen = () => {
         ) : popularProducts.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>Popular</Text><Text style={styles.sectionSubtitle}>Most viewed this week</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'popular', sort: 'popular' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>Popular</Text>
+                <Text style={styles.sectionSubtitle}>Most viewed this week</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'popular', sort: 'popular' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#EA580C" />
+              </TouchableOpacity>
             </View>
-            <View style={styles.productsGrid}>{popularProducts.slice(0, 10).map(p => <ProductCard key={p._id} product={p} onPress={handleProductPress} onAddToCart={handleAddToCart} isAdding={addingProductId === p._id} isInCart={getQtyInCart(p._id) > 0} />)}</View>
+            <View style={styles.productsGrid}>
+              {popularProducts.slice(0, 10).map(p => (
+                <ProductCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                  onAddToCart={handleAddToCart}
+                  isAdding={addingProductId === p._id}
+                  isInCart={getQtyInCart(p._id) > 0}
+                  quantityInCart={getQtyInCart(p._id)}
+                  onDecrease={handleDecrease}
+                />
+              ))}
+            </View>
           </View>
         )}
 
-        {/*  BEAUTY & GROOMING */}
+        {/* BEAUTY & GROOMING */}
         <CategoryProductSection
           category="beauty and grooming"
           products={categoryProducts['beauty and grooming']}
           loading={categoryLoading['beauty and grooming']}
           onProductPress={handleProductPress}
           onAddToCart={handleAddToCart}
+          onDecrease={handleDecrease}
           addingProductId={addingProductId}
           getQtyInCart={getQtyInCart}
           onSeeAll={handleCategorySeeAll}
@@ -762,10 +804,27 @@ const HomeScreen = () => {
         ) : newArrivals.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>New Arrivals</Text><Text style={styles.sectionSubtitle}>Just listed</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'new-arrival', sort: 'newest' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>New Arrivals</Text>
+                <Text style={styles.sectionSubtitle}>Just listed</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'new-arrival', sort: 'newest' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#EA580C" />
+              </TouchableOpacity>
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>{newArrivals.map(p => <DealCard key={p._id} product={p} onPress={handleProductPress} onAddToCart={handleAddToCart} isAdding={addingProductId === p._id} isInCart={getQtyInCart(p._id) > 0} />)}</ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>
+              {newArrivals.map(p => (
+                <DealCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                  onAddToCart={handleAddToCart}
+                  isAdding={addingProductId === p._id}
+                  isInCart={getQtyInCart(p._id) > 0}
+                />
+              ))}
+            </ScrollView>
           </View>
         )}
 
@@ -775,10 +834,29 @@ const HomeScreen = () => {
         ) : studentFavorites.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>Just for you</Text><Text style={styles.sectionSubtitle}>curated just for you</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'student-favorite' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>Just for you</Text>
+                <Text style={styles.sectionSubtitle}>curated just for you</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'student-favorite' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#EA580C" />
+              </TouchableOpacity>
             </View>
-            <View style={styles.productsGrid}>{studentFavorites.slice(0, 10).map(p => <ProductCard key={p._id} product={p} onPress={handleProductPress} onAddToCart={handleAddToCart} isAdding={addingProductId === p._id} isInCart={getQtyInCart(p._id) > 0} />)}</View>
+            <View style={styles.productsGrid}>
+              {studentFavorites.slice(0, 10).map(p => (
+                <ProductCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                  onAddToCart={handleAddToCart}
+                  isAdding={addingProductId === p._id}
+                  isInCart={getQtyInCart(p._id) > 0}
+                  quantityInCart={getQtyInCart(p._id)}
+                  onDecrease={handleDecrease}
+                />
+              ))}
+            </View>
           </View>
         )}
 
@@ -786,10 +864,16 @@ const HomeScreen = () => {
         <View style={styles.bannerSection}>
           <TouchableOpacity style={styles.sellBanner} activeOpacity={0.9}>
             <View style={styles.sellBannerContent}>
-              <View style={styles.sellBannerTag}><Ionicons name="shield-checkmark" size={11} color="#fff" /><Text style={styles.sellBannerTagText}>ENJOY SECURED TRANSACTIONS</Text></View>
+              <View style={styles.sellBannerTag}>
+                <Ionicons name="shield-checkmark" size={11} color="#fff" />
+                <Text style={styles.sellBannerTagText}>ENJOY SECURED TRANSACTIONS</Text>
+              </View>
               <Text style={styles.sellBannerTitle}>Your money is{'\n'}safe with us</Text>
               <Text style={styles.sellBannerSub}>We hold your payment securely until you receive your order. Sellers only get paid after you confirm delivery.</Text>
-              <View style={styles.sellBannerBtn}><Text style={styles.sellBannerBtnText}>Shop with confidence</Text><Ionicons name="arrow-forward" size={13} color="#0D9488" /></View>
+              <View style={styles.sellBannerBtn}>
+                <Text style={styles.sellBannerBtnText}>Shop with confidence</Text>
+                <Ionicons name="arrow-forward" size={13} color="#0D9488" />
+              </View>
             </View>
             <View style={styles.sellBannerIllustration}><Text style={{ fontSize: 56 }}>🛍️</Text></View>
           </TouchableOpacity>

@@ -2,29 +2,29 @@ import { Dimensions, StyleSheet } from 'react-native';
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = (width - 44) / 2;
 
-// ─── Teal + Coral Color Palette ────────────────────────────────────────────
+// ─── Navy + Orange Color Palette ────────────────────────────────────────────
 const C = {
   // Foundation
-  bg:      '#F8FAFC',
+  bg:      '#FFFFFF',
   surface: '#FFFFFF',
-  elev:    '#F1F5F9',
-  border:  '#E2E8F0',
+  elev:    '#F3F5F8',
+  border:  '#E4E8EE',
 
   // Text
-  t1:  '#0F172A',
-  t2:  '#475569',
-  t3:  '#94A3B8',
+  t1:  '#14213D',
+  t2:  '#4B5A75',
+  t3:  '#7D8797',
 
-  // Brand - Teal
-  brand:       '#0D9488',
-  brandL:      '#14B8A6',
-  brandD:      '#0F766E',
-  brandBg:     '#F0FDFA',
-  brandBorder: '#99F6E4',
+  // Brand - Navy
+  brand:       '#0F2347',
+  brandL:      '#1B3566',
+  brandD:      '#0F2347',
+  brandBg:     'rgba(15, 35, 71, 0.06)',
+  brandBorder: '#E4E8EE',
 
-  // Accent - Coral
-  accent:       '#F97316',
-  accentL:      '#FB923C',
+  // Accent - Orange
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
 
@@ -57,7 +57,7 @@ export const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 20 },
 
   // ── Hero ──────────────────────────────────────────────────────────────────
-  heroWrap: { height: 240, overflow: 'hidden', backgroundColor: 'rgba(10,20,60,0.50)', position: 'relative' },
+  heroWrap: { height: 240, overflow: 'hidden', backgroundColor: 'rgba(15,35,71,0.55)', position: 'relative' },
   heroImg: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   heroScrimTop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.28)' },
   heroScrimBottom: {
@@ -118,7 +118,7 @@ export const styles = StyleSheet.create({
   liveRow: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 14, paddingVertical: 10, gap: 12,
-    borderBottomWidth: 0.5, borderBottomColor: '#F5F5F5',
+    borderBottomWidth: 0.5, borderBottomColor: C.elev,
   },
   liveThumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: C.brandBg },
   liveRowName: { fontSize: 13, fontWeight: '600', color: C.t1 },
@@ -130,7 +130,7 @@ export const styles = StyleSheet.create({
   liveViewAll: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 6, paddingVertical: 13,
-    borderTopWidth: 0.5, borderTopColor: '#F0F0F0',
+    borderTopWidth: 0.5, borderTopColor: C.border,
   },
   liveViewAllText: { fontSize: 13, fontWeight: '600', color: C.brand },
   liveEmptyIcon: { color: C.brandBorder },
@@ -144,7 +144,7 @@ export const styles = StyleSheet.create({
   subCatStripInner: { paddingHorizontal: 14, paddingVertical: 8, gap: 7, flexDirection: 'row' },
   subCatPill: {
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14,
-    backgroundColor: C.white, borderWidth: 1, borderColor: '#E0E0E0',
+    backgroundColor: C.white, borderWidth: 1, borderColor: C.border,
   },
   subCatPillActive: { backgroundColor: C.brandBg, borderColor: C.brandBorder },
   subCatPillText: { fontSize: 11, fontWeight: '600', color: C.t1 },
@@ -165,7 +165,7 @@ export const styles = StyleSheet.create({
   },
   searchActiveTagText: { fontSize: 11, color: C.info, fontWeight: '600' },
   viewGroup: {
-    flexDirection: 'row', backgroundColor: '#F5F5F5', borderRadius: 10, padding: 3, gap: 2,
+    flexDirection: 'row', backgroundColor: C.elev, borderRadius: 10, padding: 3, gap: 2,
   },
   viewBtn: { padding: 5, borderRadius: 7 },
   viewBtnOn: {
@@ -175,20 +175,17 @@ export const styles = StyleSheet.create({
   },
 
   // ── Sort / Filter bar ────────────────────────────────────────────────────────
-  // A full-width, two-segment bar sitting directly under the header — the
-  // same "Sort by | Filter" layout used on Jumia and most large marketplace
-  // apps, instead of small floating chips easy to miss.
   sortFilterBar: {
     flexDirection: 'row', alignItems: 'stretch',
     backgroundColor: C.white,
-    borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#EEF1F4',
+    borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.border,
   },
   sortFilterSegment: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 7, paddingVertical: 13,
   },
   sortFilterSegmentActive: { backgroundColor: C.brandBg },
-  sortFilterDivider: { width: 1, backgroundColor: '#EEF1F4', marginVertical: 8 },
+  sortFilterDivider: { width: 1, backgroundColor: C.border, marginVertical: 8 },
   sortFilterText: { fontSize: 13, fontWeight: '700', color: C.t1 },
   sortFilterTextActive: { color: C.brandD },
   filterCountBadge: {
@@ -199,7 +196,7 @@ export const styles = StyleSheet.create({
 
   // Active filter chips row
   activeFiltersRow: {
-    backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border,
     paddingVertical: 6, marginBottom: 4,
   },
   activeFiltersContent: { paddingHorizontal: 14, gap: 7, flexDirection: 'row', alignItems: 'center' },
@@ -228,7 +225,7 @@ export const styles = StyleSheet.create({
     shadowColor: C.black, shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.06, shadowRadius: 8, elevation: 4, marginBottom: 2,
   },
-  gridImgWrap: { height: 148, position: 'relative', backgroundColor: '#F5F5F5' },
+  gridImgWrap: { height: 148, position: 'relative', backgroundColor: C.elev },
   gridImg: { width: '100%', height: '100%' },
   gridImgPlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
   oosOverlay: {
@@ -251,7 +248,7 @@ export const styles = StyleSheet.create({
   gridPrice: { fontSize: 15, fontWeight: '800', color: C.accent },
   gridAddBtn: {
     width: 34, height: 34, borderRadius: 17,
-    backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: C.accent, justifyContent: 'center', alignItems: 'center',
     shadowColor: C.brand, shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25, shadowRadius: 5, elevation: 4,
   },
@@ -276,7 +273,7 @@ export const styles = StyleSheet.create({
     shadowColor: C.black, shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.06, shadowRadius: 8, elevation: 3,
   },
-  listImgWrap: { width: 110, height: 120, position: 'relative', backgroundColor: '#F5F5F5' },
+  listImgWrap: { width: 110, height: 120, position: 'relative', backgroundColor: C.elev },
   listImg: { width: '100%', height: '100%' },
   listImgPlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
   listOosOverlay: {
@@ -345,7 +342,7 @@ export const styles = StyleSheet.create({
   },
 
   // ── Bottom sheets ───────────────────────────────────────────────────────────
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.46)' },
+  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(15, 35, 71, 0.5)' },
   sheet: {
     backgroundColor: C.white, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 20, paddingTop: 12,
@@ -354,7 +351,7 @@ export const styles = StyleSheet.create({
   },
   sheetHandle: {
     width: 40, height: 4, borderRadius: 2,
-    backgroundColor: '#E0E0E0', alignSelf: 'center', marginBottom: 18,
+    backgroundColor: C.border, alignSelf: 'center', marginBottom: 18,
   },
   sheetTitle: { fontSize: 17, fontWeight: '800', color: C.brand, marginBottom: 14 },
   sheetRow: {
@@ -365,10 +362,10 @@ export const styles = StyleSheet.create({
   sheetRowActive: { backgroundColor: C.brandBg },
   sheetRowIcon: {
     width: 34, height: 34, borderRadius: 17,
-    backgroundColor: '#F5F5F5', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center',
   },
   sheetRowIconActive: { backgroundColor: C.brand },
-  sheetRowText: { flex: 1, fontSize: 14, color: '#333', fontWeight: '500' },
+  sheetRowText: { flex: 1, fontSize: 14, color: C.t1, fontWeight: '500' },
   sheetRowTextActive: { color: C.brand, fontWeight: '700' },
   sheetSubHeading: { fontSize: 13, fontWeight: '700', color: C.t2, marginBottom: 10, marginTop: 14 },
 
@@ -385,35 +382,35 @@ export const styles = StyleSheet.create({
   },
   useLocationText: { fontSize: 13.5, fontWeight: '700', color: C.brandD },
   useLocationSub: { fontSize: 11, color: C.t3, marginTop: 1 },
-  sheetDivider: { height: 1, backgroundColor: '#F0F0F0', marginVertical: 12 },
+  sheetDivider: { height: 1, backgroundColor: C.border, marginVertical: 12 },
 
   // Filter sheet specifics
   filterChipRow: { gap: 8, paddingBottom: 4, flexDirection: 'row' },
   filterChip: {
     paddingHorizontal: 13, paddingVertical: 7, borderRadius: 14,
-    backgroundColor: '#F5F5F5', borderWidth: 1, borderColor: '#E0E0E0',
+    backgroundColor: C.elev, borderWidth: 1, borderColor: C.border,
   },
   filterChipActive: { backgroundColor: C.brandBg, borderColor: C.brandBorder },
-  filterChipText: { fontSize: 12, color: '#616161', fontWeight: '600' },
+  filterChipText: { fontSize: 12, color: C.t2, fontWeight: '600' },
   filterChipTextActive: { color: C.brand },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
   priceInputWrap: { flex: 1 },
   priceInputLabel: { fontSize: 11, color: C.t3, fontWeight: '600', marginBottom: 5 },
   priceInput: {
-    backgroundColor: '#F5F5F5', borderRadius: 10, paddingHorizontal: 12,
+    backgroundColor: C.elev, borderRadius: 10, paddingHorizontal: 12,
     paddingVertical: 10, fontSize: 14, color: C.t1,
-    borderWidth: 1, borderColor: '#E0E0E0',
+    borderWidth: 1, borderColor: C.border,
   },
   priceDash: { width: 16, height: 2, backgroundColor: C.t3, marginTop: 18 },
   toggleRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 14, borderTopWidth: 0.5, borderTopColor: '#F0F0F0', marginTop: 12,
+    paddingVertical: 14, borderTopWidth: 0.5, borderTopColor: C.border, marginTop: 12,
   },
   toggleRowLabel: { fontSize: 14, fontWeight: '700', color: C.t1 },
   toggleRowSub: { fontSize: 11, color: C.t3, marginTop: 2 },
   toggleSwitch: {
     width: 44, height: 26, borderRadius: 13,
-    backgroundColor: '#E0E0E0', justifyContent: 'center', padding: 3,
+    backgroundColor: C.border, justifyContent: 'center', padding: 3,
   },
   toggleSwitchOn: { backgroundColor: C.brand },
   toggleThumb: {
@@ -569,14 +566,10 @@ export const styles = StyleSheet.create({
   },
 
   // ── Header card ─────────────────────────────────────────────────────────────
-  // Wraps the title row, delivery-location bar, search bar, category tabs and
-  // subcategory row into one elevated white surface — the same "one card, one
-  // shadow" structure Amazon/Jumia use for their top navigation stack, instead
-  // of separate blocks each on a slightly different background.
   headerCardWrap: {
     backgroundColor: C.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF1F4',
+    borderBottomColor: C.border,
   },
 
   // ─── Top Bar ──────────────────────────────────────────────
@@ -598,12 +591,12 @@ export const styles = StyleSheet.create({
   topBarTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#1A1A1A',
+    color: C.t1,
     letterSpacing: -0.3,
   },
   topBarCount: {
     fontSize: 13,
-    color: '#9E9E9E',
+    color: C.t3,
     fontWeight: '500',
   },
   topBarRight: {
@@ -624,7 +617,7 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     top: -2,
     right: -2,
-    backgroundColor: '#F97316',
+    backgroundColor: C.accent,
     borderRadius: 10,
     minWidth: 18,
     height: 18,
@@ -640,12 +633,7 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
 
-  // ─── Deliver-to location pill (Amazon/Jumia-style "Deliver to … ▾") ────────
-  // CHANGED: previously a flat, borderless-looking teal-on-teal wash — it
-  // read as a static label, not a button. Now a white chip with a visible
-  // teal border, a subtle shadow for depth, and a trailing chevron so it
-  // unmistakably reads as "tap to change", the same affordance pattern as
-  // the search bar and the sort/filter segments elsewhere on this screen.
+  // ─── Deliver-to location pill ───────────────────────────────────────────────
   deliveryPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -689,7 +677,7 @@ export const styles = StyleSheet.create({
   searchBarInput: {
     flex: 1,
     fontSize: 14,
-    color: '#1A1A1A',
+    color: C.t1,
     paddingHorizontal: 10,
     height: '100%',
   },
@@ -727,7 +715,7 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: C.elev,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 2,
@@ -744,7 +732,7 @@ export const styles = StyleSheet.create({
   catTabText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#616161',
+    color: C.t2,
     textAlign: 'center',
   },
   catTabTextActive: {
@@ -752,9 +740,9 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   locationChipsWrap: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  gap: 8,
-  marginBottom: 4,
-},
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 4,
+  },
 });

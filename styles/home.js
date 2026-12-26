@@ -5,32 +5,38 @@ import {
 } from 'react-native';
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Palette ─────────────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
+  bg:           '#FFFFFF',
   surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentL:      '#FB923C',
+  elev:         '#F3F5F8',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',   // navy
+  brandL:       '#1B3566',   // navy-2
+  brandD:       '#0F2347',   // navy (deep)
+  brandBg:      'rgba(15, 35, 71, 0.06)',  // navy-dim
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',   // orange
+  accentL:      '#F97316',   // orange-l
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
   successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
+
   info:         '#0284C7',
   infoBg:       '#F0F9FF',
   infoBorder:   '#BAE6FD',
+
   white:        '#FFFFFF',
   black:        '#000000',
 };
@@ -53,7 +59,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 18,
     zIndex: 100,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: C.brandBorder,
   },
   headerTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 },
   headerGreeting: { fontSize: 11, color: C.t3, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 3 },
@@ -72,7 +78,7 @@ export const styles = StyleSheet.create({
   searchInput: { flex: 1, fontSize: 14, color: C.t1, paddingVertical: 12 },
   searchIconBtn: { width: 64, height: 34, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center', borderTopRightRadius: 14, borderBottomRightRadius: 14, borderTopLeftRadius: 0, borderBottomLeftRadius: 0, shadowColor: C.brand, shadowOffset: { width: -2, height: 0 }, shadowOpacity: 0.15, shadowRadius: 4, elevation: 2 },
   searchBackdrop: { position: 'absolute', top: 0, left: -16, right: -16, bottom: -1200, zIndex: 998 },
-  searchDropdown: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: C.surface, borderRadius: 14, borderWidth: 1, borderColor: '#E8E8E8', shadowColor: C.black, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 10, zIndex: 999, overflow: 'hidden' },
+  searchDropdown: { position: 'absolute', top: 50, left: 0, right: 0, backgroundColor: C.surface, borderRadius: 14, borderWidth: 1, borderColor: C.brandBorder, shadowColor: C.black, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 10, zIndex: 999, overflow: 'hidden' },
   searchSection: { paddingVertical: 6 },
   searchSectionLabel: { fontSize: 11, fontWeight: '700', color: C.t3, textTransform: 'uppercase', letterSpacing: 0.5, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 4 },
   searchRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 9, gap: 12 },
@@ -83,7 +89,7 @@ export const styles = StyleSheet.create({
   noResults: { alignItems: 'center', padding: 28 },
   noResultsTitle: { fontSize: 15, fontWeight: '600', color: C.t2, marginTop: 10 },
   noResultsSub: { fontSize: 13, color: C.t3, marginTop: 3 },
-  viewAllRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 14, borderTopWidth: 0.5, borderTopColor: '#F0F0F0' },
+  viewAllRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 14, borderTopWidth: 0.5, borderTopColor: C.brandBorder },
   viewAllText: { fontSize: 13, fontWeight: '600', color: C.brand },
 
   // ── Carousel ──
@@ -108,7 +114,7 @@ export const styles = StyleSheet.create({
   statsBanner: { flexDirection: 'row', backgroundColor: C.brand, marginHorizontal: 16, marginTop: 10, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 20, justifyContent: 'space-around', alignItems: 'center' },
   statItem: { alignItems: 'center' },
   statValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  statLabel: { fontSize: 10, color: '#99F6E4', marginTop: 2, fontWeight: '500' },
+  statLabel: { fontSize: 10, color: 'rgba(255, 255, 255, 0.72)', marginTop: 2, fontWeight: '500' },
   statDivider: { width: 1, height: 30, backgroundColor: 'rgba(255,255,255,0.2)' },
 
   // ── Section ──
@@ -141,7 +147,7 @@ export const styles = StyleSheet.create({
 
   // ── Product grid ──
   productsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },
-  productCard: { width: (width - 42) / 2, backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 5, elevation: 2 },
+  productCard: { width: (width - 42) / 2, backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: C.brandBorder, shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 5, elevation: 2 },
   productImgWrap: { position: 'relative' },
   productImg: { width: '100%', height: 120 },
   productImgPlaceholder: { width: '100%', height: 120, justifyContent: 'center', alignItems: 'center' },
@@ -154,7 +160,7 @@ export const styles = StyleSheet.create({
   campusPillText: { fontSize: 10, fontWeight: '600', color: C.brand },
   productFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   productPrice: { fontSize: 14, fontWeight: '800', color: C.accent },
-  addBtn: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center' },
+  addBtn: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.accent, justifyContent: 'center', alignItems: 'center' },
   addBtnActive: { backgroundColor: C.brandD },
 
   // ── Condition badge ──
@@ -171,10 +177,10 @@ export const styles = StyleSheet.create({
   dealOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(0,0,0,0.52)', padding: 12, gap: 5 },
   dealName: { fontSize: 13, fontWeight: '700', color: '#fff' },
   dealBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  dealPrice: { fontSize: 14, fontWeight: '800', color: '#99F6E4' },
-  dealNeg: { fontSize: 9, color: '#99F6E4', fontWeight: '600', marginTop: 1 },
-  dealAddBtn: { width: 28, height: 28, borderRadius: 9, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center' },
-  dealAddBtnActive: { backgroundColor: C.brandD },
+  dealPrice: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  dealNeg: { fontSize: 9, color: 'rgba(255, 255, 255, 0.82)', fontWeight: '600', marginTop: 1 },
+  dealAddBtn: { width: 28, height: 28, borderRadius: 9, backgroundColor: C.accent, justifyContent: 'center', alignItems: 'center' },
+  dealAddBtnActive: { backgroundColor: C.accentL },
 
   // ── Sell Banner ──
   bannerSection: { paddingHorizontal: 16, marginTop: 10 },
@@ -183,7 +189,7 @@ export const styles = StyleSheet.create({
   sellBannerTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.18)', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, marginBottom: 8 },
   sellBannerTagText: { color: '#fff', fontSize: 10, fontWeight: '700' },
   sellBannerTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginBottom: 4, lineHeight: 26 },
-  sellBannerSub: { fontSize: 12, color: '#99F6E4', marginBottom: 14, lineHeight: 17 },
+  sellBannerSub: { fontSize: 12, color: 'rgba(255, 255, 255, 0.72)', marginBottom: 14, lineHeight: 17 },
   sellBannerBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.white, alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 },
   sellBannerBtnText: { fontSize: 13, fontWeight: '700', color: C.brand },
   sellBannerIllustration: { width: 100, justifyContent: 'center', alignItems: 'center' },
@@ -198,7 +204,7 @@ export const styles = StyleSheet.create({
   safetyCardDesc: { fontSize: 11, color: C.t2, lineHeight: 15 },
 
   // ── Modal ──
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.48)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(15, 35, 71, 0.55)', justifyContent: 'center', alignItems: 'center', padding: 24 },
   successModal: { backgroundColor: C.surface, borderRadius: 24, padding: 30, alignItems: 'center', width: '100%', maxWidth: 340 },
   successTitle: { fontSize: 20, fontWeight: '800', color: C.brand, marginTop: 14, marginBottom: 8 },
   successMessage: { fontSize: 14, color: C.t2, textAlign: 'center', marginBottom: 24, lineHeight: 20 },

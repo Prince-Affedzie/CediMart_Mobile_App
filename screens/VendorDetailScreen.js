@@ -36,9 +36,9 @@ const BUSINESS_TYPE_LABELS = {
 };
 
 const FEED_TYPE_CONFIG = {
-  product_reel: { icon: 'pricetag-outline', color: '#0D9488', label: 'Product' },
+  product_reel: { icon: 'pricetag-outline', color: '#0F2347', label: 'Product' },
   service_reel: { icon: 'construct-outline', color: '#7C3AED', label: 'Service' },
-  lifestyle: { icon: 'camera-outline', color: '#F97316', label: 'Lifestyle' },
+  lifestyle: { icon: 'camera-outline', color: '#0F2347', label: 'Lifestyle' },
   campus_event: { icon: 'calendar-outline', color: '#0284C7', label: 'Event' },
   campus_hack: { icon: 'bulb-outline', color: '#F59E0B', label: 'Campus Hack' },
   funny_moment: { icon: 'happy-outline', color: '#EC4899', label: 'Funny' },
@@ -62,7 +62,7 @@ const CATEGORY_COLORS = {
   'gaming': '#DB2777',
   'fashion': '#DC2626',
   'books-course-materials': '#B45309',
-  'hostel-items': '#0D9488',
+  'hostel-items': '#0F2347',
   'appliances': '#475569',
   'furniture': '#92400E',
   'beauty and grooming': '#EC4899',
@@ -74,14 +74,14 @@ const CATEGORY_COLORS = {
 };
 
 const C = {
-  brand: '#0D9488', brandL: '#14B8A6', brandD: '#0F766E',
-  brandBg: '#F0FDFA', brandBorder: '#99F6E4',
-  accent: '#F97316', accentBg: '#FFF7ED', accentBorder: '#FED7AA',
+  brand: '#0F2347', brandL: '#1B3566', brandD: '#0F2347',
+  brandBg: 'rgba(15, 35, 71, 0.06)', brandBorder: '#E4E8EE',
+  accent: '#EA580C', accentBg: '#FFF7ED', accentBorder: '#FED7AA',
   success: '#059669', successBg: '#ECFDF5',
   danger: '#DC2626', dangerBg: '#FEF2F2',
-  bg: '#F8FAFC', surface: '#FFFFFF', elev: '#F1F5F9',
-  t1: '#0F172A', t2: '#475569', t3: '#94A3B8',
-  white: '#FFFFFF', gold: '#F59E0B', skeleton: '#EEF2F6',
+  bg: '#FFFFFF', surface: '#FFFFFF', elev: '#F3F5F8',
+  t1: '#14213D', t2: '#4B5A75', t3: '#7D8797',
+  white: '#FFFFFF', gold: '#F59E0B', skeleton: '#F3F5F8',
   info: '#0284C7', infoBg: '#F0F9FF',
 };
 
@@ -221,17 +221,14 @@ const VendorDetailScreen = ({ route, navigation }) => {
   const [showFullBio, setShowFullBio] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
 
-  // Tabs
   const [activeTab, setActiveTab] = useState('products');
 
-  // Feed
   const [feedPosts, setFeedPosts] = useState([]);
   const [feedLoading, setFeedLoading] = useState(false);
   const [followerCount, setFollowerCount] = useState(0);
 
   const modalScale = useRef(new Animated.Value(0.85)).current;
 
-  // Get vendor user ID for follow check
   const vendorUserId = vendor?.user?._id || vendor?.user;
   const isFollowingVendor = vendorUserId ? checkIsFollowing(vendorUserId) : false;
 
@@ -279,7 +276,7 @@ const VendorDetailScreen = ({ route, navigation }) => {
       return;
     }
     if (!vendorUserId) return;
-    
+
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setFollowLoading(true);
     try {
@@ -451,15 +448,15 @@ const VendorDetailScreen = ({ route, navigation }) => {
                   <Ionicons name="storefront-outline" size={90} color="rgba(255,255,255,0.10)" style={s.bannerIconDecor} />
                 </LinearGradient>
               )}
-              <LinearGradient colors={['rgba(0,0,0,0.45)', 'transparent']} style={s.bannerTopScrim} pointerEvents="none" />
-              <LinearGradient colors={['transparent', 'rgba(10,30,18,0.35)']} style={s.bannerBottomScrim} pointerEvents="none" />
+              <LinearGradient colors={['rgba(15,35,71,0.45)', 'transparent']} style={s.bannerTopScrim} pointerEvents="none" />
+              <LinearGradient colors={['transparent', 'rgba(15,35,71,0.35)']} style={s.bannerBottomScrim} pointerEvents="none" />
 
               <View style={s.bannerTopBar}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={s.circleBtn}>
                   <Ionicons name="arrow-back" size={20} color="#fff" />
                 </TouchableOpacity>
-                <TouchableOpacity 
-                  onPress={handleShare} 
+                <TouchableOpacity
+                  onPress={handleShare}
                   style={[s.circleBtn, sharing && s.circleBtnDisabled]}
                   disabled={sharing}
                 >
@@ -509,10 +506,10 @@ const VendorDetailScreen = ({ route, navigation }) => {
 
                 <Pressy onPress={handleFollow} style={[s.followBtn, isFollowingVendor && s.followBtnActive]} disabled={followLoading} scaleTo={0.95}>
                   {followLoading ? (
-                    <ActivityIndicator size="small" color={isFollowingVendor ? C.brand : '#fff'} />
+                    <ActivityIndicator size="small" color={isFollowingVendor ? C.accent : '#fff'} />
                   ) : (
                     <>
-                      <Ionicons name={isFollowingVendor ? 'checkmark' : 'person-add-outline'} size={13} color={isFollowingVendor ? C.brand : '#fff'} style={{ marginRight: 5 }} />
+                      <Ionicons name={isFollowingVendor ? 'checkmark' : 'person-add-outline'} size={13} color={isFollowingVendor ? C.accent : '#fff'} style={{ marginRight: 5 }} />
                       <Text style={[s.followBtnText, isFollowingVendor && s.followBtnTextActive]}>
                         {isFollowingVendor ? 'Following' : 'Follow'}
                       </Text>
@@ -570,7 +567,7 @@ const VendorDetailScreen = ({ route, navigation }) => {
                     </View>
                   ))}
                   {categories.length > 4 && (
-                    <View style={[s.categoryChip, { backgroundColor: C.gray100 }]}>
+                    <View style={[s.categoryChip, { backgroundColor: C.elev }]}>
                       <Text style={[s.categoryChipText, { color: C.t3 }]}>+{categories.length - 4}</Text>
                     </View>
                   )}
@@ -580,7 +577,7 @@ const VendorDetailScreen = ({ route, navigation }) => {
               {/* Opening Hours */}
               {vendor.openingHours && (
                 <View style={s.openingHoursRow}>
-                  <Ionicons name="time-outline" size={13} color={C.accent} />
+                  <Ionicons name="time-outline" size={13} color={C.t3} />
                   <Text style={s.openingHoursText}>{vendor.openingHours}</Text>
                 </View>
               )}
@@ -658,10 +655,10 @@ const VendorDetailScreen = ({ route, navigation }) => {
                 scaleTo={0.97}
               >
                 <View style={s.productImgWrap}>
-                  <Image source={{ uri: item.images?.[0] || 'https://via.placeholder.com/300/F5F5F5/BDBDBD?text=No+Image' }} style={s.productImg} />
+                  <Image source={{ uri: item.images?.[0] || 'https://via.placeholder.com/300/F3F5F8/7D8797?text=No+Image' }} style={s.productImg} />
                   {!isAvailable && <View style={s.outOfStockOverlay}><Text style={s.outOfStockText}>Sold Out</Text></View>}
                 </View>
-                
+
                 <View style={s.productBody}>
                   <Text style={s.productName} numberOfLines={2}>{item.name}</Text>
                   <View style={s.productFooter}>
@@ -712,7 +709,7 @@ const VendorDetailScreen = ({ route, navigation }) => {
 
 const shadow = (opacity = 0.06, radius = 10, y = 4) =>
   Platform.select({
-    ios: { shadowColor: '#000', shadowOffset: { width: 0, height: y }, shadowOpacity: opacity, shadowRadius: radius },
+    ios: { shadowColor: '#0F2347', shadowOffset: { width: 0, height: y }, shadowOpacity: opacity, shadowRadius: radius },
     android: { elevation: Math.round(radius * 0.6) },
   });
 
@@ -723,7 +720,9 @@ const s = StyleSheet.create({
   loadingText: { marginTop: 4, fontSize: 14, color: C.t3, textAlign: 'center' },
   errorIconWrap: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.dangerBg, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
   errorTitle: { fontSize: 17, fontWeight: '700', color: C.t1, marginBottom: 4 },
-  retryBtn: { flexDirection: 'row', alignItems: 'center', marginTop: 22, backgroundColor: C.brand, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 },
+
+  // Retry button — orange (primary action)
+  retryBtn: { flexDirection: 'row', alignItems: 'center', marginTop: 22, backgroundColor: C.accent, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14 },
   retryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
 
   // Hero
@@ -733,7 +732,7 @@ const s = StyleSheet.create({
   bannerTopScrim: { position: 'absolute', top: 0, left: 0, right: 0, height: 90 },
   bannerBottomScrim: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 70 },
   bannerTopBar: { position: 'absolute', top: 16, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', zIndex: 20 },
-  circleBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' },
+  circleBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(15,35,71,0.45)', justifyContent: 'center', alignItems: 'center' },
   circleBtnDisabled: { opacity: 0.6 },
 
   // Profile
@@ -758,13 +757,14 @@ const s = StyleSheet.create({
   statValue: { fontSize: 18, fontWeight: '800', color: C.t1 },
   statLabel: { fontSize: 11, color: C.t3, marginTop: 2 },
 
+  // Follow button — orange (primary action)
   followBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: C.brand, paddingVertical: 9, borderRadius: 10,
+    backgroundColor: C.accent, paddingVertical: 9, borderRadius: 10,
   },
-  followBtnActive: { backgroundColor: C.brandBg, borderWidth: 1.5, borderColor: C.brand },
+  followBtnActive: { backgroundColor: C.accentBg, borderWidth: 1.5, borderColor: C.accent },
   followBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  followBtnTextActive: { color: C.brand },
+  followBtnTextActive: { color: C.accent },
 
   // Name section
   nameSection: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
@@ -774,24 +774,24 @@ const s = StyleSheet.create({
   metaLine: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaItemText: { fontSize: 12, color: C.t2, fontWeight: '500' },
-  
+
   // Categories
   categoriesWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   categoryChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 16 },
   categoryChipText: { fontSize: 11, fontWeight: '700' },
-  
+
   // Opening hours
   openingHoursRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   openingHoursText: { fontSize: 12.5, color: C.t2, fontWeight: '500' },
-  
+
   // Location
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   locationText: { fontSize: 12.5, color: C.t2 },
-  
+
   // Bio
   bioText: { fontSize: 13, color: C.t2, marginTop: 10, lineHeight: 19 },
   readMoreText: { fontSize: 12, color: C.brand, fontWeight: '600', marginTop: 4 },
-  
+
   // Social links
   socialRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   socialBtn: {
@@ -803,7 +803,7 @@ const s = StyleSheet.create({
 
   // Tabs
   tabBar: {
-    flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#E2E8F0',
+    flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: C.brandBorder,
     marginTop: 16, paddingHorizontal: 16,
   },
   tab: {
@@ -816,28 +816,29 @@ const s = StyleSheet.create({
   tabTextActive: { color: C.brand },
 
   // Products
-  productCard: { width: CARD_WIDTH, backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#E2E8F0', margin: 6, ...shadow(0.05, 8, 3) },
+  productCard: { width: CARD_WIDTH, backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: C.brandBorder, margin: 6, ...shadow(0.05, 8, 3) },
   productImgWrap: { width: '100%', height: 130, position: 'relative' },
   productImg: { width: '100%', height: '100%' },
-  outOfStockOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center' },
+  outOfStockOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,35,71,0.55)', justifyContent: 'center', alignItems: 'center' },
   outOfStockText: { color: '#fff', fontSize: 10, fontWeight: '800' },
   productBody: { padding: 10 },
   productName: { fontSize: 12.5, fontWeight: '600', color: C.t1, lineHeight: 17, marginBottom: 6 },
   productFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   productPrice: { fontSize: 14, fontWeight: '800', color: C.accent },
-  cartBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center' },
-  cartBtnActive: { backgroundColor: C.brandD },
+  // Add-to-cart button — orange (primary action)
+  cartBtn: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.accent, justifyContent: 'center', alignItems: 'center' },
+  cartBtnActive: { backgroundColor: C.brand },  // turns navy once item is in cart — "added" state
   cartBtnDisabled: { backgroundColor: C.t3 },
 
   // Feed posts
   feedCard: {
     backgroundColor: C.surface, borderRadius: 14, marginHorizontal: 16, marginBottom: 10,
-    borderWidth: 1, borderColor: '#E2E8F0', overflow: 'hidden', ...shadow(0.04, 6, 2),
+    borderWidth: 1, borderColor: C.brandBorder, overflow: 'hidden', ...shadow(0.04, 6, 2),
   },
-  feedMediaWrap: { height: 180, backgroundColor: '#F1F5F9', position: 'relative' },
+  feedMediaWrap: { height: 180, backgroundColor: C.elev, position: 'relative' },
   feedMedia: { width: '100%', height: '100%' },
   feedMediaTextOnly: { justifyContent: 'center', alignItems: 'center' },
-  feedMediaCount: { position: 'absolute', top: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(0,0,0,0.5)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8 },
+  feedMediaCount: { position: 'absolute', top: 8, right: 8, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(15,35,71,0.55)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8 },
   feedMediaCountText: { color: '#fff', fontSize: 9, fontWeight: '600' },
   feedTypeBadge: { position: 'absolute', bottom: 8, left: 8, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6 },
   feedTypeText: { color: '#fff', fontSize: 9.5, fontWeight: '700' },
@@ -853,12 +854,12 @@ const s = StyleSheet.create({
   emptyText: { fontSize: 14, color: C.t3, fontWeight: '500' },
 
   // Modal
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.48)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(15,35,71,0.5)', justifyContent: 'center', alignItems: 'center', padding: 24 },
   successModal: { backgroundColor: C.surface, borderRadius: 22, padding: 30, alignItems: 'center', width: '100%', maxWidth: 340, ...shadow(0.12, 20, 8) },
-  modalIconRing: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
+  modalIconRing: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.accent, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
   successTitle: { fontSize: 18, fontWeight: '800', color: C.t1, marginBottom: 4 },
   successMsg: { fontSize: 13, color: C.t2, textAlign: 'center', marginBottom: 22 },
-  modalPrimaryBtn: { width: '100%', flexDirection: 'row', backgroundColor: C.brand, paddingVertical: 13, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  modalPrimaryBtn: { width: '100%', flexDirection: 'row', backgroundColor: C.accent, paddingVertical: 13, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   modalPrimaryBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
   modalSecondaryBtn: { width: '100%', paddingVertical: 12, borderRadius: 12, borderWidth: 1.5, borderColor: C.brandBorder, alignItems: 'center' },
   modalSecondaryText: { color: C.brand, fontSize: 13, fontWeight: '600' },

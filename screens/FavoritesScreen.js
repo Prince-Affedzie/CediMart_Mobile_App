@@ -5,7 +5,6 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  Image,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
@@ -18,22 +17,59 @@ import Header from '../components/Header';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { removeFromFavorites } from '../apis/userActionsApi';
+import ProductCard from '../components/ProductCard';
 
 const { width } = Dimensions.get('window');
 const COLUMN_COUNT = 2;
 const ITEM_MARGIN = 8;
-const ITEM_WIDTH = (width - (ITEM_MARGIN * (COLUMN_COUNT + 1))) / COLUMN_COUNT;
+const ITEM_WIDTH = (width - ITEM_MARGIN * (COLUMN_COUNT + 1)) / COLUMN_COUNT;
+
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
+const C = {
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
+};
 
 const FavoritesScreen = ({ navigation }) => {
-  const { favoriteItems, loading, refreshCart } = useCart();
+  const { favoriteItems, loading, refreshCart, addToCart, updateQuantity, removeFromCart, cartItems } = useCart();
   const { isAuthenticated } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
   const [removingItems, setRemovingItems] = useState({});
+  const [addingProductId, setAddingProductId] = useState(null);
+  const [updatingProductId, setUpdatingProductId] = useState(null);
 
   // Process favorite items to handle both structures
   const processFavoriteItems = (items) => {
     if (!items || !Array.isArray(items)) return [];
-    
+
     return items.map(item => {
       // If item has a nested product object, use that
       if (item.product && typeof item.product === 'object') {
@@ -49,9 +85,18 @@ const FavoritesScreen = ({ navigation }) => {
           countInStock: item.product.countInStock,
           slug: item.product.slug,
           isAvailable: item.product.isAvailable,
+          // Pass through everything the shared ProductCard needs
+          images: item.product.images,
+          condition: item.product.condition,
+          negotiable: item.product.negotiable,
+          location: item.product.location,
+          campus: item.product.campus,
+          discountInfo: item.product.discountInfo,
+          stock: item.product.stock,
+          vendor: item.product.vendor,
         };
       }
-      
+
       // If item is just an ID reference (has only _id), return a placeholder
       if (item._id && !item.name) {
         return {
@@ -64,19 +109,29 @@ const FavoritesScreen = ({ navigation }) => {
           category: 'other',
           description: '',
           countInStock: 0,
-          isPlaceholder: true, // Mark as placeholder
+          isPlaceholder: true,
         };
       }
-      
+
       // Otherwise return the item as-is (already has product data)
       return {
         ...item,
         productId: item.productId || item._id,
       };
-    }).filter(item => item !== null); // Filter out null items
+    }).filter(item => item !== null);
   };
 
   const processedFavorites = processFavoriteItems(favoriteItems);
+
+  // Cart quantity map (same shape as TagProductsScreen)
+  const cartQtyMap = useCallback(() => {
+    const map = {};
+    (cartItems || []).forEach(i => {
+      const id = i.product?._id || i.productId || i.id;
+      if (id) map[id] = i.quantity ?? 0;
+    });
+    return map;
+  }, [cartItems])();
 
   // Load favorites on screen focus
   useEffect(() => {
@@ -93,7 +148,7 @@ const FavoritesScreen = ({ navigation }) => {
 
   const handleRemoveFavorite = async (item) => {
     const productId = item.productId || item._id;
-    
+
     Alert.alert(
       'Remove from Favorites',
       `Are you sure you want to remove "${item.name}" from your favorites?`,
@@ -105,13 +160,11 @@ const FavoritesScreen = ({ navigation }) => {
           onPress: async () => {
             try {
               setRemovingItems(prev => ({ ...prev, [productId]: true }));
-              
+
               const response = await removeFromFavorites(productId);
-              
+
               if (response.success) {
-                // Refresh the favorites list
                 await refreshCart();
-                
                 Alert.alert(
                   'Removed',
                   `${item.name} has been removed from favorites`,
@@ -133,7 +186,6 @@ const FavoritesScreen = ({ navigation }) => {
   };
 
   const handleProductPress = (item) => {
-    // Don't navigate if it's a placeholder
     if (item.isPlaceholder) {
       Alert.alert(
         'Product Information Missing',
@@ -141,7 +193,7 @@ const FavoritesScreen = ({ navigation }) => {
       );
       return;
     }
-    
+
     navigation.navigate('ProductDetail', {
       productId: item.productId,
       product: {
@@ -160,104 +212,122 @@ const FavoritesScreen = ({ navigation }) => {
     });
   };
 
+  // ── Add to cart from favorites ───────────────────────────────────────────
+  const handleAddToCart = useCallback(async (product) => {
+    if (!isAuthenticated) {
+      Alert.alert('Login Required', 'Please sign in to add items to your cart.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Login', onPress: () => navigation.navigate('Login') },
+      ]);
+      return;
+    }
+    if ((product.countInStock ?? 0) <= 0) {
+      Alert.alert('Unavailable', `${product.name} is no longer available.`);
+      return;
+    }
+    try {
+      const id = product.productId || product._id;
+      setAddingProductId(id);
+      await addToCart(id, 1);
+    } catch (err) {
+      console.error('Add to cart error:', err);
+      Alert.alert('Could not add to cart', err?.message || 'Something went wrong.');
+    } finally {
+      setAddingProductId(null);
+    }
+  }, [isAuthenticated, addToCart, navigation]);
+
+  // ── Qty stepper handler ─────────────────────────────────────────────────
+  const handleQtyChange = useCallback(async (product, action) => {
+    const productId = product.productId || product._id;
+    const qty = cartQtyMap[productId] || 0;
+    try {
+      if (action === 'increase') {
+        if (qty >= (product.countInStock ?? 0)) {
+          Alert.alert('Stock Limit', `Only ${product.countInStock} unit(s) available.`);
+          return;
+        }
+        setUpdatingProductId(productId);
+        await addToCart(productId, 1);
+      } else if (action === 'decrease' && qty > 1) {
+        setUpdatingProductId(productId);
+        await updateQuantity(productId, qty - 1);
+      } else if (action === 'decrease' && qty === 1) {
+        Alert.alert('Remove Item?', `Remove ${product.name} from cart?`, [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Remove', style: 'destructive',
+            onPress: async () => {
+              setUpdatingProductId(productId);
+              await removeFromCart(productId);
+              setUpdatingProductId(null);
+            },
+          },
+        ]);
+        return;
+      }
+    } catch (err) {
+      console.error('Qty change error:', err);
+      Alert.alert('Error', err?.message || 'Could not update cart.');
+    } finally {
+      setUpdatingProductId(null);
+    }
+  }, [cartQtyMap, addToCart, updateQuantity, removeFromCart]);
+
+  // ── Render one favorite card ─────────────────────────────────────────────
   const renderProductItem = ({ item }) => {
     const productId = item.productId || item._id;
     const isRemoving = removingItems[productId];
-    const isInStock = item.countInStock > 0;
     const isPlaceholder = item.isPlaceholder;
-    
-    return (
-      <TouchableOpacity
-        style={styles.productCard}
-        onPress={() => handleProductPress(item)}
-        activeOpacity={isPlaceholder ? 1 : 0.7}
-        disabled={isPlaceholder}
-      >
-        {/* Product Image */}
-        <View style={styles.imageContainer}>
-          <Image
-            source={{ 
-              uri: item.image && !isPlaceholder 
-                ? item.image 
-                : 'https://via.placeholder.com/150?text=Product'
-            }}
-            style={styles.productImage}
-            resizeMode="cover"
-          />
-          
-          {/* Remove Favorite Button */}
-          <TouchableOpacity
-            style={styles.removeButton}
-            onPress={() => handleRemoveFavorite(item)}
-            disabled={isRemoving || isPlaceholder}
-          >
-            {isRemoving ? (
-              <ActivityIndicator size="small" color="#FF3B30" />
-            ) : (
-              <Ionicons name="heart" size={20} color={isPlaceholder ? "#CCC" : "#FF3B30"} />
-            )}
-          </TouchableOpacity>
 
-          {/* Placeholder Badge */}
-          {isPlaceholder && (
-            <View style={styles.placeholderBadge}>
-              <Text style={styles.placeholderText}>Loading...</Text>
+    // Placeholder cards (favorites that only have an ID) — keep a minimal
+    // custom card so the user still sees something while data loads.
+    if (isPlaceholder) {
+      return (
+        <View style={[styles.wrapper, { width: ITEM_WIDTH }]}>
+          <View style={styles.placeholderCard}>
+            <View style={styles.placeholderImage}>
+              <Ionicons name="image-outline" size={34} color={C.t3} />
             </View>
-          )}
-
-          {/* Stock Status Badge */}
-          {!isPlaceholder && !isInStock && (
-            <View style={styles.outOfStockBadge}>
-              <Text style={styles.outOfStockText}>Out of Stock</Text>
-            </View>
-          )}
-        </View>
-
-        {/* Product Info */}
-        <View style={styles.productInfo}>
-          <Text 
-            style={[
-              styles.productName, 
-              isPlaceholder && styles.placeholderTextStyle
-            ]} 
-            numberOfLines={2}
-          >
-            {isPlaceholder ? 'Loading product...' : item.name}
-          </Text>
-          
-          {!isPlaceholder && (
-            <>
-              <Text style={styles.productCategory}>
-                {getCategoryName(item.category)}
+            <View style={styles.placeholderBody}>
+              <Text style={styles.placeholderTextStyle} numberOfLines={2}>
+                Loading product…
               </Text>
-              
-              <View style={styles.priceContainer}>
-                <Text style={styles.productPrice}>
-                  GH₵ {typeof item.price === 'number' ? item.price.toFixed(2) : '0.00'}
-                </Text>
-                <Text style={styles.productUnit}>
-                  /{item.unit || 'piece'}
-                </Text>
-              </View>
-
-              {/* Stock Status */}
-              <View style={styles.stockContainer}>
-                <Ionicons 
-                  name={isInStock ? "checkmark-circle" : "close-circle"} 
-                  size={14} 
-                  color={isInStock ? "#4CAF50" : "#F44336"} 
-                />
-                <Text style={[
-                  styles.stockText,
-                  isInStock ? styles.inStock : styles.outOfStock
-                ]}>
-                  {isInStock ? 'In Stock' : 'Out of Stock'}
-                </Text>
-              </View>
-            </>
-          )}
+            </View>
+          </View>
         </View>
-      </TouchableOpacity>
+      );
+    }
+
+    return (
+      <View style={[styles.wrapper, { width: ITEM_WIDTH }]}>
+        <ProductCard
+          product={item}
+          onPress={handleProductPress}
+          onAddToCart={handleAddToCart}
+          onIncrease={(p) => handleQtyChange(p, 'increase')}
+          onDecrease={(p) => handleQtyChange(p, 'decrease')}
+          isAdding={addingProductId === productId}
+          loading={updatingProductId === productId}
+          isInCart={(cartQtyMap[productId] || 0) > 0}
+          quantityInCart={cartQtyMap[productId] || 0}
+          cardWidth={ITEM_WIDTH}
+        />
+
+        {/* Floating heart button — removes this item from favorites */}
+        <TouchableOpacity
+          style={styles.removeButton}
+          onPress={() => handleRemoveFavorite(item)}
+          disabled={isRemoving}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        >
+          {isRemoving ? (
+            <ActivityIndicator size="small" color={C.danger} />
+          ) : (
+            <Ionicons name="heart" size={18} color={C.danger} />
+          )}
+        </TouchableOpacity>
+      </View>
     );
   };
 
@@ -265,7 +335,7 @@ const FavoritesScreen = ({ navigation }) => {
     if (!isAuthenticated) {
       return (
         <View style={styles.emptyStateContainer}>
-          <Ionicons name="heart-outline" size={80} color="#E0E0E0" />
+          <Ionicons name="heart-outline" size={80} color={C.border} />
           <Text style={styles.emptyStateTitle}>Login to View Favorites</Text>
           <Text style={styles.emptyStateText}>
             Please login to see and manage your favorite products
@@ -281,12 +351,12 @@ const FavoritesScreen = ({ navigation }) => {
     }
 
     if (loading) {
-      return null; // Loading indicator is handled separately
+      return null;
     }
 
     return (
       <View style={styles.emptyStateContainer}>
-        <Ionicons name="heart-outline" size={80} color="#E0E0E0" />
+        <Ionicons name="heart-outline" size={80} color={C.border} />
         <Text style={styles.emptyStateTitle}>No Favorites Yet</Text>
         <Text style={styles.emptyStateText}>
           Tap the heart icon on any product to add it to your favorites
@@ -303,7 +373,7 @@ const FavoritesScreen = ({ navigation }) => {
 
   if (!isAuthenticated) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <Header
           title="My Favorites"
           showBack
@@ -315,14 +385,14 @@ const FavoritesScreen = ({ navigation }) => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <Header
         title="My Favorites"
         showBack
         onBackPress={() => navigation.goBack()}
         rightComponent={
           processedFavorites.length > 0 && (
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.headerAction}
               onPress={() => {
                 const validItems = processedFavorites.filter(item => !item.isPlaceholder);
@@ -330,7 +400,7 @@ const FavoritesScreen = ({ navigation }) => {
                   Alert.alert('No Items', 'There are no valid items to clear.');
                   return;
                 }
-                
+
                 Alert.alert(
                   'Clear All Favorites',
                   `Are you sure you want to remove ${validItems.length} items from your favorites?`,
@@ -341,7 +411,6 @@ const FavoritesScreen = ({ navigation }) => {
                       style: 'destructive',
                       onPress: async () => {
                         try {
-                          // Clear all favorites - you'll need to implement this API
                           Alert.alert('Info', 'Clear all functionality requires backend implementation');
                         } catch (error) {
                           Alert.alert('Error', 'Failed to clear favorites');
@@ -352,7 +421,7 @@ const FavoritesScreen = ({ navigation }) => {
                 );
               }}
             >
-              <Ionicons name="trash-outline" size={22} color="#666" />
+              <Ionicons name="trash-outline" size={22} color={C.t2} />
             </TouchableOpacity>
           )
         }
@@ -360,8 +429,8 @@ const FavoritesScreen = ({ navigation }) => {
 
       {loading && !refreshing ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#4CAF50" />
-          <Text style={styles.loadingText}>Loading your favorites...</Text>
+          <ActivityIndicator size="large" color={C.accent} />
+          <Text style={styles.loadingText}>Loading your favorites…</Text>
         </View>
       ) : (
         <FlatList
@@ -379,8 +448,8 @@ const FavoritesScreen = ({ navigation }) => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={['#4CAF50']}
-              tintColor="#4CAF50"
+              colors={[C.accent]}
+              tintColor={C.accent}
             />
           }
           ListEmptyComponent={renderEmptyState}
@@ -388,10 +457,10 @@ const FavoritesScreen = ({ navigation }) => {
             processedFavorites.length > 0 ? (
               <View style={styles.statsContainer}>
                 <Text style={styles.statsText}>
-                  {processedFavorites.filter(item => !item.isPlaceholder).length} 
+                  {processedFavorites.filter(item => !item.isPlaceholder).length}
                   {' '}{processedFavorites.filter(item => !item.isPlaceholder).length === 1 ? 'item' : 'items'} in favorites
-                  {processedFavorites.some(item => item.isPlaceholder) && 
-                    ` (${processedFavorites.filter(item => item.isPlaceholder).length} loading...)`}
+                  {processedFavorites.some(item => item.isPlaceholder) &&
+                    ` (${processedFavorites.filter(item => item.isPlaceholder).length} loading…)`}
                 </Text>
               </View>
             ) : null
@@ -402,23 +471,10 @@ const FavoritesScreen = ({ navigation }) => {
   );
 };
 
-// Helper function to get category display name
-const getCategoryName = (category) => {
-  const nameMap = {
-    'vegetable': 'Vegetable',
-    'fruit': 'Fruit',
-    'staple': 'Staple',
-    'herb': 'Herb',
-    'tuber': 'Tuber',
-    'other': 'Other',
-  };
-  return nameMap[category] || category || 'Product';
-};
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: C.bg,
   },
   loadingContainer: {
     flex: 1,
@@ -427,8 +483,9 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    fontSize: 16,
-    color: '#666',
+    fontSize: 15,
+    color: C.t3,
+    fontWeight: '500',
   },
   listContent: {
     padding: ITEM_MARGIN,
@@ -442,123 +499,56 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: ITEM_MARGIN,
   },
-  productCard: {
-    width: ITEM_WIDTH,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: '#F0F0F0',
-  },
-  imageContainer: {
+
+  // Wrapper around each ProductCard so the heart button can float over the
+  // top-right corner of the image.
+  wrapper: {
     position: 'relative',
-    width: '100%',
-    height: ITEM_WIDTH,
-    backgroundColor: '#F5F5F5',
-  },
-  productImage: {
-    width: '100%',
-    height: '100%',
   },
   removeButton: {
     position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    top: 6,
+    right: 6,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.92)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: C.black,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.18,
     shadowRadius: 4,
     elevation: 3,
+    zIndex: 5,
   },
-  placeholderBadge: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+
+  // Placeholder card (favorites that only have an ID — no product data yet)
+  placeholderCard: {
+    backgroundColor: C.surface,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: C.brandBorder,
+    overflow: 'hidden',
+  },
+  placeholderImage: {
+    height: 120,
+    backgroundColor: C.elev,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  placeholderText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '500',
+  placeholderBody: {
+    padding: 10,
+    minHeight: 56,
+    justifyContent: 'center',
   },
   placeholderTextStyle: {
-    color: '#999',
+    color: C.t3,
     fontStyle: 'italic',
-  },
-  outOfStockBadge: {
-    position: 'absolute',
-    bottom: 8,
-    left: 8,
-    backgroundColor: 'rgba(244, 67, 54, 0.9)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-  },
-  outOfStockText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  productInfo: {
-    padding: 12,
-  },
-  productName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#212121',
-    marginBottom: 4,
-    height: 40,
-  },
-  productCategory: {
     fontSize: 12,
-    color: '#666',
-    marginBottom: 8,
   },
-  priceContainer: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginBottom: 8,
-  },
-  productPrice: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#2E7D32',
-    marginRight: 4,
-  },
-  productUnit: {
-    fontSize: 12,
-    color: '#666',
-  },
-  stockContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  stockText: {
-    fontSize: 12,
-    marginLeft: 4,
-    fontWeight: '500',
-  },
-  inStock: {
-    color: '#4CAF50',
-  },
-  outOfStock: {
-    color: '#F44336',
-  },
+
+  // Empty states
   emptyStateContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -566,52 +556,54 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
   },
   emptyStateTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#1B5E20',
+    fontSize: 20,
+    fontWeight: '800',
+    color: C.brand,
     marginTop: 20,
-    marginBottom: 12,
+    marginBottom: 10,
     textAlign: 'center',
   },
   emptyStateText: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: 14,
+    color: C.t3,
     textAlign: 'center',
     marginBottom: 24,
-    lineHeight: 22,
+    lineHeight: 21,
   },
   loginButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: C.brand,
     paddingHorizontal: 32,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 12,
   },
   loginButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    color: C.white,
+    fontSize: 15,
+    fontWeight: '700',
   },
   browseButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: C.accent,
     paddingHorizontal: 32,
     paddingVertical: 12,
-    borderRadius: 8,
+    borderRadius: 12,
   },
   browseButtonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    color: C.white,
+    fontSize: 15,
+    fontWeight: '700',
   },
+
+  // Stats / header chrome
   statsContainer: {
     paddingHorizontal: ITEM_MARGIN,
     paddingVertical: 12,
     marginBottom: 8,
   },
   statsText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
-    lineHeight: 20,
+    fontSize: 13,
+    color: C.t2,
+    fontWeight: '600',
+    lineHeight: 19,
   },
   headerAction: {
     padding: 8,

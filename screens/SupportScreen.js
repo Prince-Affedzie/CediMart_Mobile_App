@@ -14,29 +14,45 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-// ─── Teal + Coral palette — aligned with the rest of the app ───────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  brand:       '#0D9488',
-  brandL:      '#14B8A6',
-  brandD:      '#0F766E',
-  brandBg:     '#F0FDFA',
-  brandBorder: '#99F6E4',
-  accent:      '#F97316',
-  accentBg:    '#FFF7ED',
-  success:     '#059669',
-  successBg:   '#ECFDF5',
-  info:        '#0284C7',
-  infoBg:      '#F0F9FF',
-  danger:      '#DC2626',
-  dangerBg:    '#FEF2F2',
-  whatsapp:    '#25D366',
-  text:        '#0F172A',
-  textOff:     '#475569',
-  textMuted:   '#94A3B8',
-  border:      '#E2E8F0',
-  surface:     '#FFFFFF',
-  page:        '#F8FAFC',
-  grayBg:      '#F1F5F9',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  whatsapp:     '#25D366',
+  whatsappBg:   '#ECFDF3',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 const SupportScreen = ({ navigation }) => {
@@ -182,7 +198,7 @@ const SupportScreen = ({ navigation }) => {
       sub: 'Fastest response',
       icon: 'logo-whatsapp',
       color: C.whatsapp,
-      bg: '#F0FDF4',
+      bg: C.whatsappBg,
       onPress: handleWhatsApp,
     },
     {
@@ -199,15 +215,15 @@ const SupportScreen = ({ navigation }) => {
       label: 'Email',
       sub: 'Within 2 hours',
       icon: 'mail',
-      color: C.danger,
-      bg: C.dangerBg,
+      color: C.brand,
+      bg: C.brandBg,
       onPress: handleEmail,
     },
   ];
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar backgroundColor={C.brandD} barStyle="light-content" />
+      <StatusBar backgroundColor={C.brand} barStyle="light-content" />
 
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
@@ -328,7 +344,7 @@ const SupportScreen = ({ navigation }) => {
                 <Ionicons
                   name={t.icon}
                   size={12}
-                  color={selectedTopic === t.id ? '#fff' : C.textMuted}
+                  color={selectedTopic === t.id ? '#fff' : C.t3}
                   style={{ marginRight: 5 }}
                 />
                 <Text style={[styles.topicChipText, selectedTopic === t.id && styles.topicChipTextActive]}>
@@ -365,7 +381,7 @@ const SupportScreen = ({ navigation }) => {
                     <Ionicons
                       name={activeFAQ === faq.id ? 'remove' : 'add'}
                       size={20}
-                      color={activeFAQ === faq.id ? C.brand : C.textMuted}
+                      color={activeFAQ === faq.id ? C.brand : C.t3}
                     />
                   </TouchableOpacity>
                   {activeFAQ === faq.id && (
@@ -408,7 +424,7 @@ const SupportScreen = ({ navigation }) => {
             ))}
           </View>
           <View style={styles.holidayBanner}>
-            <Ionicons name="alert-circle-outline" size={16} color="#92400E" />
+            <Ionicons name="alert-circle-outline" size={16} color={C.accent} />
             <Text style={styles.holidayBannerText}>Limited hours on public holidays</Text>
           </View>
         </View>
@@ -434,7 +450,7 @@ const SupportScreen = ({ navigation }) => {
               onPress={handleEmail}
               activeOpacity={0.85}
             >
-              <Ionicons name="mail-outline" size={16} color={C.brandD} />
+              <Ionicons name="mail-outline" size={16} color={C.brand} />
               <Text style={styles.ctaSecondaryText}>Send Email</Text>
             </TouchableOpacity>
           </View>
@@ -447,10 +463,10 @@ const SupportScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: C.page },
+  container: { flex: 1, backgroundColor: C.bg },
 
   topBar: {
-    backgroundColor: C.brandD,
+    backgroundColor: C.brand,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -470,7 +486,7 @@ const styles = StyleSheet.create({
 
   // Hero
   hero: {
-    backgroundColor: C.brandD,
+    backgroundColor: C.brand,
     paddingTop: 32,
     paddingBottom: 52,
     alignItems: 'center',
@@ -533,7 +549,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: 10, fontWeight: '700',
-    color: C.textMuted, letterSpacing: 1.2, marginBottom: 14,
+    color: C.t3, letterSpacing: 1.2, marginBottom: 14,
   },
   channelsRow: { flexDirection: 'row', gap: 10 },
   channelBtn: {
@@ -545,7 +561,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', marginBottom: 10,
   },
   channelLabel: { fontSize: 13, fontWeight: '700', marginBottom: 3 },
-  channelSub: { fontSize: 10, color: C.textMuted, textAlign: 'center' },
+  channelSub: { fontSize: 10, color: C.t3, textAlign: 'center' },
 
   // Generic card
   card: {
@@ -570,12 +586,12 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15, fontWeight: '700',
-    color: C.text, flex: 1,
+    color: C.t1, flex: 1,
   },
 
   // Vendor card
   vendorInfoText: {
-    fontSize: 13, color: C.textOff,
+    fontSize: 13, color: C.t2,
     lineHeight: 20, marginBottom: 14,
   },
   vendorLinkBtn: {
@@ -595,11 +611,11 @@ const styles = StyleSheet.create({
   topicsScroll: { paddingBottom: 16, gap: 8 },
   topicChip: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: C.grayBg,
+    backgroundColor: C.elev,
     paddingHorizontal: 13, paddingVertical: 7, borderRadius: 20,
   },
   topicChipActive: { backgroundColor: C.brandD },
-  topicChipText: { fontSize: 12, fontWeight: '600', color: C.textOff },
+  topicChipText: { fontSize: 12, fontWeight: '600', color: C.t2 },
   topicChipTextActive: { color: '#fff' },
   faqList: {},
   faqItem: { borderBottomWidth: 1, borderBottomColor: C.border },
@@ -615,17 +631,17 @@ const styles = StyleSheet.create({
   faqNum: { fontSize: 10, fontWeight: '800', color: C.brandD },
   faqQ: {
     flex: 1, fontSize: 14, fontWeight: '600',
-    color: C.text, lineHeight: 20,
+    color: C.t1, lineHeight: 20,
   },
   faqAnswer: { paddingLeft: 40, paddingBottom: 16, paddingRight: 4 },
-  faqAnswerText: { fontSize: 13, color: C.textOff, lineHeight: 21 },
+  faqAnswerText: { fontSize: 13, color: C.t2, lineHeight: 21 },
   emptyFAQ: { alignItems: 'center', paddingVertical: 32 },
-  emptyFAQText: { fontSize: 14, color: C.textMuted, marginTop: 10, marginBottom: 8 },
+  emptyFAQText: { fontSize: 14, color: C.t3, marginTop: 10, marginBottom: 8 },
   emptyFAQLink: { fontSize: 13, color: C.brand, fontWeight: '600' },
 
   // Hours
   hoursTable: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: C.elev,
     borderRadius: 14,
     overflow: 'hidden',
     marginBottom: 14,
@@ -634,20 +650,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14,
   },
-  hoursRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  hoursRowBorder: { borderBottomWidth: 1, borderBottomColor: C.border },
   hoursDayRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   hoursDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#4ADE80' },
   hoursDotOff: { backgroundColor: C.border },
-  hoursDay: { fontSize: 14, fontWeight: '500', color: '#374151' },
+  hoursDay: { fontSize: 14, fontWeight: '500', color: C.t1 },
   hoursTime: { fontSize: 14, fontWeight: '700', color: C.brandD },
-  hoursTimeOff: { color: C.textMuted },
+  hoursTimeOff: { color: C.t3 },
   holidayBanner: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#FFFBEB', padding: 12, borderRadius: 12,
-    gap: 8, borderWidth: 1, borderColor: '#FDE68A',
+    backgroundColor: C.accentBg, padding: 12, borderRadius: 12,
+    gap: 8, borderWidth: 1, borderColor: C.accentBorder,
   },
   holidayBannerText: {
-    fontSize: 12, color: '#92400E',
+    fontSize: 12, color: C.accent,
     fontWeight: '500', flex: 1,
   },
 
@@ -657,7 +673,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: C.brandD,
+    backgroundColor: C.brand,
     padding: 28,
     alignItems: 'center',
     position: 'relative',
@@ -682,7 +698,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.95)',
     paddingVertical: 14, borderRadius: 14, gap: 8,
   },
-  ctaSecondaryText: { fontSize: 14, fontWeight: '700', color: C.brandD },
+  ctaSecondaryText: { fontSize: 14, fontWeight: '700', color: C.brand },
 });
 
 export default SupportScreen;

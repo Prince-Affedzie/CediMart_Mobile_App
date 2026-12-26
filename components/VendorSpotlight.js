@@ -11,18 +11,19 @@ import { getVendors } from '../apis/vendorApi';
 
 // ─── Design Tokens (matches DiscoverScreen) ────────────────────────────────
 const C = {
-  surface: '#FFFFFF',
-  border: '#F1F5F9',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandDim: 'rgba(13,148,136,0.08)',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
-  gold: '#F59E0B',
-  skeleton: '#EEF2F6',
-  success: '#059669',
+  surface:   '#FFFFFF',
+  border:    '#E4E8EE',
+  brand:     '#0F2347',
+  brandL:    '#1B3566',
+  brandDim:  'rgba(15, 35, 71, 0.06)',
+  text:      '#14213D',
+  textOff:   '#4B5A75',
+  textMuted: '#7D8797',
+  gold:      '#F59E0B',
+  skeleton:  '#F3F5F8',
+  success:   '#059669',
   successBg: '#ECFDF5',
+  accent:    '#EA580C',
 };
 
 // ─── Same 21 categories from DiscoverScreen — used only for the fallback
@@ -34,7 +35,7 @@ const CATEGORY_COLORS = {
   'gaming':                     '#DB2777',
   'fashion':                    '#DC2626',
   'books-course-materials':     '#B45309',
-  'hostel-items':               '#0D9488',
+  'hostel-items':               '#0F2347',
   'appliances':                 '#475569',
   'furniture':                  '#92400E',
   'beauty and grooming':        '#EC4899',
@@ -47,7 +48,7 @@ const CATEGORY_COLORS = {
   'graphic-design-printing':    '#9333EA',
   'repair-services':            '#65A30D',
   'events-catering':            '#F59E0B',
-  'accommodation-housing':      '#0F766E',
+  'accommodation-housing':      '#0F2347',
   'other':                      '#64748B',
 };
 
@@ -132,23 +133,6 @@ const SkeletonBubble = ({ delay = 0 }) => {
 };
 
 // ─── Main component ────────────────────────────────────────────────────────
-/**
- * VendorSpotlight
- *
- * Compact home-screen widget showing N featured vendors as circular avatars.
- * Tapping any bubble → VendorDetail. "View all" → DiscoverScreen.
- *
- * Props:
- *   @param {string}   title          Section heading (default: "Featured vendors")
- *   @param {string}   subtitle       Optional sub-caption below title
- *   @param {string}   campus         Filter by campus code (e.g. 'UG'); omit for all
- *   @param {string}   category       Filter by category key
- *   @param {string}   businessType   'product' | 'service' | 'both' (omit for all)
- *   @param {number}   limit          How many vendors to show (default: 5)
- *   @param {string}   sortBy         'createdAt' | 'rating' | 'totalSales' (default 'rating')
- *   @param {string}   order          'asc' | 'desc' (default 'desc')
- *   @param {function} onViewAll      Override navigation (default: → DiscoverScreen)
- */
 const VendorSpotlight = ({
   title = 'Featured vendors',
   subtitle,
@@ -263,7 +247,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     borderWidth: 1,
     borderColor: C.border,
-    shadowColor: '#0F172A',
+    shadowColor: '#0F2347',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.04,
     shadowRadius: 8,

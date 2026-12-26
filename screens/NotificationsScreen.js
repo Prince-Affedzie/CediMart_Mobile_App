@@ -11,32 +11,33 @@ import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { getNotifications, markNotificationAsRead, deleteNotification, deleteBulkNotifications } from '../apis/notificationApi';
 import { useFocusEffect } from '@react-navigation/native';
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy / Orange / White Palette ─────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
+  bg:           '#FFFFFF',
   surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentL:      '#FB923C',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0A1833',
+  brandBg:      '#F3F5F8',
+  brandBorder:  '#D9DFE8',
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
   success:      '#059669',
   successBg:    '#ECFDF5',
   successBorder:'#A7F3D0',
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
-  infoBorder:   '#BAE6FD',
+  info:         '#0F2347',
+  infoBg:       '#F3F5F8',
+  infoBorder:   '#D9DFE8',
   purple:       '#7E22CE',
   purpleBg:     '#F3E8FF',
   white:        '#FFFFFF',
@@ -159,7 +160,7 @@ const NotificationScreen = ({ navigation }) => {
   const getNotificationIcon = (type) => {
     switch (type?.toLowerCase()) {
       case 'order':     return { icon: 'cart-outline', color: C.success, bgColor: C.successBg };
-      case 'delivery':  return { icon: 'bicycle-outline', color: C.info, bgColor: C.infoBg };
+      case 'delivery':  return { icon: 'bicycle-outline', color: C.brand, bgColor: C.brandBg };
       case 'promotion': return { icon: 'pricetag-outline', color: C.accent, bgColor: C.accentBg };
       case 'system':    return { icon: 'notifications-outline', color: C.purple, bgColor: C.purpleBg };
       case 'warning':   return { icon: 'warning-outline', color: C.danger, bgColor: C.dangerBg };
@@ -234,7 +235,7 @@ const NotificationScreen = ({ navigation }) => {
 
   const renderEmptyState = () => (
     <Animated.View style={[styles.emptyState, { opacity: fadeAnim }]}>
-      <View style={styles.emptyStateIcon}><Ionicons name="notifications-off-outline" size={80} color="#E0E0E0" /></View>
+      <View style={styles.emptyStateIcon}><Ionicons name="notifications-off-outline" size={80} color={C.t3} /></View>
       <Text style={styles.emptyStateTitle}>No Notifications</Text>
       <Text style={styles.emptyStateText}>You're all caught up! Check back later for updates.</Text>
       <TouchableOpacity style={styles.refreshButton} onPress={onRefresh}>
@@ -247,7 +248,7 @@ const NotificationScreen = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <StatusBar backgroundColor={C.brandD} barStyle="light-content" />
-      
+
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={22} color="#fff" />
@@ -276,9 +277,9 @@ const NotificationScreen = ({ navigation }) => {
 
       {!selectMode && (
         <View style={styles.searchContainer}>
-          <Ionicons name="search-outline" size={20} color="#666" style={styles.searchIcon} />
-          <TextInput style={styles.searchInput} placeholder="Search notifications..." value={searchQuery} onChangeText={setSearchQuery} placeholderTextColor="#999" />
-          {searchQuery ? <TouchableOpacity onPress={() => setSearchQuery('')}><Ionicons name="close-circle" size={20} color="#999" /></TouchableOpacity> : null}
+          <Ionicons name="search-outline" size={20} color={C.t3} style={styles.searchIcon} />
+          <TextInput style={styles.searchInput} placeholder="Search notifications..." value={searchQuery} onChangeText={setSearchQuery} placeholderTextColor={C.t3} />
+          {searchQuery ? <TouchableOpacity onPress={() => setSearchQuery('')}><Ionicons name="close-circle" size={20} color={C.t3} /></TouchableOpacity> : null}
         </View>
       )}
 
@@ -316,7 +317,7 @@ const NotificationScreen = ({ navigation }) => {
 
       <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
         {loading && !refreshing ? (
-          <View style={styles.loadingContainer}><ActivityIndicator size="large" color={C.brand} /><Text style={styles.loadingText}>Loading notifications...</Text></View>
+          <View style={styles.loadingContainer}><ActivityIndicator size="large" color={C.accent} /><Text style={styles.loadingText}>Loading notifications...</Text></View>
         ) : filteredNotifications.length === 0 ? renderEmptyState() : (
           <FlatList data={filteredNotifications} renderItem={renderNotificationItem} keyExtractor={(item) => item._id.toString()}
             contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}
@@ -329,12 +330,12 @@ const NotificationScreen = ({ navigation }) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Ionicons name="warning" size={40} color={C.accent} />
+              <Ionicons name="warning" size={40} color={C.danger} />
               <Text style={styles.modalTitle}>Delete Notification</Text>
               <Text style={styles.modalMessage}>Are you sure you want to delete this notification?</Text>
             </View>
             <View style={styles.modalButtons}>
-              <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => setDeleteModalVisible(false)}><Text style={[styles.modalButtonText, { color: '#666' }]}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => setDeleteModalVisible(false)}><Text style={[styles.modalButtonText, { color: C.t2 }]}>Cancel</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.modalButton, styles.confirmButton]} onPress={() => { handleDeleteNotification(notificationToDelete); setDeleteModalVisible(false); }}><Text style={[styles.modalButtonText, { color: '#FFFFFF' }]}>Delete</Text></TouchableOpacity>
             </View>
           </View>
@@ -346,7 +347,7 @@ const NotificationScreen = ({ navigation }) => {
         <View style={styles.detailModalOverlay}>
           <View style={styles.detailModalContainer}>
             <View style={styles.detailModalHeader}>
-              <TouchableOpacity style={styles.detailModalCloseBtn} onPress={() => setDetailModalVisible(false)}><Ionicons name="close" size={24} color="#666" /></TouchableOpacity>
+              <TouchableOpacity style={styles.detailModalCloseBtn} onPress={() => setDetailModalVisible(false)}><Ionicons name="close" size={24} color={C.t2} /></TouchableOpacity>
               <Text style={styles.detailModalTitle}>Notification Details</Text>
               <View style={{ width: 40 }} />
             </View>
@@ -366,7 +367,7 @@ const NotificationScreen = ({ navigation }) => {
                   </View>
                   <Text style={styles.detailTitle}>{selectedNotification.title}</Text>
                   <View style={styles.detailDateContainer}>
-                    <Ionicons name="calendar-outline" size={16} color="#666" />
+                    <Ionicons name="calendar-outline" size={16} color={C.t3} />
                     <Text style={styles.detailDate}>{formatFullDate(selectedNotification.createdAt || selectedNotification.date)}</Text>
                   </View>
                   <View style={styles.detailMessageContainer}>
@@ -409,7 +410,7 @@ const styles = StyleSheet.create({
   headerIconBtn: { padding: 4, position: 'relative' },
   selectAllText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   cancelText: { color: '#fff', fontSize: 14, fontWeight: '600' },
-  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, marginHorizontal: 16, marginTop: 16, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E0E0E0', ...Platform.select({ ios: { shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 }, android: { elevation: 2 } }) },
+  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.elev, marginHorizontal: 16, marginTop: 16, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: C.border, ...Platform.select({ ios: { shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 4 }, android: { elevation: 2 } }) },
   searchIcon: { marginRight: 12 },
   searchInput: { flex: 1, fontSize: 16, color: C.t1, padding: 0 },
   filterContainer: { paddingHorizontal: 16, paddingVertical: 12 },
@@ -420,19 +421,19 @@ const styles = StyleSheet.create({
   filterBadge: { marginLeft: 8, backgroundColor: 'rgba(0,0,0,0.1)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, minWidth: 24, alignItems: 'center' },
   filterBadgeActive: { backgroundColor: 'rgba(255,255,255,0.3)' },
   filterBadgeText: { fontSize: 12, fontWeight: '700', color: C.t2 },
-  selectionBar: { backgroundColor: C.surface, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#E0E0E0', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  selectionBar: { backgroundColor: C.surface, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   selectionInfo: { flex: 1 },
   selectionCount: { fontSize: 14, fontWeight: '600', color: C.t1 },
   selectionActions: { flexDirection: 'row' },
   selectionButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, marginLeft: 8 },
-  markReadButton: { backgroundColor: C.brandBg, borderWidth: 1, borderColor: C.brand },
+  markReadButton: { backgroundColor: C.brandBg, borderWidth: 1, borderColor: C.brandBorder },
   deleteSelectedButton: { backgroundColor: C.danger },
   selectionButtonText: { fontSize: 14, fontWeight: '600', marginLeft: 6 },
   content: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { marginTop: 12, fontSize: 16, color: C.t2 },
   listContent: { padding: 16, paddingBottom: 32 },
-  notificationCard: { backgroundColor: C.surface, borderRadius: 16, marginBottom: 12, padding: 16, borderWidth: 1, borderColor: '#F0F0F0', ...Platform.select({ ios: { shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 }, android: { elevation: 2 } }) },
+  notificationCard: { backgroundColor: C.surface, borderRadius: 16, marginBottom: 12, padding: 16, borderWidth: 1, borderColor: C.border, ...Platform.select({ ios: { shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8 }, android: { elevation: 2 } }) },
   unreadNotification: { borderLeftWidth: 4, borderLeftColor: C.brand, backgroundColor: C.elev },
   selectedNotification: { backgroundColor: C.brandBg, borderColor: C.brand },
   notificationContent: { flexDirection: 'row', alignItems: 'center' },
@@ -444,7 +445,7 @@ const styles = StyleSheet.create({
   notificationTitle: { fontSize: 16, fontWeight: '600', color: C.t1, flex: 1 },
   notificationTime: { fontSize: 12, color: C.t3, marginLeft: 8 },
   notificationMessage: { fontSize: 14, color: C.t2, lineHeight: 20 },
-  unreadIndicator: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.brand, position: 'absolute', right: 0, top: 4 },
+  unreadIndicator: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent, position: 'absolute', right: 0, top: 4 },
   swipeActions: { flexDirection: 'row', width: 100, marginBottom: 12 },
   swipeAction: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   swipeButton: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
@@ -453,10 +454,10 @@ const styles = StyleSheet.create({
   emptyStateIcon: { marginBottom: 24 },
   emptyStateTitle: { fontSize: 24, fontWeight: '700', color: C.t1, marginBottom: 8, textAlign: 'center' },
   emptyStateText: { fontSize: 16, color: C.t2, textAlign: 'center', lineHeight: 24, marginBottom: 24 },
-  refreshButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.brandBg, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 },
+  refreshButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.brandBg, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8, borderWidth: 1, borderColor: C.brandBorder },
   refreshButtonText: { color: C.brand, fontSize: 16, fontWeight: '600', marginLeft: 8 },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)', justifyContent: 'center', alignItems: 'center', padding: 20 },
-  modalContent: { backgroundColor: C.surface, borderRadius: 20, padding: 24, width: '100%', maxWidth: 400, ...Platform.select({ ios: { shadowColor: C.black, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12 }, android: { elevation: 8 } }) },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(10, 24, 51, 0.5)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalContent: { backgroundColor: C.surface, borderRadius: 20, padding: 24, width: '100%', maxWidth: 400, ...Platform.select({ ios: { shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12 }, android: { elevation: 8 } }) },
   modalHeader: { alignItems: 'center', marginBottom: 24 },
   modalTitle: { fontSize: 20, fontWeight: '700', color: C.t1, marginTop: 16, marginBottom: 8 },
   modalMessage: { fontSize: 16, color: C.t2, textAlign: 'center', lineHeight: 22 },
@@ -465,9 +466,9 @@ const styles = StyleSheet.create({
   cancelButton: { backgroundColor: C.elev },
   confirmButton: { backgroundColor: C.danger },
   modalButtonText: { fontSize: 16, fontWeight: '600' },
-  detailModalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)', justifyContent: 'flex-end' },
-  detailModalContainer: { backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, minHeight: '60%', maxHeight: '90%', ...Platform.select({ ios: { shadowColor: C.black, shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.08, shadowRadius: 12 }, android: { elevation: 8 } }) },
-  detailModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  detailModalOverlay: { flex: 1, backgroundColor: 'rgba(10, 24, 51, 0.5)', justifyContent: 'flex-end' },
+  detailModalContainer: { backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, minHeight: '60%', maxHeight: '90%', ...Platform.select({ ios: { shadowColor: C.brand, shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.08, shadowRadius: 12 }, android: { elevation: 8 } }) },
+  detailModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: C.border },
   detailModalCloseBtn: { padding: 4 },
   detailModalTitle: { fontSize: 18, fontWeight: '700', color: C.t1 },
   detailModalContent: { padding: 20 },
@@ -490,10 +491,10 @@ const styles = StyleSheet.create({
   detailDataContainer: { marginBottom: 20 },
   detailDataLabel: { fontSize: 16, fontWeight: '600', color: C.t1, marginBottom: 8 },
   detailDataContent: { backgroundColor: C.elev, padding: 16, borderRadius: 12 },
-  detailDataRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  detailDataRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.border },
   detailDataKey: { fontSize: 14, color: C.t2, fontWeight: '500' },
   detailDataValue: { fontSize: 14, color: C.t1, fontWeight: '600' },
-  detailActionButton: { backgroundColor: C.brand, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 12, marginTop: 20, marginBottom: 30 },
+  detailActionButton: { backgroundColor: C.accent, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 12, marginTop: 20, marginBottom: 30 },
   detailActionButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', marginRight: 8 },
 });
 

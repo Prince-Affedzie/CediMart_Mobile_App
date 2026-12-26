@@ -8,13 +8,14 @@ import * as Haptics from 'expo-haptics';
 
 // ─── Design Tokens (mirrors VisualSearchScreen) ────────────────────────────
 const C = {
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandD: '#0F766E',
-  brandBg: '#F0FDFA',
-  brandBorder: '#99F6E4',
-  text: '#0F172A',
-  textMuted: '#94A3B8',
+  brand: '#0F2347',
+  brandL: '#1B3566',
+  brandD: '#0F2347',
+  brandBg: 'rgba(15, 35, 71, 0.06)',
+  brandBorder: '#E4E8EE',
+  accent: '#EA580C',
+  text: '#14213D',
+  textMuted: '#7D8797',
   surface: '#FFFFFF',
 };
 
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: C.brandL,
+    backgroundColor: C.accent,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,

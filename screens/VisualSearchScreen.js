@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Image,
   ScrollView, TextInput, ActivityIndicator, Platform,
-  Animated, Pressable, Dimensions,PermissionsAndroid
+  Animated, Pressable, Dimensions, PermissionsAndroid
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,28 +15,42 @@ import { CONDITION_LABELS } from '../data/General';
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = (width - 16 * 2 - 10) / 2;
 
-// ─── Design Tokens (matches the rest of CediMart) ──────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg: '#F8FAFC',
-  surface: '#FFFFFF',
-  border: '#F1F5F9',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandD: '#0F766E',
-  brandBg: '#F0FDFA',
-  brandBorder: '#99F6E4',
-  accent: '#F97316',
-  accentBg: '#FFF7ED',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
-  purple: '#8E5FD9',
-  purpleBg: '#F5F0FC',
-  danger: '#DC2626',
-  dangerBg: '#FEF2F2',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
-  gray100: '#F5F5F5',
-  gray200: '#E5E7EB',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 // ─── Press-scale wrapper ─────────────────────────────────────────────────
@@ -53,7 +67,7 @@ const Pressy = ({ onPress, style, children, scaleTo = 0.96, disabled }) => {
 
 // ─── Condition badge (reads the same CONDITION_LABELS the rest of the app uses) ──
 const ConditionBadge = ({ condition }) => {
-  const cfg = CONDITION_LABELS?.[condition] || { label: condition, color: '#616161', bg: '#F5F5F5' };
+  const cfg = CONDITION_LABELS?.[condition] || { label: condition, color: C.t2, bg: C.elev };
   if (!condition) return null;
   return (
     <View style={[styles.conditionBadge, { backgroundColor: cfg.bg }]}>
@@ -70,7 +84,7 @@ const ResultCard = ({ product, onPress }) => (
         <Image source={{ uri: product.images[0] }} style={styles.resultImg} resizeMode="cover" />
       ) : (
         <View style={[styles.resultImg, styles.resultImgPlaceholder]}>
-          <Ionicons name="image-outline" size={22} color={C.textMuted} />
+          <Ionicons name="image-outline" size={22} color={C.t3} />
         </View>
       )}
       <ConditionBadge condition={product.condition} />
@@ -99,7 +113,7 @@ const VisualSearchScreen = ({ navigation }) => {
   const [detectedItem, setDetectedItem] = useState(null);
   const [aiResponse, setAiResponse] = useState(null);
   const [results, setResults] = useState(null); // null = no search run yet
-  const [conversationId, setConversationId] = useState(null); // 🔥 lets a follow-up photo refine the same AI conversation
+  const [conversationId, setConversationId] = useState(null); // lets a follow-up photo refine the same AI conversation
 
   const pickImage = () => {
     Haptics.selectionAsync().catch(() => {});
@@ -112,14 +126,11 @@ const VisualSearchScreen = ({ navigation }) => {
         name: asset.fileName || `search_${Date.now()}.jpg`,
       });
       setError('');
-      // A brand-new photo starts a fresh search, not a refinement of the
-      // last one, unless the user explicitly keeps the same conversation
-      // going by searching again without clearing first — see handleSearch.
     };
     return onPicked;
   };
 
- const openCamera = async () => {
+  const openCamera = async () => {
     // 1. Request runtime permission specifically for Android
     if (Platform.OS === 'android') {
       try {
@@ -133,8 +144,7 @@ const VisualSearchScreen = ({ navigation }) => {
             buttonPositive: "OK"
           }
         );
-        
-        // If the user denies the permission, stop here and show an error
+
         if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
           setError('Camera permission is required to take photos.');
           return;
@@ -145,7 +155,7 @@ const VisualSearchScreen = ({ navigation }) => {
         return;
       }
     }
-    
+
     launchCamera({ mediaType: 'photo', quality: 0.85, maxWidth: 1000, maxHeight: 1000 }, pickImage());
   };
   const openLibrary = () => launchImageLibrary({ mediaType: 'photo', quality: 0.85, maxWidth: 1000, maxHeight: 1000 }, pickImage());
@@ -177,10 +187,6 @@ const VisualSearchScreen = ({ navigation }) => {
         name: image.name,
       });
       if (notes.trim()) formData.append('userNotes', notes.trim());
-      // 🔥 Reusing conversationId (once we have one) lets the backend treat
-      // a follow-up photo as a refinement of the same AI session rather
-      // than starting over — it's already wired for this via Redis session
-      // history on the server side.
       if (conversationId) formData.append('conversationId', conversationId);
 
       const res = await aiVisualSearch(formData);
@@ -212,7 +218,7 @@ const VisualSearchScreen = ({ navigation }) => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={C.text} />
+          <Ionicons name="arrow-back" size={22} color={C.t1} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>Search by Photo</Text>
@@ -272,11 +278,11 @@ const VisualSearchScreen = ({ navigation }) => {
           <View style={styles.notesSection}>
             <Text style={styles.notesLabel}>Any details to help us? <Text style={styles.optional}>(optional)</Text></Text>
             <View style={styles.notesInputWrap}>
-              <Ionicons name="chatbubble-ellipses-outline" size={16} color={C.textMuted} style={{ marginTop: 2 }} />
+              <Ionicons name="chatbubble-ellipses-outline" size={16} color={C.t3} style={{ marginTop: 2 }} />
               <TextInput
                 style={styles.notesInput}
                 placeholder="e.g. color, brand, size..."
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor={C.t3}
                 value={notes}
                 onChangeText={setNotes}
                 multiline
@@ -315,7 +321,7 @@ const VisualSearchScreen = ({ navigation }) => {
         {hasSearched && (aiResponse || detectedItem) && (
           <View style={styles.aiCard}>
             <View style={styles.aiCardHeader}>
-              <View style={styles.aiIconWrap}><Ionicons name="sparkles" size={15} color={C.purple} /></View>
+              <View style={styles.aiIconWrap}><Ionicons name="sparkles" size={15} color={C.brand} /></View>
               <Text style={styles.aiCardLabel}>CediAi</Text>
             </View>
             {!!detectedItem && (
@@ -378,10 +384,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 12,
     backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
   },
-  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.gray100, justifyContent: 'center', alignItems: 'center' },
+  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center' },
   headerCenter: { flex: 1 },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: C.text },
-  headerSub: { fontSize: 11.5, color: C.textMuted, marginTop: 1 },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: C.t1 },
+  headerSub: { fontSize: 11.5, color: C.t3, marginTop: 1 },
   resetBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
 
   scrollContent: { padding: 16 },
@@ -417,11 +423,11 @@ const styles = StyleSheet.create({
   pickerTileText: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: C.text,
+    color: C.t1,
     textAlign: 'center',
     letterSpacing: 0.1,
   },
-  pickerHint: { fontSize: 11.5, color: C.textMuted, textAlign: 'center', marginTop: 12, lineHeight: 16 },
+  pickerHint: { fontSize: 11.5, color: C.t3, textAlign: 'center', marginTop: 12, lineHeight: 16 },
 
   previewWrap: { borderRadius: 20, overflow: 'hidden', backgroundColor: C.surface, position: 'relative' },
   previewImg: { width: '100%', height: 260 },
@@ -452,13 +458,13 @@ const styles = StyleSheet.create({
 
   // Notes
   notesSection: { marginBottom: 16 },
-  notesLabel: { fontSize: 13, fontWeight: '700', color: C.text, marginBottom: 8 },
-  optional: { color: C.textMuted, fontWeight: '500', fontSize: 11.5 },
+  notesLabel: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 8 },
+  optional: { color: C.t3, fontWeight: '500', fontSize: 11.5 },
   notesInputWrap: {
     flexDirection: 'row', gap: 8, backgroundColor: C.surface, borderRadius: 14,
-    borderWidth: 1, borderColor: C.gray200, paddingHorizontal: 14, paddingVertical: 12,
+    borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 12,
   },
-  notesInput: { flex: 1, fontSize: 14, color: C.text, maxHeight: 70, padding: 0 },
+  notesInput: { flex: 1, fontSize: 14, color: C.t1, maxHeight: 70, padding: 0 },
 
   // Search button
   searchBtn: {
@@ -468,7 +474,7 @@ const styles = StyleSheet.create({
   },
   searchBtnDisabled: { backgroundColor: C.brandBorder, shadowOpacity: 0 },
   searchBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  loadingHint: { textAlign: 'center', fontSize: 12.5, color: C.textMuted, marginTop: 12 },
+  loadingHint: { textAlign: 'center', fontSize: 12.5, color: C.t3, marginTop: 12 },
 
   // Error
   errorBanner: {
@@ -478,21 +484,21 @@ const styles = StyleSheet.create({
   errorText: { flex: 1, fontSize: 12.5, color: C.danger, fontWeight: '500' },
 
   // AI response card
-  aiCard: { backgroundColor: C.purpleBg, borderRadius: 16, padding: 14, marginTop: 18 },
+  aiCard: { backgroundColor: C.brandBg, borderRadius: 16, padding: 14, marginTop: 18 },
   aiCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   aiIconWrap: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center' },
-  aiCardLabel: { fontSize: 12.5, fontWeight: '800', color: C.purple },
+  aiCardLabel: { fontSize: 12.5, fontWeight: '800', color: C.brand },
   detectedChip: {
     flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start',
     backgroundColor: '#fff', borderRadius: 10, paddingHorizontal: 9, paddingVertical: 5, marginBottom: 8,
   },
   detectedChipText: { fontSize: 11.5, fontWeight: '700', color: C.brandD },
-  aiResponseText: { fontSize: 13.5, color: C.text, lineHeight: 20 },
+  aiResponseText: { fontSize: 13.5, color: C.t1, lineHeight: 20 },
 
   // Results
   resultsSection: { marginTop: 20 },
   resultsHeader: { marginBottom: 12 },
-  resultsTitle: { fontSize: 16, fontWeight: '800', color: C.text },
+  resultsTitle: { fontSize: 16, fontWeight: '800', color: C.t1 },
   newSearchLink: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6, alignSelf: 'flex-start' },
   newSearchLinkText: { fontSize: 12, fontWeight: '700', color: C.brand },
   resultsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -504,9 +510,9 @@ const styles = StyleSheet.create({
   },
   resultImgWrap: { width: '100%', height: 120, position: 'relative' },
   resultImg: { width: '100%', height: '100%' },
-  resultImgPlaceholder: { backgroundColor: C.gray100, justifyContent: 'center', alignItems: 'center' },
+  resultImgPlaceholder: { backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center' },
   resultBody: { padding: 10 },
-  resultName: { fontSize: 12.5, fontWeight: '600', color: C.text, lineHeight: 17, marginBottom: 5 },
+  resultName: { fontSize: 12.5, fontWeight: '600', color: C.t1, lineHeight: 17, marginBottom: 5 },
   resultCampusPill: {
     flexDirection: 'row', alignItems: 'center', gap: 3, alignSelf: 'flex-start',
     backgroundColor: C.brandBg, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginBottom: 5,
@@ -520,8 +526,8 @@ const styles = StyleSheet.create({
   // Empty state (no matches)
   emptyState: { alignItems: 'center', paddingVertical: 36 },
   emptyIconWrap: { width: 68, height: 68, borderRadius: 34, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 14 },
-  emptyTitle: { fontSize: 15, fontWeight: '700', color: C.text, marginBottom: 4 },
-  emptySub: { fontSize: 12.5, color: C.textMuted, textAlign: 'center', marginBottom: 16 },
+  emptyTitle: { fontSize: 15, fontWeight: '700', color: C.t1, marginBottom: 4 },
+  emptySub: { fontSize: 12.5, color: C.t3, textAlign: 'center', marginBottom: 16 },
   emptyRetryBtn: { backgroundColor: C.brand, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 11 },
   emptyRetryBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
 });

@@ -22,18 +22,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import productService from '../services/productService';
-import {styles} from '../styles/guesthome'
+import { styles } from '../styles/guesthome';
 import SupportFAB from '../components/SupportFAB';
 import AIFAB from '../components/AIFAB';
-import {CATEGORY_CONFIG,CONDITION_LABELS,ALL_CAMPUSES,HERO_SLIDES} from '../data/General'
-import RecommendEarnBanner from '../components/RecommendEarnNotice'
+import ProductCard, { ConditionBadge } from '../components/ProductCard';
+import { CATEGORY_CONFIG, CONDITION_LABELS, ALL_CAMPUSES, HERO_SLIDES } from '../data/General';
+import RecommendEarnBanner from '../components/RecommendEarnNotice';
 import HeroCarousel from '../components/HeroCarousel';
-import {ProductGridSkeleton} from '../components/SkeletonLoader'
-import ShopFAB from '../components/ShopFAB'
+import { ProductGridSkeleton } from '../components/SkeletonLoader';
+import ShopFAB from '../components/ShopFAB';
 import VisualSearchFab from '../components/VisualSearchFab';
 import VendorSpotlight from '../components/VendorSpotlight';
-import WelcomeTipsSheet  from "../components/WelcomeTipsSheet"
-
+import WelcomeTipsSheet from '../components/WelcomeTipsSheet';
 
 const { width } = Dimensions.get('window');
 
@@ -135,105 +135,19 @@ const SkeletonCategorySection = ({ isHorizontal = false }) => (
   </View>
 );
 
-// ─── Existing Components ──────────────────────────────────────────────────────
-const ConditionBadge = ({ condition }) => {
-  const cfg = CONDITION_LABELS[condition] || { label: condition, color: '#616161', bg: '#F5F5F5' };
-  return (
-    <View style={[styles.conditionBadge, { backgroundColor: cfg.bg }]}>
-      <Text style={[styles.conditionBadgeText, { color: cfg.color }]}>{cfg.label}</Text>
-    </View>
-  );
-};
-
-
-const ProductCard = ({ product, onPress }) => {
-  const imageUri = product.images?.[0];
-  const catCfg = CATEGORY_CONFIG[product.category] || CATEGORY_CONFIG.other;
-
-  const discountInfo = product.discountInfo;
-  const hasActiveDiscount = discountInfo?.isOnSale && 
-    (!discountInfo.discountStartDate || new Date(discountInfo.discountStartDate) <= Date.now()) &&
-    (!discountInfo.discountEndDate || new Date(discountInfo.discountEndDate) >= Date.now());
-  
-  const currentPrice = Number(product.price);
-  const originalPrice = discountInfo?.originalPrice;
-  const discountPercentage = hasActiveDiscount 
-    ? (discountInfo?.discountPercentage ?? (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0))
-    : 0;
-
-  return (
-    <TouchableOpacity style={styles.productCard} onPress={() => onPress(product)} activeOpacity={0.85}>
-      <View style={styles.productImgWrap}>
-        {imageUri ? (
-          <Image source={{ uri: imageUri }} style={styles.productImg} resizeMode="cover" />
-        ) : (
-          <View style={[styles.productImgPlaceholder, { backgroundColor: catCfg.color }]}>
-            <Text style={{ fontSize: 30 }}>{catCfg.icon}</Text>
-          </View>
-        )}
-        {hasActiveDiscount && (
-          <View style={styles.discountBadgeProduct}>
-            <Text style={styles.discountBadgeProductText}>-{discountPercentage}%</Text>
-          </View>
-        )}
-        {product.condition && !hasActiveDiscount && (
-          <View style={styles.conditionOverlay}>
-            <ConditionBadge condition={product.condition} />
-          </View>
-        )}
-        {product.condition && hasActiveDiscount && (
-          <View style={styles.conditionOverlaySecondary}>
-            <ConditionBadge condition={product.condition} />
-          </View>
-        )}
-        {product.negotiable && (
-          <View style={styles.negotiableTag}>
-            <Text style={styles.negotiableTagText}>Negotiable</Text>
-          </View>
-        )}
-      </View>
-      <View style={styles.productBody}>
-        <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
-        {product.campus && (
-          <View style={styles.campusPill}>
-            <Ionicons name="school-outline" size={9} color="#2E7D32" />
-            <Text style={styles.campusPillText}>{product.campus}</Text>
-          </View>
-        )}
-        <View style={styles.productFooter}>
-          {hasActiveDiscount ? (
-            <View style={styles.productPriceStack}>
-              <View style={styles.productPriceRow}>
-                <Text style={styles.productPrice}>GH₵ {currentPrice.toFixed(2)}</Text>
-                <View style={styles.productDiscountPill}>
-                  <Text style={styles.productDiscountPillText}>-{discountPercentage}%</Text>
-                </View>
-              </View>
-              {originalPrice && (
-                <Text style={styles.productOriginalPrice}>GH₵ {originalPrice.toFixed(2)}</Text>
-              )}
-            </View>
-          ) : (
-            <Text style={styles.productPrice}>GH₵ {currentPrice.toFixed(2)}</Text>
-          )}
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
-
+// ─── Deal Card (kept inline — different layout than ProductCard) ──────────────
 const DealCard = ({ product, onPress }) => {
   const imageUri = product.images?.[0];
   const catCfg = CATEGORY_CONFIG[product.category] || CATEGORY_CONFIG.other;
 
   const discountInfo = product.discountInfo;
-  const hasActiveDiscount = discountInfo?.isOnSale && 
+  const hasActiveDiscount = discountInfo?.isOnSale &&
     (!discountInfo.discountStartDate || new Date(discountInfo.discountStartDate) <= Date.now()) &&
     (!discountInfo.discountEndDate || new Date(discountInfo.discountEndDate) >= Date.now());
-  
+
   const currentPrice = Number(product.price);
   const originalPrice = discountInfo?.originalPrice;
-  const discountPercentage = hasActiveDiscount 
+  const discountPercentage = hasActiveDiscount
     ? (discountInfo?.discountPercentage ?? (originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0))
     : 0;
 
@@ -324,7 +238,11 @@ const CategoryProductSection = ({ category, products, loading, onProductPress, o
       </View>
       <View style={styles.productsGrid}>
         {products.slice(0, 6).map(p => (
-          <ProductCard key={p._id} product={p} onPress={onProductPress} />
+          <ProductCard
+            key={p._id}
+            product={p}
+            onPress={onProductPress}
+          />
         ))}
       </View>
     </View>
@@ -352,7 +270,6 @@ const GuestHomeScreen = () => {
   // Category products state
   const [categoryProducts, setCategoryProducts] = useState({});
   const [categoryLoading, setCategoryLoading] = useState({});
-  // Loading flags for the lazy tag sections
   const [tagLoading, setTagLoading] = useState({
     urgentSales: true,
     popularProducts: true,
@@ -399,9 +316,6 @@ const GuestHomeScreen = () => {
     }
   }, []);
 
-  //  Same background chain as HomeScreen: loads BATCH_SIZE sections
-  // together, then auto-schedules the next batch after a short stagger —
-  // no scrolling required for content to keep loading progressively.
   const triggerNextBatch = useCallback(() => {
     if (isLoadingSectionRef.current) return;
     clearTimeout(backgroundTimerRef.current);
@@ -422,8 +336,6 @@ const GuestHomeScreen = () => {
     });
   }, [lazySections, loadSection]);
 
-  // Scroll fast-forward — if the guest scrolls near the bottom of what's
-  // rendered before the background chain gets there, jump the queue ahead.
   const handleScroll = useCallback(({ nativeEvent }) => {
     const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
     const distanceFromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
@@ -442,7 +354,10 @@ const GuestHomeScreen = () => {
   }, []);
 
   useEffect(() => {
-    const t = setTimeout(() => { if (searchQuery.trim().length > 1) performSearch(); else clearSearchResults(); }, 400);
+    const t = setTimeout(() => {
+      if (searchQuery.trim().length > 1) performSearch();
+      else clearSearchResults();
+    }, 400);
     return () => clearTimeout(t);
   }, [searchQuery]);
 
@@ -451,7 +366,6 @@ const GuestHomeScreen = () => {
       setLoading(true);
       await Promise.all([loadInitialProducts(), loadStatsData()]);
 
-      // Reset the lazy queue
       clearTimeout(backgroundTimerRef.current);
       nextSectionIndexRef.current = 0;
       isLoadingSectionRef.current = false;
@@ -468,18 +382,22 @@ const GuestHomeScreen = () => {
         studentFavorites: true,
       });
 
-      // Kick off the first batch right away
       triggerNextBatch();
+    } catch (err) {
+      console.error('GuestHome load error:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
-    catch (err) { console.error('GuestHome load error:', err); }
-    finally { setLoading(false); setRefreshing(false); }
   };
 
   const loadInitialProducts = async () => {
     try {
       const featuredRes = await productService.getProductByTag('featured');
       if (featuredRes?.data?.data) setFeaturedProducts(featuredRes.data.data);
-    } catch (err) { console.error('Featured products error:', err); }
+    } catch (err) {
+      console.error('Featured products error:', err);
+    }
   };
 
   const loadStatsData = async () => {
@@ -492,7 +410,9 @@ const GuestHomeScreen = () => {
         (stats.byCampus || []).forEach(c => { map[c._id] = c.count; });
         setCampusStats(map);
       }
-    } catch (err) { console.log('Stats load skipped:', err.message); }
+    } catch (err) {
+      console.log('Stats load skipped:', err.message);
+    }
   };
 
   const onRefresh = useCallback(() => { setRefreshing(true); loadHomeData(); }, []);
@@ -509,7 +429,12 @@ const GuestHomeScreen = () => {
 
   const clearSearchResults = () => { setSearchResults([]); setShowSearchResults(false); };
   const clearSearch = () => { setSearchQuery(''); clearSearchResults(); };
-  const handleSearchSubmit = () => { if (searchQuery.trim()) { navigation.navigate('GuestProducts', { search: searchQuery }); clearSearch(); } };
+  const handleSearchSubmit = () => {
+    if (searchQuery.trim()) {
+      navigation.navigate('GuestProducts', { search: searchQuery });
+      clearSearch();
+    }
+  };
 
   const goToSignIn = () => navigation.navigate('Login');
   const goToSignUp = () => navigation.navigate('SignUp');
@@ -521,9 +446,7 @@ const GuestHomeScreen = () => {
   const handleCategorySeeAll = (category) => { navigation.navigate('Category', { category, categoryName: FEATURED_CATEGORIES.find(c => c.key === category)?.label }); };
 
   if (loading && !refreshing) {
-    return (
-      <ProductGridSkeleton/>
-    );
+    return <ProductGridSkeleton />;
   }
 
   return (
@@ -539,7 +462,6 @@ const GuestHomeScreen = () => {
         onScroll={handleScroll}
         scrollEventThrottle={150}
       >
-       
         {/* HEADER */}
         <View style={styles.header}>
           <View style={styles.headerTopRow}>
@@ -563,16 +485,16 @@ const GuestHomeScreen = () => {
 
           <View style={styles.searchWrapper}>
             <View style={styles.searchBar}>
-              <TextInput 
-                style={styles.searchInput} 
-                placeholder="Search products, categories…" 
-                placeholderTextColor="#BDBDBD" 
-                value={searchQuery} 
-                onChangeText={setSearchQuery} 
-                onSubmitEditing={handleSearchSubmit} 
-                returnKeyType="search" 
-                autoCapitalize="none" 
-                autoCorrect={false} 
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search products, categories…"
+                placeholderTextColor="#BDBDBD"
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onSubmitEditing={handleSearchSubmit}
+                returnKeyType="search"
+                autoCapitalize="none"
+                autoCorrect={false}
               />
               {searching ? (
                 <ActivityIndicator size="small" color="#0D9488" />
@@ -586,7 +508,7 @@ const GuestHomeScreen = () => {
                 </TouchableOpacity>
               )}
             </View>
-            
+
             {showSearchResults && (
               <>
                 <TouchableWithoutFeedback onPress={() => setShowSearchResults(false)}>
@@ -666,18 +588,30 @@ const GuestHomeScreen = () => {
           sortBy="rating"
         />
 
-
         {/* FEATURED PRODUCTS */}
         {featuredProducts.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>Featured Listings</Text><Text style={styles.sectionSubtitle}>Hand-picked by our team</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'featured' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>Featured Listings</Text>
+                <Text style={styles.sectionSubtitle}>Hand-picked by our team</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'featured' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#0D9488" />
+              </TouchableOpacity>
             </View>
-            <View style={styles.productsGrid}>{featuredProducts.slice(0, 10).map(p => <ProductCard key={p._id} product={p} onPress={handleProductPress} />)}</View>
+            <View style={styles.productsGrid}>
+              {featuredProducts.slice(0, 10).map(p => (
+                <ProductCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                />
+              ))}
+            </View>
           </View>
         )}
-
 
         {/* FASHION CATEGORY */}
         <CategoryProductSection
@@ -688,7 +622,6 @@ const GuestHomeScreen = () => {
           onSeeAll={handleCategorySeeAll}
         />
 
-        
         {/* COMPUTERS & LAPTOPS */}
         <CategoryProductSection
           category="computers and laptops"
@@ -704,10 +637,23 @@ const GuestHomeScreen = () => {
         ) : urgentSales.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleRow}><View style={styles.urgentDot} /><View><Text style={styles.sectionTitle}>Flash Sales</Text><Text style={styles.sectionSubtitle}>Grab them before they're gone</Text></View></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'urgent-sale' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View style={styles.sectionTitleRow}>
+                <View style={styles.urgentDot} />
+                <View>
+                  <Text style={styles.sectionTitle}>Flash Sales</Text>
+                  <Text style={styles.sectionSubtitle}>Grab them before they're gone</Text>
+                </View>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'urgent-sale' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#0D9488" />
+              </TouchableOpacity>
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>{urgentSales.map(p => <DealCard key={p._id} product={p} onPress={handleProductPress} />)}</ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>
+              {urgentSales.map(p => (
+                <DealCard key={p._id} product={p} onPress={handleProductPress} />
+              ))}
+            </ScrollView>
           </View>
         )}
 
@@ -726,10 +672,24 @@ const GuestHomeScreen = () => {
         ) : popularProducts.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>Popular</Text><Text style={styles.sectionSubtitle}>Most viewed this week</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'popular', sort: 'popular' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>Popular</Text>
+                <Text style={styles.sectionSubtitle}>Most viewed this week</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'popular', sort: 'popular' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#0D9488" />
+              </TouchableOpacity>
             </View>
-            <View style={styles.productsGrid}>{popularProducts.slice(0, 10).map(p => <ProductCard key={p._id} product={p} onPress={handleProductPress} />)}</View>
+            <View style={styles.productsGrid}>
+              {popularProducts.slice(0, 10).map(p => (
+                <ProductCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                />
+              ))}
+            </View>
           </View>
         )}
 
@@ -748,10 +708,20 @@ const GuestHomeScreen = () => {
         ) : newArrivals.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>New Arrivals</Text><Text style={styles.sectionSubtitle}>Just listed</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'new-arrival', sort: 'newest' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>New Arrivals</Text>
+                <Text style={styles.sectionSubtitle}>Just listed</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'new-arrival', sort: 'newest' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#0D9488" />
+              </TouchableOpacity>
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>{newArrivals.map(p => <DealCard key={p._id} product={p} onPress={handleProductPress} />)}</ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalScroll}>
+              {newArrivals.map(p => (
+                <DealCard key={p._id} product={p} onPress={handleProductPress} />
+              ))}
+            </ScrollView>
           </View>
         )}
 
@@ -761,10 +731,24 @@ const GuestHomeScreen = () => {
         ) : studentFavorites.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <View><Text style={styles.sectionTitle}>Just for you</Text><Text style={styles.sectionSubtitle}>curated just for you</Text></View>
-              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'student-favorite' })} style={styles.seeAllRow}><Text style={styles.seeAllText}>See all</Text><Ionicons name="chevron-forward" size={13} color="#0D9488" /></TouchableOpacity>
+              <View>
+                <Text style={styles.sectionTitle}>Just for you</Text>
+                <Text style={styles.sectionSubtitle}>curated just for you</Text>
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('TagProducts', { tag: 'student-favorite' })} style={styles.seeAllRow}>
+                <Text style={styles.seeAllText}>See all</Text>
+                <Ionicons name="chevron-forward" size={13} color="#0D9488" />
+              </TouchableOpacity>
             </View>
-            <View style={styles.productsGrid}>{studentFavorites.slice(0, 10).map(p => <ProductCard key={p._id} product={p} onPress={handleProductPress} />)}</View>
+            <View style={styles.productsGrid}>
+              {studentFavorites.slice(0, 10).map(p => (
+                <ProductCard
+                  key={p._id}
+                  product={p}
+                  onPress={handleProductPress}
+                />
+              ))}
+            </View>
           </View>
         )}
 
@@ -772,10 +756,16 @@ const GuestHomeScreen = () => {
         <View style={styles.bannerSection}>
           <TouchableOpacity style={styles.sellBanner} activeOpacity={0.9} onPress={() => navigation.navigate("VendorSignUp")}>
             <View style={styles.sellBannerContent}>
-              <View style={styles.sellBannerTag}><Ionicons name="storefront-outline" size={11} color="#fff" /><Text style={styles.sellBannerTagText}>FOR SELLERS</Text></View>
+              <View style={styles.sellBannerTag}>
+                <Ionicons name="storefront-outline" size={11} color="#fff" />
+                <Text style={styles.sellBannerTagText}>FOR SELLERS</Text>
+              </View>
               <Text style={styles.sellBannerTitle}>Got something{'\n'}to sell?</Text>
               <Text style={styles.sellBannerSub}>List your items for free and reach thousands of customers across the city</Text>
-              <View style={styles.sellBannerBtn}><Text style={styles.sellBannerBtnText}>Start Selling</Text><Ionicons name="arrow-forward" size={13} color="#0D9488" /></View>
+              <View style={styles.sellBannerBtn}>
+                <Text style={styles.sellBannerBtnText}>Start Selling</Text>
+                <Ionicons name="arrow-forward" size={13} color="#0D9488" />
+              </View>
             </View>
             <View style={styles.sellBannerIllustration}><Text style={{ fontSize: 60 }}>🛍️</Text></View>
           </TouchableOpacity>

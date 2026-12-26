@@ -2,8 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Image, Alert, ActivityIndicator, Modal, TextInput,
-  Switch, StatusBar,
+  Image, Alert, ActivityIndicator, Modal, TextInput, StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,47 +10,39 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { feedApi } from '../apis/feedApi';
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy / Orange / White ─────────────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
-  surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentL:      '#FB923C',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
-  success:      '#059669',
-  successBg:    '#ECFDF5',
-  danger:       '#DC2626',
-  dangerBg:     '#FEF2F2',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
-  purple:       '#7C3AED',
-  purpleBg:     '#F5F3FF',
-  gold:         '#F59E0B',
-  goldBg:       '#FFFBEB',
-  white:        '#FFFFFF',
+  bg:       '#FFFFFF',
+  surface:  '#FFFFFF',
+  elev:     '#F3F5F8',
+  border:   '#E4E8EE',
+  divider:  '#EEF1F5',
+
+  t1:       '#14213D',
+  t2:       '#4B5A75',
+  t3:       '#7D8797',
+
+  navy:     '#0F2347',
+  navy2:    '#1B3566',
+
+  orange:   '#EA580C',
+  orangeBg: '#FFF1E3',
+
+  danger:   '#DC2626',
+  dangerBg: '#FEF2F2',
+
+  white:    '#FFFFFF',
 };
 
 const AccountScreen = ({ navigation }) => {
   const { user, logoutUser, updateUser, deleteAccount, isAuthenticated } = useAuth();
-  const { cartItems,cartCount } = useCart();
-
+  const { cartItems = [] } = useCart();
 
   const [loading, setLoading] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [editField, setEditField] = useState('');
   const [editValue, setEditValue] = useState('');
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   // User stats
   const [myPostsCount, setMyPostsCount] = useState(0);
@@ -110,27 +101,47 @@ const AccountScreen = ({ navigation }) => {
   };
   const getFullName = () => user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '';
 
-  const renderStatCard = (title, value, icon, color, onPress) => (
-    <TouchableOpacity style={styles.statCard} onPress={onPress} activeOpacity={0.7}>
-      <View style={[styles.statIconContainer, { backgroundColor: color + '18' }]}>
-        <Ionicons name={icon} size={20} color={color} />
-      </View>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statTitle}>{title}</Text>
+  // ── Small render helpers ──
+  const renderHeroStat = (value, label, onPress) => (
+    <TouchableOpacity style={styles.heroStat} onPress={onPress} activeOpacity={0.7}>
+      <Text style={styles.heroStatValue}>{value}</Text>
+      <Text style={styles.heroStatLabel}>{label}</Text>
     </TouchableOpacity>
   );
 
-  const renderMenuItem = (title, icon, onPress, iconColor = C.brand, showChevron = true) => (
-    <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.6}>
-      <View style={styles.menuItemLeft}>
-        <View style={[styles.menuIconContainer, { backgroundColor: iconColor + '18' }]}>
-          <Ionicons name={icon} size={18} color={iconColor} />
-        </View>
-        <Text style={styles.menuItemText}>{title}</Text>
+  const renderActivityTile = (title, value, icon, onPress) => (
+    <TouchableOpacity style={styles.tile} onPress={onPress} activeOpacity={0.7}>
+      <View style={styles.tileIcon}>
+        <Ionicons name={icon} size={20} color={C.navy} />
       </View>
-      {showChevron && <Ionicons name="chevron-forward" size={16} color={C.t3} />}
+      <Text style={styles.tileValue}>{value}</Text>
+      <Text style={styles.tileLabel}>{title}</Text>
     </TouchableOpacity>
   );
+
+  // tone: 'default' (navy on grey) | 'accent' (orange) | 'danger' (red)
+  const renderMenuItem = (title, hint, icon, onPress, tone = 'default', isLast = false) => {
+    const iconBg = tone === 'accent' ? C.orangeBg : tone === 'danger' ? C.dangerBg : C.elev;
+    const iconColor = tone === 'accent' ? C.orange : tone === 'danger' ? C.danger : C.navy;
+    return (
+      <TouchableOpacity
+        style={[styles.menuItem, isLast && styles.menuItemLast]}
+        onPress={onPress}
+        activeOpacity={0.6}
+      >
+        <View style={styles.menuItemLeft}>
+          <View style={[styles.menuIcon, { backgroundColor: iconBg }]}>
+            <Ionicons name={icon} size={18} color={iconColor} />
+          </View>
+          <View style={styles.menuTextWrap}>
+            <Text style={[styles.menuItemText, tone === 'danger' && { color: C.danger }]}>{title}</Text>
+            {!!hint && <Text style={styles.menuItemHint} numberOfLines={1}>{hint}</Text>}
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={16} color="#B4BDCB" />
+      </TouchableOpacity>
+    );
+  };
 
   const renderSectionTitle = (title) => (
     <Text style={styles.sectionTitle}>{title}</Text>
@@ -140,18 +151,20 @@ const AccountScreen = ({ navigation }) => {
   if (!isAuthenticated) {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
-        <StatusBar backgroundColor={C.brandD} barStyle="light-content" />
-        <View style={styles.notLoggedInContainer}>
+        <StatusBar backgroundColor={C.bg} barStyle="dark-content" />
+        <View style={styles.guestWrap}>
           <View style={styles.guestAvatarCircle}>
-            <Ionicons name="person-outline" size={48} color={C.brandBorder} />
+            <Ionicons name="person-outline" size={46} color={C.navy} />
           </View>
-          <Text style={styles.notLoggedInTitle}>Welcome!</Text>
-          <Text style={styles.notLoggedInText}>Login to connect with your campus community, share moments, and discover great deals.</Text>
-          <TouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate('Login')}>
+          <Text style={styles.guestTitle}>Welcome!</Text>
+          <Text style={styles.guestText}>
+            Log in to track your orders, save your favourites and get the best deals from trusted sellers.
+          </Text>
+          <TouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate('Login')} activeOpacity={0.88}>
             <Ionicons name="log-in-outline" size={18} color="#fff" />
             <Text style={styles.loginButtonText}>Login</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.signupButton} onPress={() => navigation.navigate('SignUp')}>
+          <TouchableOpacity style={styles.signupButton} onPress={() => navigation.navigate('SignUp')} activeOpacity={0.88}>
             <Text style={styles.signupButtonText}>Create Account</Text>
           </TouchableOpacity>
         </View>
@@ -161,85 +174,67 @@ const AccountScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar backgroundColor={C.brandD} barStyle="light-content" />
+      <StatusBar backgroundColor={C.bg} barStyle="dark-content" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
-        {/* ── Hero Header ── */}
-        <View style={styles.heroHeader}>
+        {/* ── Profile card ── */}
+        <View style={styles.hero}>
           <View style={styles.heroTopRow}>
             <Text style={styles.heroScreenLabel}>My Profile</Text>
+            <TouchableOpacity
+              style={styles.heroEditBtn}
+              onPress={() => handleEditField('firstName', user?.firstName)}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="create-outline" size={14} color={C.navy} />
+              <Text style={styles.heroEditText}>Edit</Text>
+            </TouchableOpacity>
           </View>
+
           <View style={styles.heroIdentity}>
-            <View style={styles.heroAvatarWrap}>
-              <View style={styles.heroAvatar}>
-                {user?.profileImage ? (
-                  <Image source={{ uri: user.profileImage }} style={styles.heroAvatarImg} />
-                ) : (
-                  <Text style={styles.heroAvatarText}>{getInitials()}</Text>
-                )}
-              </View>
+            <View style={styles.heroAvatar}>
+              {user?.profileImage ? (
+                <Image source={{ uri: user.profileImage }} style={styles.heroAvatarImg} />
+              ) : (
+                <Text style={styles.heroAvatarText}>{getInitials()}</Text>
+              )}
             </View>
             <View style={styles.heroUserInfo}>
-              <Text style={styles.heroName}>{getFullName()}</Text>
-              <Text style={styles.heroHandle}>@{user?.username || getFullName().replace(/\s+/g, '').toLowerCase()}</Text>
+              <Text style={styles.heroName} numberOfLines={1}>{getFullName()}</Text>
+              <Text style={styles.heroHandle} numberOfLines={1}>
+                @{user?.username || getFullName().replace(/\s+/g, '').toLowerCase()}
+              </Text>
               <View style={styles.heroRoleBadge}>
-                <Ionicons name="school-outline" size={10} color={C.brandBorder} />
-                <Text style={styles.heroRoleText}>{user?.campus || 'Campus Student'}</Text>
+                <Ionicons name="school-outline" size={11} color="#fff" />
+                <Text style={styles.heroRoleText}>{user?.campus || 'CediMart member'}</Text>
               </View>
             </View>
           </View>
 
-          {/* Community Stats Row */}
-          <View style={styles.communityStatsRow}>
-            <View style={styles.communityStat}>
-              <Text style={styles.communityStatValue}>{myPostsCount}</Text>
-              <Text style={styles.communityStatLabel}>Posts</Text>
-            </View>
-            <View style={styles.communityStatDivider} />
-            <View style={styles.communityStat}>
-              <Text style={styles.communityStatValue}>{followersCount}</Text>
-              <Text style={styles.communityStatLabel}>Followers</Text>
-            </View>
-            <View style={styles.communityStatDivider} />
-            <View style={styles.communityStat}>
-              <Text style={styles.communityStatValue}>{followingCount}</Text>
-              <Text style={styles.communityStatLabel}>Following</Text>
-            </View>
-          </View>
-
-          <View style={styles.heroActions}>
-            <TouchableOpacity style={styles.heroActionPill} onPress={() => handleEditField('firstName', user?.firstName)}>
-              <Ionicons name="create-outline" size={14} color="#fff" />
-              <Text style={styles.heroActionText}>Edit Profile</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.heroActionPill} onPress={handleLogout}>
-              <Ionicons name="log-out-outline" size={14} color="rgba(255,255,255,0.7)" />
-              <Text style={[styles.heroActionText, { color: 'rgba(255,255,255,0.7)' }]}>Logout</Text>
-            </TouchableOpacity>
+          {/* Community stats */}
+          <View style={styles.heroStatsRow}>
+            {renderHeroStat(myPostsCount, 'Posts', () => navigation.navigate('MyFeedPosts'))}
+            <View style={styles.heroStatDivider} />
+            {renderHeroStat(followersCount, 'Followers', () => navigation.navigate('Followers'))}
+            <View style={styles.heroStatDivider} />
+            {renderHeroStat(followingCount, 'Following', () => navigation.navigate('Following'))}
           </View>
         </View>
 
-        {/* ── Activity Stats ── */}
-        <View style={styles.section}>
-          {renderSectionTitle('My Activity')}
-          <View style={styles.statsGrid}>
-            {renderStatCard('My Posts', myPostsCount, 'newspaper-outline', C.purple, () => navigation.navigate('MyFeedPosts'))}
-            {renderStatCard('Saved', user?.savedPostsCount || 0, 'bookmark-outline', C.gold, () => navigation.navigate('SavedPosts'))}
-            {renderStatCard('Cart', cartItems.length, 'cart-outline', C.accent, () => navigation.navigate('Cart'))}
-            {renderStatCard('Orders', user?.orders?.length || 0, 'receipt-outline', C.info, () => navigation.navigate('Orders'))}
-          </View>
+        {/* ── Activity card (overlaps the profile card) ── */}
+        <View style={styles.tilesCard}>
+          {renderActivityTile('Orders', user?.orders?.length || 0, 'receipt-outline', () => navigation.navigate('Orders'))}
+          {renderActivityTile('Cart', cartItems.length, 'cart-outline', () => navigation.navigate('Cart'))}
+          {renderActivityTile('Saved', user?.savedPostsCount || 0, 'bookmark-outline', () => navigation.navigate('SavedPosts'))}
+          {renderActivityTile('Posts', myPostsCount, 'newspaper-outline', () => navigation.navigate('MyFeedPosts'))}
         </View>
 
-        {/* ── Community Hub ── */}
+        {/* ── Community ── */}
         <View style={styles.section}>
           {renderSectionTitle('Community')}
           <View style={styles.menuCard}>
-            {/*{renderMenuItem('My Feed Posts', 'newspaper-outline', () => navigation.navigate('MyFeedPosts'), C.purple)}
-             {renderMenuItem('My Followers', 'people-outline', () => navigation.navigate('Followers'), C.success)}
-            */}
-            {renderMenuItem('Saved Posts', 'bookmark-outline', () => navigation.navigate('SavedPosts'), C.gold)}
-            {renderMenuItem('Brands I Follow', 'people-outline', () => navigation.navigate('Following'), C.info)}
-            
+            {renderMenuItem('Saved Posts', 'Posts you bookmarked', 'bookmark-outline', () => navigation.navigate('SavedPosts'))}
+            {renderMenuItem('Brands I Follow', 'Sellers and stores you follow', 'people-outline', () => navigation.navigate('Following'), 'default', true)}
           </View>
         </View>
 
@@ -247,10 +242,10 @@ const AccountScreen = ({ navigation }) => {
         <View style={styles.section}>
           {renderSectionTitle('Shopping')}
           <View style={styles.menuCard}>
-            {renderMenuItem('My Cart', 'cart-outline', () => navigation.navigate('Cart'), C.accent)}
-            {renderMenuItem(' My Orders', 'receipt-outline', () => navigation.navigate('Orders'), C.info)}
-            {renderMenuItem('Earning & Rewards', 'gift-outline', () => navigation.navigate('Earnings'), C.success)}
-            {renderMenuItem('Favorites', 'heart-outline', () => navigation.navigate('Favorites'), C.danger)}
+            {renderMenuItem('My Orders', 'Track and review your orders', 'receipt-outline', () => navigation.navigate('Orders'))}
+            {renderMenuItem('My Cart', 'Items waiting for checkout', 'cart-outline', () => navigation.navigate('Cart'))}
+            {renderMenuItem('Favorites', "Everything you've saved", 'heart-outline', () => navigation.navigate('Favorites'))}
+            {renderMenuItem('Earnings & Rewards', 'Referral bonuses and credits', 'gift-outline', () => navigation.navigate('Earnings'), 'accent', true)}
           </View>
         </View>
 
@@ -258,18 +253,18 @@ const AccountScreen = ({ navigation }) => {
         <View style={styles.section}>
           {renderSectionTitle('Settings & Support')}
           <View style={styles.menuCard}>
-            {renderMenuItem('Help & Support', 'help-circle-outline', () => navigation.navigate('Support'))}
-            {renderMenuItem('About CediMart', 'information-circle-outline', () => navigation.navigate('About'))}
-            {renderMenuItem('Privacy & Terms', 'shield-checkmark-outline', () => navigation.navigate('PrivacyPolicy'))}
+            {renderMenuItem('Help & Support', null, 'help-circle-outline', () => navigation.navigate('Support'))}
+            {renderMenuItem('About CediMart', null, 'information-circle-outline', () => navigation.navigate('About'))}
+            {renderMenuItem('Privacy & Terms', null, 'shield-checkmark-outline', () => navigation.navigate('PrivacyPolicy'), 'default', true)}
           </View>
         </View>
 
-        {/* ── Danger Zone ── */}
+        {/* ── Account ── */}
         <View style={styles.section}>
           {renderSectionTitle('Account')}
-          <View style={[styles.menuCard, { borderColor: C.danger + '30' }]}>
-            {renderMenuItem('Logout', 'log-out-outline', handleLogout, C.accent)}
-            {renderMenuItem('Delete Account', 'trash-outline', handleDeleteAccount, C.danger)}
+          <View style={styles.menuCard}>
+            {renderMenuItem('Logout', null, 'log-out-outline', handleLogout)}
+            {renderMenuItem('Delete Account', null, 'trash-outline', handleDeleteAccount, 'danger', true)}
           </View>
         </View>
 
@@ -282,9 +277,19 @@ const AccountScreen = ({ navigation }) => {
           <View style={styles.modalContent}>
             <View style={styles.modalHandle} />
             <Text style={styles.modalTitle}>Edit {editField.charAt(0).toUpperCase() + editField.slice(1)}</Text>
-            <TextInput style={styles.modalInput} value={editValue} onChangeText={setEditValue} placeholder={`Enter your ${editField}`} autoCapitalize="none" autoFocus />
+            <TextInput
+              style={styles.modalInput}
+              value={editValue}
+              onChangeText={setEditValue}
+              placeholder={`Enter your ${editField}`}
+              placeholderTextColor={C.t3}
+              autoCapitalize="none"
+              autoFocus
+            />
             <View style={styles.modalButtons}>
-              <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => setEditModalVisible(false)}><Text style={styles.cancelButtonText}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => setEditModalVisible(false)}>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
               <TouchableOpacity style={[styles.modalButton, styles.saveButton]} onPress={handleSaveEdit} disabled={loading}>
                 {loading ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.saveButtonText}>Save</Text>}
               </TouchableOpacity>
@@ -301,7 +306,9 @@ const AccountScreen = ({ navigation }) => {
             <Text style={styles.deleteModalTitle}>Delete Account?</Text>
             <Text style={styles.deleteModalSubtitle}>This action is permanent and cannot be undone. All your data will be permanently deleted.</Text>
             <View style={styles.modalButtons}>
-              <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => setDeleteModalVisible(false)}><Text style={styles.cancelButtonText}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={() => setDeleteModalVisible(false)}>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
               <TouchableOpacity style={[styles.modalButton, styles.deleteButton]} onPress={confirmDeleteAccount} disabled={loading}>
                 {loading ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.deleteButtonText}>Delete</Text>}
               </TouchableOpacity>
@@ -310,7 +317,7 @@ const AccountScreen = ({ navigation }) => {
         </View>
       </Modal>
 
-      {loading && <View style={styles.loadingOverlay}><ActivityIndicator size="large" color={C.brand} /></View>}
+      {loading && <View style={styles.loadingOverlay}><ActivityIndicator size="large" color={C.navy} /></View>}
     </SafeAreaView>
   );
 };
@@ -318,84 +325,82 @@ const AccountScreen = ({ navigation }) => {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
-  scrollContent: { paddingBottom: 30 },
+  scrollContent: { paddingTop: 8, paddingBottom: 30 },
 
-  // Not logged in
-  simpleHeader: { backgroundColor: C.brandD, paddingHorizontal: 20, paddingVertical: 16, alignItems: 'center' },
-  simpleHeaderTitle: { fontSize: 18, fontWeight: '700', color: '#fff' },
-  notLoggedInContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
-  guestAvatarCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
-  notLoggedInTitle: { fontSize: 24, fontWeight: '700', color: C.brand, marginBottom: 10 },
-  notLoggedInText: { fontSize: 15, color: C.t2, textAlign: 'center', marginBottom: 28, lineHeight: 22 },
-  loginButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.brand, width: '100%', paddingVertical: 14, borderRadius: 12, marginBottom: 12 },
-  loginButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  signupButton: { width: '100%', paddingVertical: 14, borderRadius: 12, borderWidth: 2, borderColor: C.brand, alignItems: 'center' },
-  signupButtonText: { color: C.brand, fontSize: 16, fontWeight: '700' },
+  // ── Guest ──
+  guestWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 },
+  guestAvatarCircle: { width: 100, height: 100, borderRadius: 50, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
+  guestTitle: { fontSize: 24, fontWeight: '800', color: C.navy, marginBottom: 10, letterSpacing: -0.4 },
+  guestText: { fontSize: 14.5, color: C.t2, textAlign: 'center', marginBottom: 28, lineHeight: 22 },
+  loginButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.orange, width: '100%', paddingVertical: 15, borderRadius: 999, marginBottom: 12, shadowColor: C.orange, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 4 },
+  loginButtonText: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  signupButton: { width: '100%', paddingVertical: 14, borderRadius: 999, borderWidth: 2, borderColor: C.navy, alignItems: 'center' },
+  signupButtonText: { color: C.navy, fontSize: 16, fontWeight: '700' },
 
-  // Hero
-  heroHeader: { backgroundColor: C.brand, marginHorizontal: 12, borderRadius: 22, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 18 },
+  // ── Profile card ──
+  hero: { backgroundColor: C.navy, marginHorizontal: 12, borderRadius: 24, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 62 },
   heroTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  heroScreenLabel: { fontSize: 16, fontWeight: '700', color: '#fff' },
-  heroIdentity: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
-  heroAvatarWrap: { marginRight: 14 },
-  heroAvatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.brandL, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
+  heroScreenLabel: { fontSize: 15, fontWeight: '700', color: '#fff' },
+  heroEditBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#fff', paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999 },
+  heroEditText: { fontSize: 12.5, fontWeight: '700', color: C.navy },
+
+  heroIdentity: { flexDirection: 'row', alignItems: 'center' },
+  heroAvatar: { width: 70, height: 70, borderRadius: 35, backgroundColor: C.navy2, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.9)', overflow: 'hidden', marginRight: 14 },
   heroAvatarImg: { width: '100%', height: '100%' },
-  heroAvatarText: { color: '#fff', fontSize: 22, fontWeight: '800' },
+  heroAvatarText: { color: '#fff', fontSize: 24, fontWeight: '800' },
   heroUserInfo: { flex: 1 },
-  heroName: { fontSize: 18, fontWeight: '800', color: '#fff', marginBottom: 2 },
-  heroHandle: { fontSize: 12, color: 'rgba(255,255,255,0.65)', marginBottom: 6 },
-  heroRoleBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
-  heroRoleText: { fontSize: 11, color: '#99F6E4', fontWeight: '700' },
+  heroName: { fontSize: 19, fontWeight: '800', color: '#fff', marginBottom: 2, letterSpacing: -0.3 },
+  heroHandle: { fontSize: 12.5, color: 'rgba(255,255,255,0.7)', marginBottom: 8 },
+  heroRoleBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  heroRoleText: { fontSize: 11, color: '#fff', fontWeight: '600' },
 
-  // Community stats row
-  communityStatsRow: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.15)', marginBottom: 14 },
-  communityStat: { alignItems: 'center', flex: 1 },
-  communityStatValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  communityStatLabel: { fontSize: 11, color: 'rgba(255,255,255,0.65)', marginTop: 2 },
-  communityStatDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.15)' },
+  heroStatsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.16)' },
+  heroStat: { alignItems: 'center', flex: 1 },
+  heroStatValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  heroStatLabel: { fontSize: 11.5, color: 'rgba(255,255,255,0.7)', marginTop: 2, fontWeight: '500' },
+  heroStatDivider: { width: 1, height: 26, backgroundColor: 'rgba(255,255,255,0.16)' },
 
-  heroActions: { flexDirection: 'row', gap: 8 },
-  heroActionPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
-  heroActionText: { fontSize: 11, color: '#fff', fontWeight: '600' },
+  // ── Activity card (overlaps the profile card) ──
+  tilesCard: { flexDirection: 'row', backgroundColor: C.surface, marginHorizontal: 24, marginTop: -38, paddingVertical: 14, paddingHorizontal: 6, borderRadius: 20, borderWidth: 1, borderColor: C.border, shadowColor: C.navy, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.14, shadowRadius: 14, elevation: 6 },
+  tile: { flex: 1, alignItems: 'center', gap: 4 },
+  tileIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center', marginBottom: 2 },
+  tileValue: { fontSize: 18, fontWeight: '800', color: C.navy },
+  tileLabel: { fontSize: 11.5, color: C.t3, fontWeight: '600' },
 
-  // Sections
-  section: { marginHorizontal: 16, marginBottom: 18 },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: C.t3, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 },
+  // ── Sections ──
+  section: { marginHorizontal: 16, marginTop: 22 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: C.t3, marginBottom: 10, marginLeft: 4 },
 
-  // Stats
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  statCard: { width: '48%', backgroundColor: C.surface, padding: 14, borderRadius: 14, marginBottom: 8, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 2, borderWidth: 1, borderColor: '#F0F0F0' },
-  statIconContainer: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
-  statValue: { fontSize: 20, fontWeight: '800', color: C.t1, marginBottom: 2 },
-  statTitle: { fontSize: 11, color: C.t3, fontWeight: '500' },
+  // ── Menu ──
+  menuCard: { backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
+  menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.divider },
+  menuItemLast: { borderBottomWidth: 0 },
+  menuItemLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  menuIcon: { width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
+  menuTextWrap: { flex: 1, paddingRight: 8 },
+  menuItemText: { fontSize: 14.5, color: C.t1, fontWeight: '600' },
+  menuItemHint: { fontSize: 12, color: C.t3, marginTop: 1 },
 
-  // Menu
-  menuCard: { backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 4, elevation: 2, borderWidth: 1, borderColor: '#F0F0F0' },
-  menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#F8F8F8' },
-  menuItemLeft: { flexDirection: 'row', alignItems: 'center' },
-  menuIconContainer: { width: 32, height: 32, borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginRight: 10 },
-  menuItemText: { fontSize: 13.5, color: C.t1, fontWeight: '500' },
-
-  // Modals
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  // ── Modals ──
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(15,35,71,0.5)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 36 },
-  modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#E0E0E0', alignSelf: 'center', marginBottom: 20 },
+  modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.border, alignSelf: 'center', marginBottom: 20 },
   deleteModalContent: { alignItems: 'center', paddingBottom: 36 },
   deleteIconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: C.dangerBg, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: C.t1, marginBottom: 16, textAlign: 'center' },
+  modalTitle: { fontSize: 18, fontWeight: '800', color: C.navy, marginBottom: 16, textAlign: 'center' },
   deleteModalTitle: { fontSize: 20, fontWeight: '800', color: C.danger, marginBottom: 8 },
   deleteModalSubtitle: { fontSize: 14, color: C.t2, textAlign: 'center', marginBottom: 20, lineHeight: 20 },
-  modalInput: { borderWidth: 1.5, borderColor: '#E0E0E0', borderRadius: 12, padding: 14, fontSize: 15, marginBottom: 20, color: C.t1, backgroundColor: '#FAFAFA' },
+  modalInput: { borderWidth: 1.5, borderColor: C.border, borderRadius: 12, padding: 14, fontSize: 15, marginBottom: 20, color: C.t1, backgroundColor: C.elev },
   modalButtons: { flexDirection: 'row', gap: 10, width: '100%' },
-  modalButton: { flex: 1, paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
-  cancelButton: { backgroundColor: '#F5F5F5', borderWidth: 1, borderColor: '#E0E0E0' },
-  saveButton: { backgroundColor: C.brand },
+  modalButton: { flex: 1, paddingVertical: 14, borderRadius: 999, alignItems: 'center' },
+  cancelButton: { backgroundColor: C.elev },
+  saveButton: { backgroundColor: C.navy },
   deleteButton: { backgroundColor: C.danger },
-  cancelButtonText: { color: '#616161', fontSize: 14, fontWeight: '600' },
+  cancelButtonText: { color: C.t2, fontSize: 14, fontWeight: '600' },
   saveButtonText: { color: '#fff', fontSize: 14, fontWeight: '700' },
   deleteButtonText: { color: '#fff', fontSize: 14, fontWeight: '700' },
 
-  loadingOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.7)', justifyContent: 'center', alignItems: 'center' },
+  loadingOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.75)', justifyContent: 'center', alignItems: 'center' },
 });
 
 export default AccountScreen;

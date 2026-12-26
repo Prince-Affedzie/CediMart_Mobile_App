@@ -23,27 +23,53 @@ const EFFECTIVE_DATE = 'June 15, 2026';
 const CONTACT_EMAIL = 'legal@cedimart.com';
 const CONTACT_PHONE = '+233 505 671 577';
 
-// ─── Design Tokens ─────────────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg: '#F8FAFC',
-  surface: '#FFFFFF',
-  border: '#F1F5F9',
-  brand: '#0D9488',
-  brandD: '#0F766E',
-  brandDim: 'rgba(13,148,136,0.08)',
-  accent: '#F97316',
-  accentBg: '#FFF7ED',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
-  danger: '#DC2626',
-  dangerBg: '#FEF2F2',
-  info: '#0284C7',
-  infoBg: '#F0F9FF',
-  success: '#059669',
-  successBg: '#ECFDF5',
-  warning: '#F59E0B',
-  warningBg: '#FFFBEB',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  warning:      '#F59E0B',
+  warningBg:    '#FFFBEB',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
+};
+
+// ─── Design token aliases (keeps SECTIONS readable) ─────────────────────────
+const T = {
+  text:       C.t1,
+  textOff:    C.t2,
+  textMuted:  C.t3,
+  brandDim:   C.brandBg,
 };
 
 const SECTIONS = [
@@ -51,7 +77,7 @@ const SECTIONS = [
     id: 'acceptance',
     icon: 'checkmark-circle-outline',
     iconColor: C.brand,
-    iconBg: C.brandDim,
+    iconBg: C.brandBg,
     title: 'Acceptance of Terms',
     content: `By downloading, installing, or using the CediMart mobile application, you confirm that you have read, understood, and agree to be bound by these Terms of Service. If you do not agree, please do not use our App.
 
@@ -122,7 +148,7 @@ You must be at least 18 years old, or have the consent of a parent or guardian, 
     id: 'selling',
     icon: 'storefront-outline',
     iconColor: C.brand,
-    iconBg: C.brandDim,
+    iconBg: C.brandBg,
     title: 'Selling on CediMart',
     bullets: [
       { heading: 'Listing Requirements', text: 'All listings must include accurate descriptions, clear photos, correct condition, and fair pricing.' },
@@ -167,7 +193,7 @@ You must be at least 18 years old, or have the consent of a parent or guardian, 
     id: 'contact',
     icon: 'mail-outline',
     iconColor: C.brand,
-    iconBg: C.brandDim,
+    iconBg: C.brandBg,
     title: 'Contact & Support',
     content: `If you have questions about these Terms, need support, or wish to report a violation, please reach out:`,
     isContact: true,
@@ -204,7 +230,7 @@ const TermsSection = ({ section, index }) => {
           </View>
         </View>
         <Animated.View style={{ transform: [{ rotate }] }}>
-          <Ionicons name="chevron-down" size={17} color={C.textMuted} />
+          <Ionicons name="chevron-down" size={17} color={C.t3} />
         </Animated.View>
       </TouchableOpacity>
 
@@ -239,7 +265,7 @@ const TermsSection = ({ section, index }) => {
                   <Text style={styles.contactLabel}>Legal & Terms</Text>
                   <Text style={styles.contactValue}>{CONTACT_EMAIL}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={14} color={C.textMuted} />
+                <Ionicons name="chevron-forward" size={14} color={C.t3} />
               </TouchableOpacity>
               <TouchableOpacity style={styles.contactRow} onPress={() => Linking.openURL(`tel:${CONTACT_PHONE.replace(/\s/g, '')}`)} activeOpacity={0.8}>
                 <View style={[styles.contactIconWrap, { backgroundColor: C.successBg }]}>
@@ -249,7 +275,7 @@ const TermsSection = ({ section, index }) => {
                   <Text style={styles.contactLabel}>Customer Support</Text>
                   <Text style={styles.contactValue}>{CONTACT_PHONE}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={14} color={C.textMuted} />
+                <Ionicons name="chevron-forward" size={14} color={C.t3} />
               </TouchableOpacity>
             </View>
           )}
@@ -270,7 +296,7 @@ const TermsOfServiceScreen = () => {
       <SafeAreaView edges={['top']} style={{ zIndex: 10 }}>
         <View style={styles.navRow}>
           <TouchableOpacity style={styles.navBtn} onPress={() => navigation.goBack()}>
-            <Ionicons name="chevron-back" size={22} color={C.text} />
+            <Ionicons name="chevron-back" size={22} color={C.t1} />
           </TouchableOpacity>
           <Text style={styles.navTitle}>Terms of Service</Text>
           <View style={{ width: 42 }} />
@@ -353,20 +379,20 @@ const styles = StyleSheet.create({
 
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
   navBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: C.border },
-  navTitle: { fontSize: 17, fontWeight: '800', color: C.text },
+  navTitle: { fontSize: 17, fontWeight: '800', color: C.t1 },
 
   pageHeader: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
-  pageTitle: { fontSize: 26, fontWeight: '900', color: C.text, letterSpacing: -0.5 },
-  pageSubtitle: { fontSize: 13.5, color: C.textOff, marginTop: 4, lineHeight: 20 },
+  pageTitle: { fontSize: 26, fontWeight: '900', color: C.t1, letterSpacing: -0.5 },
+  pageSubtitle: { fontSize: 13.5, color: C.t2, marginTop: 4, lineHeight: 20 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-  metaText: { fontSize: 11.5, color: C.textMuted, fontWeight: '500' },
-  metaDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: C.textMuted },
+  metaText: { fontSize: 11.5, color: C.t3, fontWeight: '500' },
+  metaDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: C.t3 },
 
   // Abuse Warning
   abuseWarning: {
     flexDirection: 'row', gap: 12,
     backgroundColor: C.dangerBg, marginHorizontal: 16, marginTop: 12,
-    borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#FECACA',
+    borderRadius: 14, padding: 16, borderWidth: 1, borderColor: C.dangerBorder,
   },
   abuseWarningIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.surface, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
   abuseWarningContent: { flex: 1 },
@@ -375,10 +401,10 @@ const styles = StyleSheet.create({
 
   // Summary
   summaryCard: { backgroundColor: C.surface, marginHorizontal: 16, marginTop: 12, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: C.border },
-  summaryTitle: { fontSize: 14, fontWeight: '800', color: C.text, marginBottom: 12 },
+  summaryTitle: { fontSize: 14, fontWeight: '800', color: C.t1, marginBottom: 12 },
   summaryItems: { gap: 10 },
   summaryItem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  summaryItemText: { flex: 1, fontSize: 13, color: C.textOff, fontWeight: '500', lineHeight: 18 },
+  summaryItemText: { flex: 1, fontSize: 13, color: C.t2, fontWeight: '500', lineHeight: 18 },
 
   // Sections
   sectionsWrap: { paddingHorizontal: 16, gap: 8, marginTop: 16 },
@@ -389,28 +415,28 @@ const styles = StyleSheet.create({
   sectionIconWrap: { width: 34, height: 34, borderRadius: 10, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
   sectionTitleWrap: { flex: 1 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  sectionTitle: { fontSize: 14, fontWeight: '700', color: C.text },
+  sectionTitle: { fontSize: 14, fontWeight: '700', color: C.t1 },
   sectionTag: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 5 },
   sectionTagText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.3 },
   sectionBody: { paddingHorizontal: 14, paddingBottom: 16, paddingTop: 4, borderTopWidth: 1, borderTopColor: C.border },
-  bodyText: { fontSize: 13.5, color: C.textOff, lineHeight: 21, marginTop: 8 },
+  bodyText: { fontSize: 13.5, color: C.t2, lineHeight: 21, marginTop: 8 },
   bulletRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 10, gap: 10 },
   bulletDot: { width: 6, height: 6, borderRadius: 3, marginTop: 6, flexShrink: 0 },
   bulletBody: { flex: 1 },
-  bulletHeading: { fontSize: 13, fontWeight: '700', color: C.text, marginBottom: 3 },
-  bulletText: { fontSize: 13, color: C.textOff, lineHeight: 19 },
+  bulletHeading: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 3 },
+  bulletText: { fontSize: 13, color: C.t2, lineHeight: 19 },
   noteBox: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
     backgroundColor: C.dangerBg, borderRadius: 10, padding: 12, marginTop: 14,
-    borderWidth: 1, borderColor: '#FECACA',
+    borderWidth: 1, borderColor: C.dangerBorder,
   },
   noteText: { flex: 1, fontSize: 12, color: '#7F1D1D', lineHeight: 17, fontWeight: '600' },
-  contactBlock: { backgroundColor: C.brandDim, borderRadius: 12, marginTop: 12, overflow: 'hidden' },
+  contactBlock: { backgroundColor: C.brandBg, borderRadius: 12, marginTop: 12, overflow: 'hidden' },
   contactRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.border, gap: 12 },
   contactIconWrap: { width: 36, height: 36, borderRadius: 10, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
   contactInfo: { flex: 1 },
-  contactLabel: { fontSize: 10, color: C.textMuted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 },
-  contactValue: { fontSize: 14, color: C.text, fontWeight: '600' },
+  contactLabel: { fontSize: 10, color: C.t3, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 },
+  contactValue: { fontSize: 14, color: C.t1, fontWeight: '600' },
 
   // Agreement
   agreementCard: { backgroundColor: C.brand, marginHorizontal: 16, marginTop: 16, borderRadius: 16, padding: 24, alignItems: 'center' },

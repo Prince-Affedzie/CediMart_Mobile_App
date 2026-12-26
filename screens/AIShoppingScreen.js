@@ -12,34 +12,47 @@ import ChatFAB from '../components/ChatFAB';
 
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
+  bg:           '#FFFFFF',
   surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',   // Teal
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',   // Coral
-  accentL:      '#FB923C',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
   white:        '#FFFFFF',
   black:        '#000000',
 };
 
-const BRAND_GREEN = C.brand; // Keep variable name for compatibility, now teal
+const BRAND_GREEN = C.brand; // kept for compatibility — now navy
 
-const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/300x300/F5F5F5/BDBDBD?text=No+Image';
+const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/300x300/F3F5F8/7D8797?text=No+Image';
 
 const SUGGESTED_QUESTIONS = [
   { id: '1', text: 'Laptop under GHS 4,000', icon: 'laptop-outline' },
@@ -90,11 +103,11 @@ const ProductCard = ({ product, onPress, onChatSeller }) => {
   const imageUri = product.images?.[0];
   const conditionColors = {
     'new':           { bg: C.successBg, text: C.success },
-    'like-new':      { bg: '#EFF6FF',   text: '#2563EB' },
+    'like-new':      { bg: C.infoBg,    text: C.info },
     'excellent':     { bg: C.brandBg,   text: C.brand },
-    'good':          { bg: C.accentBg,  text: '#D97706' },
-    'fair':          { bg: '#FFF7ED',   text: '#EA580C' },
-    'slightly-used': { bg: '#F5F5F4',   text: '#57534E' },
+    'good':          { bg: C.accentBg,  text: C.accent },
+    'fair':          { bg: C.accentBg,  text: C.accent },
+    'slightly-used': { bg: C.elev,      text: C.t2 },
     'for-parts':     { bg: C.dangerBg,  text: C.danger },
   };
   const condition = conditionColors[product.condition] || conditionColors['good'];
@@ -127,7 +140,6 @@ const ProductCard = ({ product, onPress, onChatSeller }) => {
 
         <View style={styles.priceRow}>
           <Text style={styles.price}>GH₵ {product.price?.toLocaleString()}</Text>
-          {/* Removed: {product.campus && <Text style={styles.campus}>{product.campus}</Text>} */}
         </View>
 
         <View style={styles.cardActionsRow}>
@@ -344,7 +356,7 @@ const AIShoppingScreen = () => {
             />
           </View>
           <TouchableOpacity style={styles.sendBtnWrap} onPress={() => handleSend()} disabled={!query.trim() || loading} activeOpacity={0.8}>
-            <View style={[styles.sendBtn, { backgroundColor: query.trim() && !loading ? C.brand : '#E0E0E0' }]}>
+            <View style={[styles.sendBtn, { backgroundColor: query.trim() && !loading ? C.brand : C.elev }]}>
               <Ionicons name="send" size={17} color={query.trim() && !loading ? '#FFFFFF' : C.t3} />
             </View>
           </TouchableOpacity>
@@ -363,7 +375,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 16, paddingVertical: 12,
     backgroundColor: C.surface, borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: C.border,
     shadowColor: C.black, shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03, shadowRadius: 3, elevation: 1,
   },
@@ -402,7 +414,7 @@ const styles = StyleSheet.create({
     width: (width - 32 - 10) / 2,
     flexDirection: 'row', alignItems: 'center', gap: 9,
     backgroundColor: C.surface, paddingVertical: 13, paddingHorizontal: 12,
-    borderRadius: 16, borderWidth: 1, borderColor: '#EDEDED',
+    borderRadius: 16, borderWidth: 1, borderColor: C.border,
     shadowColor: C.black, shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03, shadowRadius: 3, elevation: 1,
   },
@@ -433,7 +445,7 @@ const styles = StyleSheet.create({
   aiMessage: {
     backgroundColor: C.surface, borderRadius: 18, borderBottomLeftRadius: 4,
     paddingHorizontal: 16, paddingVertical: 12,
-    borderWidth: 1, borderColor: '#F0F0F0',
+    borderWidth: 1, borderColor: C.border,
   },
   aiMessageText: { color: C.t1, fontSize: 15, lineHeight: 22 },
 
@@ -444,12 +456,12 @@ const styles = StyleSheet.create({
   },
   productCard: {
     backgroundColor: C.surface, borderRadius: 16, overflow: 'hidden',
-    marginBottom: 10, borderWidth: 1, borderColor: '#F0F0F0',
+    marginBottom: 10, borderWidth: 1, borderColor: C.border,
     shadowColor: C.black, shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04, shadowRadius: 6, elevation: 3,
   },
   productImageWrap: {
-    width: '100%', height: 190, backgroundColor: '#F5F5F5',
+    width: '100%', height: 190, backgroundColor: C.elev,
     justifyContent: 'center', alignItems: 'center', padding: 10,
   },
   productImage: { width: '100%', height: '100%' },
@@ -468,12 +480,11 @@ const styles = StyleSheet.create({
     alignItems: 'center', marginBottom: 12,
   },
   price: { fontSize: 18, fontWeight: '800', color: C.accent },
-  // Removed: campus style
   cardActionsRow: { flexDirection: 'row', gap: 8 },
   chatSellerBtn: {
     width: 42, height: 42, borderRadius: 12,
-    backgroundColor: '#F5F5F5', justifyContent: 'center', alignItems: 'center',
-    borderWidth: 1, borderColor: '#EDEDED',
+    backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center',
+    borderWidth: 1, borderColor: C.border,
   },
   viewBtn: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
@@ -487,7 +498,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', gap: 5,
     backgroundColor: C.surface, borderRadius: 18, borderBottomLeftRadius: 4,
     paddingHorizontal: 16, paddingVertical: 14,
-    borderWidth: 1, borderColor: '#F0F0F0',
+    borderWidth: 1, borderColor: C.border,
   },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.brand },
 
@@ -506,12 +517,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 10,
     paddingBottom: Platform.OS === 'ios' ? 24 : 12,
     backgroundColor: C.surface, borderTopWidth: 1,
-    borderTopColor: '#F0F0F0', bottom: 40,
+    borderTopColor: C.border, bottom: 40,
   },
   inputBarFocused: { borderTopColor: C.brandBorder },
   inputWrapper: {
-    flex: 1, backgroundColor: '#F5F5F5', borderRadius: 22,
-    borderWidth: 1.5, borderColor: '#E8E8E8', marginRight: 10,
+    flex: 1, backgroundColor: C.elev, borderRadius: 22,
+    borderWidth: 1.5, borderColor: C.border, marginRight: 10,
   },
   inputWrapperFocused: { borderColor: C.brand, backgroundColor: C.surface },
   input: {

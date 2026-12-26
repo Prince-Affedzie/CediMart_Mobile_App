@@ -24,32 +24,33 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { getOrderById, cancelOrder } from '../apis/orderApi';
 
-// ─── Teal + Coral Palette (same as checkout) ─────────────────────────────────
+// ─── Navy / Orange / White Palette ─────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
+  bg:           '#FFFFFF',
   surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  line:         '#E2E8F0',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
+  elev:         '#F3F5F8',
+  line:         '#E4E8EE',
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0A1833',
+  brandBg:      '#F3F5F8',
+  brandBorder:  '#D9DFE8',
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
   success:      '#059669',
   successBg:    '#ECFDF5',
   successBorder:'#A7F3D0',
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
-  infoBorder:   '#BAE6FD',
+  info:         '#0F2347',
+  infoBg:       '#F3F5F8',
+  infoBorder:   '#D9DFE8',
   white:        '#FFFFFF',
   black:        '#000000',
 };
@@ -57,7 +58,7 @@ const C = {
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_META = {
   Pending:            { color: C.accent,  icon: 'time',              hint: "We've received your order and it's awaiting confirmation." },
-  Processing:         { color: C.info,    icon: 'sync',              hint: 'Your order is confirmed and being prepared.' },
+  Processing:         { color: C.brand,   icon: 'sync',              hint: 'Your order is confirmed and being prepared.' },
   'Out for Delivery': { color: C.brand,   icon: 'bicycle',           hint: 'Your order is on its way to you.' },
   Delivered:          { color: C.success, icon: 'checkmark-circle',  hint: 'Your order has been delivered. Enjoy!' },
   Cancelled:          { color: C.danger,  icon: 'close-circle',      hint: 'This order was cancelled.' },
@@ -77,7 +78,7 @@ const getProductImage = (item) => {
   if (item?.image) return item.image;
   if (item?.product?.images?.length > 0) return item.product.images[0];
   if (item?.product?.image) return item.product.image;
-  return 'https://via.placeholder.com/64';
+  return 'https://placehold.co/64x64/F3F5F8/7D8797?text=No+Image';
 };
 
 const money = (v) => (v === undefined || v === null || v === '' || isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
@@ -119,7 +120,6 @@ const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); retur
 const sameDay = (a, b) => startOfDay(a).getTime() === startOfDay(b).getTime();
 const fmtShortDate = (d) => d.toLocaleDateString('en-GH', { weekday: 'short', day: 'numeric', month: 'short' });
 
-// How far along the route the vehicle sits for each status (0 = dispatch, 1 = your door)
 const ROUTE_PROGRESS = { Pending: 0.04, Processing: 0.32, 'Out for Delivery': 0.68, Delivered: 1 };
 
 const ROUTE_CAPTION = {
@@ -128,7 +128,6 @@ const ROUTE_CAPTION = {
   'Out for Delivery': 'Heading to your address',
 };
 
-// Estimated window = 1–3 days after the order was placed.
 const getDeliveryEstimate = (order, status) => {
   if (status === 'Out for Delivery') {
     return { headline: 'Arriving today', sub: 'Your order is on its way', late: false };
@@ -151,7 +150,6 @@ const getDeliveryEstimate = (order, status) => {
     ? fmtShortDate(latest)
     : `${fmtShortDate(start)} – ${fmtShortDate(latest)}`;
 
-  // Does the customer's preferred weekday fall inside the window?
   let preferredDate = null;
   const pref = order.deliverySchedule?.preferredDay;
   for (let d = new Date(start); d <= latest; d = addDays(d, 1)) {
@@ -161,7 +159,7 @@ const getDeliveryEstimate = (order, status) => {
   return { headline, sub: 'Usually 1–3 days after you order', late: false, preferredDate };
 };
 
-// ─── Route visual: dispatch point → vehicle → delivery address ───────────────
+// ─── Route visual ────────────────────────────────────────────────────────────
 const RouteTracker = ({ progress, originLabel, destLabel }) => {
   const pos = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0)).current;
@@ -171,7 +169,7 @@ const RouteTracker = ({ progress, originLabel, destLabel }) => {
       toValue: progress,
       duration: 900,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: false, // animating `left` (layout) so it can't use the native driver
+      useNativeDriver: false,
     }).start();
   }, [progress]);
 
@@ -188,12 +186,10 @@ const RouteTracker = ({ progress, originLabel, destLabel }) => {
 
   return (
     <View style={styles.rtMap}>
-      {/* faint street grid so it reads as a map */}
       {[0.28, 0.5, 0.72].map((p) => <View key={`h${p}`} style={[styles.rtGridH, { top: `${p * 100}%` }]} />)}
       {[0.2, 0.4, 0.6, 0.8].map((p) => <View key={`v${p}`} style={[styles.rtGridV, { left: `${p * 100}%` }]} />)}
 
       <View style={styles.rtRow}>
-        {/* origin */}
         <View style={styles.rtNodeCol}>
           <View style={[styles.rtNode, { borderColor: C.brandBorder }]}>
             <Ionicons name="storefront" size={19} color={C.brand} />
@@ -201,7 +197,6 @@ const RouteTracker = ({ progress, originLabel, destLabel }) => {
           <Text style={styles.rtNodeLabel} numberOfLines={1}>{originLabel}</Text>
         </View>
 
-        {/* track */}
         <View style={styles.rtTrack}>
           <View style={styles.rtDashRow}>
             {Array.from({ length: DASHES }).map((_, i) => (
@@ -216,7 +211,6 @@ const RouteTracker = ({ progress, originLabel, destLabel }) => {
           </Animated.View>
         </View>
 
-        {/* destination */}
         <View style={styles.rtNodeCol}>
           <View style={[styles.rtNode, { borderColor: C.accentBorder, backgroundColor: C.accentBg }]}>
             <Ionicons name="home" size={19} color={C.accent} />
@@ -399,7 +393,6 @@ const OrderDetailScreen = () => {
     }
   };
 
-  // ── Top nav (plain render fn, so it doesn't remount on every state change) ──
   const renderNav = () => (
     <SafeAreaView edges={['top']} style={{ zIndex: 10, backgroundColor: C.bg }}>
       <View style={styles.navRow}>
@@ -414,7 +407,6 @@ const OrderDetailScreen = () => {
     </SafeAreaView>
   );
 
-  // ── LOADING ──────────────────────────────────────────────────────────────────
   if (loading && !refreshing) {
     return (
       <View style={styles.screen}>
@@ -422,7 +414,7 @@ const OrderDetailScreen = () => {
         {renderNav()}
         <View style={styles.centered}>
           <View style={styles.loadingIconWrap}>
-            <ActivityIndicator size="large" color={C.brand} />
+            <ActivityIndicator size="large" color={C.accent} />
           </View>
           <Text style={styles.loadingTitle}>Loading order</Text>
           <Text style={styles.loadingSub}>Fetching your order details…</Text>
@@ -431,7 +423,6 @@ const OrderDetailScreen = () => {
     );
   }
 
-  // ── NOT FOUND ────────────────────────────────────────────────────────────────
   if (!order) {
     return (
       <View style={styles.screen}>
@@ -450,7 +441,6 @@ const OrderDetailScreen = () => {
     );
   }
 
-  // ── Derived state ────────────────────────────────────────────────────────────
   const status = order.status?.current || 'Pending';
   const meta = STATUS_META[status] || STATUS_META.Pending;
   const isPaid = !!order.payment?.isPaid;
@@ -471,11 +461,10 @@ const OrderDetailScreen = () => {
   const preferredDay = cap(order.deliverySchedule?.preferredDay || '');
   const preferredTime = TIME_LABELS[order.deliverySchedule?.preferredTime] || cap(order.deliverySchedule?.preferredTime || '') || '—';
 
-  // Primary action for the bottom bar
   let primary = null;
-  if (status === 'Out for Delivery') primary = { label: 'Track Order', icon: 'navigate-outline', onPress: handleTrackOrder, color: C.brand };
+  if (status === 'Out for Delivery') primary = { label: 'Track Order', icon: 'navigate-outline', onPress: handleTrackOrder, color: C.accent };
   else if (status === 'Delivered')   primary = { label: 'Reorder', icon: 'refresh-outline', onPress: handleReorder, color: C.accent };
-  else if (showPayNow)               primary = { label: 'Pay Now', icon: 'card-outline', onPress: () => Alert.alert('Pay Now', 'Redirecting to payment…'), color: C.brand };
+  else if (showPayNow)               primary = { label: 'Pay Now', icon: 'card-outline', onPress: () => Alert.alert('Pay Now', 'Redirecting to payment…'), color: C.accent };
 
   const timeline = status === 'Cancelled'
     ? [
@@ -754,10 +743,10 @@ const OrderDetailScreen = () => {
           </View>
           <View style={styles.priceLine}>
             <View style={styles.priceLineLabelRow}>
-              <Ionicons name="bicycle-outline" size={14} color={C.accent} />
-              <Text style={[styles.priceLineLabel, { color: C.accent }]}>Delivery fee</Text>
+              <Ionicons name="bicycle-outline" size={14} color={C.t2} />
+              <Text style={styles.priceLineLabel}>Delivery fee</Text>
             </View>
-            <Text style={[styles.priceLineValue, { color: C.accent }]}>
+            <Text style={styles.priceLineValue}>
               {order.pricing?.deliveryFee === 0 ? 'Free' : `GH₵ ${money(order.pricing?.deliveryFee)}`}
             </Text>
           </View>
@@ -837,7 +826,7 @@ const styles = StyleSheet.create({
 
   // nav
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8 },
-  navBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface, justifyContent: 'center', alignItems: 'center', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 6, elevation: 3 },
+  navBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface, justifyContent: 'center', alignItems: 'center', shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 6, elevation: 3, borderWidth: 1, borderColor: C.line },
   navTitle: { fontSize: 17, fontWeight: '800', color: C.t1, letterSpacing: 0.1 },
 
   // states
@@ -845,12 +834,12 @@ const styles = StyleSheet.create({
   loadingIconWrap: { width: 80, height: 80, borderRadius: 40, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 18 },
   loadingTitle: { fontSize: 18, fontWeight: '800', color: C.t1, marginBottom: 6 },
   loadingSub: { fontSize: 13, color: C.t3, textAlign: 'center' },
-  goBackBtn: { marginTop: 20, backgroundColor: C.brand, paddingVertical: 13, paddingHorizontal: 28, borderRadius: 14 },
+  goBackBtn: { marginTop: 20, backgroundColor: C.accent, paddingVertical: 13, paddingHorizontal: 28, borderRadius: 14, shadowColor: C.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 4 },
   goBackBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   scrollContent: { paddingTop: 4 },
 
   // hero
-  hero: { marginHorizontal: 16, marginTop: 4, marginBottom: 12, borderRadius: 22, padding: 20, shadowColor: C.black, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 5 },
+  hero: { marginHorizontal: 16, marginTop: 4, marginBottom: 12, borderRadius: 22, padding: 20, shadowColor: C.brand, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 5 },
   heroTop: { flexDirection: 'row', alignItems: 'center' },
   heroEyebrow: { fontSize: 11, fontWeight: '800', color: 'rgba(255,255,255,0.7)', letterSpacing: 1.2 },
   heroOrderNum: { fontSize: 26, fontWeight: '900', color: '#fff', letterSpacing: 0.5, marginTop: 2 },
@@ -869,7 +858,7 @@ const styles = StyleSheet.create({
   stepLabel: { fontSize: 10.5, color: 'rgba(255,255,255,0.65)', fontWeight: '600', textAlign: 'center' },
   stepLabelOn: { color: '#fff', fontWeight: '800' },
 
-  heroFooter: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.14)', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 6 },
+  heroFooter: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(10,24,51,0.2)', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 6 },
   heroStat: { flex: 1, alignItems: 'center' },
   heroStatDivider: { width: 1, height: 26, backgroundColor: 'rgba(255,255,255,0.25)' },
   heroStatLabel: { fontSize: 10.5, color: 'rgba(255,255,255,0.7)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 3 },
@@ -887,14 +876,14 @@ const styles = StyleSheet.create({
   deliveredBannerText: { fontSize: 13, color: C.success, fontWeight: '700' },
 
   // delivery tracker
-  trackerCard: { backgroundColor: C.surface, marginHorizontal: 16, marginBottom: 10, marginTop: 2, borderRadius: 18, padding: 18, shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 10, elevation: 2 },
+  trackerCard: { backgroundColor: C.surface, marginHorizontal: 16, marginBottom: 10, marginTop: 2, borderRadius: 18, padding: 18, shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 10, elevation: 2, borderWidth: 1, borderColor: C.line },
   trackerHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
   trackerIconWrap: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
   trackerEyebrow: { fontSize: 10.5, fontWeight: '800', color: C.t3, letterSpacing: 1 },
   trackerHeadline: { fontSize: 18, fontWeight: '900', color: C.t1, marginTop: 2 },
   trackerSub: { fontSize: 12, color: C.t2, marginTop: 2, lineHeight: 16 },
-  trackerBadge: { backgroundColor: C.accentBg, borderWidth: 1, borderColor: C.accentBorder, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
-  trackerBadgeText: { fontSize: 11, fontWeight: '800', color: C.accent },
+  trackerBadge: { backgroundColor: C.brandBg, borderWidth: 1, borderColor: C.brandBorder, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
+  trackerBadgeText: { fontSize: 11, fontWeight: '800', color: C.brand },
   trackerPref: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: C.successBg, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 14 },
   trackerPrefText: { flex: 1, fontSize: 12, color: C.success, fontWeight: '700' },
   trackerFoot: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 12 },
@@ -904,8 +893,8 @@ const styles = StyleSheet.create({
 
   // route visual
   rtMap: { backgroundColor: C.brandBg, borderRadius: 16, borderWidth: 1, borderColor: C.brandBorder, paddingVertical: 20, paddingHorizontal: 12, overflow: 'hidden', position: 'relative' },
-  rtGridH: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: 'rgba(13,148,136,0.10)' },
-  rtGridV: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(13,148,136,0.10)' },
+  rtGridH: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: 'rgba(15,35,71,0.08)' },
+  rtGridV: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(15,35,71,0.08)' },
   rtRow: { flexDirection: 'row', alignItems: 'flex-start' },
   rtNodeCol: { width: 66, alignItems: 'center' },
   rtNode: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, borderWidth: 2, justifyContent: 'center', alignItems: 'center' },
@@ -918,7 +907,7 @@ const styles = StyleSheet.create({
   rtVehicle: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.brand, borderWidth: 3, borderColor: '#fff', justifyContent: 'center', alignItems: 'center', shadowColor: C.brand, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 5 },
 
   // sections
-  section: { backgroundColor: C.surface, marginHorizontal: 16, marginVertical: 6, borderRadius: 18, overflow: 'hidden', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 10, elevation: 2 },
+  section: { backgroundColor: C.surface, marginHorizontal: 16, marginVertical: 6, borderRadius: 18, overflow: 'hidden', shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 10, elevation: 2, borderWidth: 1, borderColor: C.line },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 16 },
   sectionHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sectionIconWrap: { width: 34, height: 34, borderRadius: 10, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
@@ -961,40 +950,40 @@ const styles = StyleSheet.create({
   tlSub: { fontSize: 12, color: C.t2 },
 
   // bottom bar
-  bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: C.surface, flexDirection: 'row', paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.elev, gap: 10, shadowColor: C.black, shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 18 },
+  bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: C.surface, flexDirection: 'row', paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line, gap: 10, shadowColor: C.brand, shadowOffset: { width: 0, height: -6 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 18 },
   actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 14, gap: 6 },
-  actionBtnFilled: { backgroundColor: C.brand, shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 4 },
+  actionBtnFilled: { backgroundColor: C.accent, shadowColor: C.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 4 },
   actionBtnOutline: { backgroundColor: C.brandBg, borderWidth: 1.5, borderColor: C.brandBorder },
   actionBtnDangerOutline: { backgroundColor: C.dangerBg, borderWidth: 1.5, borderColor: C.dangerBorder },
   actionBtnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
 
   // modal
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.5)' },
-  modalSheet: { backgroundColor: C.surface, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 12, maxHeight: '88%', shadowColor: C.black, shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 14, elevation: 20 },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(10,24,51,0.55)' },
+  modalSheet: { backgroundColor: C.surface, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 12, maxHeight: '88%', shadowColor: C.brand, shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 14, elevation: 20 },
   modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.line, alignSelf: 'center', marginBottom: 16 },
   modalHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
   modalHeadLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   modalHeadIcon: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center' },
   modalTitle: { fontSize: 18, fontWeight: '800', color: C.t1 },
   modalCloseBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center' },
-  modalOrderStrip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 18, borderWidth: 1, borderColor: C.elev },
+  modalOrderStrip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: C.bg, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 18, borderWidth: 1, borderColor: C.line },
   modalOrderNum: { fontSize: 14, fontWeight: '700', color: C.t1 },
   modalOrderTotal: { fontSize: 16, fontWeight: '800', color: C.accent },
   modalSubtitle: { fontSize: 14, color: C.t2, marginBottom: 14, fontWeight: '500' },
   reasonGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
-  reasonCard: { width: '47.5%', backgroundColor: C.bg, borderRadius: 14, padding: 14, borderWidth: 1.5, borderColor: C.elev, position: 'relative' },
+  reasonCard: { width: '47.5%', backgroundColor: C.bg, borderRadius: 14, padding: 14, borderWidth: 1.5, borderColor: C.line, position: 'relative' },
   reasonCardActive: { borderColor: C.brand, backgroundColor: C.brandBg },
-  reasonIconBg: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', marginBottom: 10, borderWidth: 1, borderColor: C.elev },
+  reasonIconBg: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', marginBottom: 10, borderWidth: 1, borderColor: C.line },
   reasonIconBgActive: { backgroundColor: '#fff', borderColor: C.brand },
   reasonLabel: { fontSize: 13, fontWeight: '600', color: C.t2, lineHeight: 17 },
   reasonLabelActive: { color: C.brandD },
-  reasonCheck: { position: 'absolute', top: 10, right: 10, width: 18, height: 18, borderRadius: 9, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center' },
+  reasonCheck: { position: 'absolute', top: 10, right: 10, width: 18, height: 18, borderRadius: 9, backgroundColor: C.accent, justifyContent: 'center', alignItems: 'center' },
   customReasonWrap: { marginBottom: 16 },
   customReasonLabel: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 8 },
-  customReasonInput: { backgroundColor: C.bg, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: C.t1, borderWidth: 1.5, borderColor: C.line, minHeight: 90, textAlignVertical: 'top' },
-  policyBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: C.infoBg, borderRadius: 12, padding: 12, marginBottom: 8 },
+  customReasonInput: { backgroundColor: C.elev, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: C.t1, borderWidth: 1.5, borderColor: C.line, minHeight: 90, textAlignVertical: 'top' },
+  policyBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: C.infoBg, borderRadius: 12, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: C.infoBorder },
   policyText: { flex: 1, fontSize: 12, color: C.info, lineHeight: 17 },
-  modalFooter: { flexDirection: 'row', gap: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.elev },
+  modalFooter: { flexDirection: 'row', gap: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.line },
   keepBtn: { flex: 1, backgroundColor: C.elev, paddingVertical: 14, borderRadius: 13, alignItems: 'center' },
   keepBtnText: { color: C.t2, fontWeight: '700', fontSize: 14 },
   confirmCancelBtn: { flex: 1, backgroundColor: C.danger, paddingVertical: 14, borderRadius: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },

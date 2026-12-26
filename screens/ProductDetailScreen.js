@@ -12,41 +12,55 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { addToFavorites, removeFromFavorites } from '../apis/userActionsApi';
 import { shareProduct } from '../utils/shareUtils';
-import { saveReferralCode } from '../utils/referralStorage'; 
+import { saveReferralCode } from '../utils/referralStorage';
 import ChatFAB from '../components/ChatFAB';
 import RecommendEarnButton from '../components/RecommendEarnButton';
 
-
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy / Orange / White ─────────────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
-  surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentL:      '#FB923C',
-  accentBg:     '#FFF7ED',
-  accentBorder: '#FED7AA',
-  success:      '#059669',
-  successBg:    '#ECFDF5',
-  successBorder:'#A7F3D0',
+  // Foundation
+  bg:      '#FFFFFF',
+  surface: '#FFFFFF',
+  elev:    '#F3F5F8',
+  border:  '#E4E8EE',
+
+  // Text
+  t1:  '#14213D',
+  t2:  '#4B5A75',
+  t3:  '#7D8797',
+
+  // Brand: navy (old key names kept so every style still works)
+  brand:       '#0F2347',
+  brandL:      '#1B3566',
+  brandD:      '#0A1833',
+  brandBg:     '#F3F5F8',
+  brandBorder: '#D9DFE8',
+
+  // Accent: orange (price, sale, the buy button)
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF1E3',
+  accentBorder: '#FBD5B0',
+
+  // Success
+  success:       '#16A34A',
+  successBg:     '#ECFDF5',
+  successBorder: '#A7F3D0',
+
+  // Danger
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
-  info:         '#0284C7',
-  infoBg:       '#F0F9FF',
-  infoBorder:   '#BAE6FD',
-  white:        '#FFFFFF',
-  black:        '#000000',
+
+  // Info: navy, no stray blue
+  info:       '#0F2347',
+  infoBg:     '#F3F5F8',
+  infoBorder: '#D9DFE8',
+
+  white: '#FFFFFF',
+  black: '#000000',
 };
 
 const CAMPUS_LABELS = {
@@ -59,22 +73,22 @@ const CONDITION_CONFIG = {
   'new':           { label: 'New',           bg: C.successBg, text: C.success, icon: 'sparkles' },
   'like-new':      { label: 'Like New',      bg: C.successBg, text: C.success, icon: 'star' },
   'excellent':     { label: 'Excellent',     bg: C.brandBg,   text: C.brand,   icon: 'thumbs-up' },
-  'good':          { label: 'Good',          bg: C.accentBg,  text: '#D97706', icon: 'checkmark-circle' },
-  'fair':          { label: 'Fair',          bg: '#FFF7ED',   text: '#EA580C', icon: 'alert-circle' },
-  'slightly-used': { label: 'Slightly Used', bg: '#FFF7ED',   text: '#EA580C', icon: 'time' },
+  'good':          { label: 'Good',          bg: C.brandBg,   text: C.brand,   icon: 'checkmark-circle' },
+  'fair':          { label: 'Fair',          bg: C.brandBg,   text: C.brand,   icon: 'alert-circle' },
+  'slightly-used': { label: 'Slightly Used', bg: C.brandBg,   text: C.brand,   icon: 'time' },
   'for-parts':     { label: 'For Parts',     bg: C.dangerBg,  text: C.danger,  icon: 'construct' },
 };
 
 const TAG_CONFIG = {
-  'featured':         { label: 'Featured',         bg: C.accentBg,  text: '#D97706', icon: 'star' },
+  'featured':         { label: 'Featured',         bg: C.brandBg,   text: C.brand,   icon: 'star' },
   'urgent-sale':      { label: 'Urgent Sale',       bg: C.dangerBg,  text: C.danger,  icon: 'flash' },
-  'popular':          { label: 'Popular',           bg: '#F3E8FF',  text: '#7E22CE', icon: 'trending-up' },
+  'popular':          { label: 'Popular',           bg: C.brandBg,   text: C.brand,   icon: 'trending-up' },
   'discounted':       { label: 'Discounted',        bg: C.successBg, text: C.success, icon: 'pricetag' },
   'new-arrival':      { label: 'New Arrival',       bg: C.brandBg,   text: C.brand,   icon: 'sparkles' },
-  'student-favorite': { label: 'Student Favorite',  bg: '#FFF7ED',   text: '#EA580C', icon: 'heart' },
+  'student-favorite': { label: 'Student Favorite',  bg: C.brandBg,   text: C.brand,   icon: 'heart' },
 };
 
-const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/400x400/F5F5F5/BDBDBD?text=No+Image';
+const PLACEHOLDER_IMAGE = 'https://placehold.co/400x400/F3F5F8/7D8797?text=No+Image';
 
 // ─── Collapsible Section ─────────────────────────────────────────────────────
 const CollapsibleSection = ({ title, children, defaultOpen = false, badge }) => {
@@ -96,7 +110,7 @@ const CollapsibleSection = ({ title, children, defaultOpen = false, badge }) => 
           {badge != null && <View style={colStyles.badge}><Text style={colStyles.badgeText}>{badge}</Text></View>}
         </View>
         <Animated.View style={{ transform: [{ rotate }] }}>
-          <Ionicons name="chevron-down" size={20} color={C.t2} />
+          <Ionicons name="chevron-down" size={20} color={C.brand} />
         </Animated.View>
       </TouchableOpacity>
       {open && <View style={colStyles.body}>{children}</View>}
@@ -105,7 +119,7 @@ const CollapsibleSection = ({ title, children, defaultOpen = false, badge }) => 
 };
 
 const colStyles = StyleSheet.create({
-  wrap: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#E2E8F0' },
+  wrap: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 18, paddingHorizontal: 24 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontSize: 15, fontWeight: '700', color: C.t1 },
@@ -165,18 +179,18 @@ const ReviewCard = ({ review }) => {
 };
 
 const reviewStyles = StyleSheet.create({
-  card: { backgroundColor: '#FAFAFA', borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#F0F0F0' },
+  card: { backgroundColor: C.elev, borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: C.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
-  avatarText: { fontSize: 14, fontWeight: '700', color: C.brand },
+  avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center' },
+  avatarText: { fontSize: 14, fontWeight: '700', color: C.white },
   meta: { flex: 1 },
   name: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 2 },
   starsRow: { flexDirection: 'row' },
   date: { fontSize: 11, color: C.t3, fontWeight: '500' },
-  comment: { fontSize: 13, color: '#555', lineHeight: 20 },
+  comment: { fontSize: 13, color: C.t2, lineHeight: 20 },
 });
 
-// ─── Image Gallery (unchanged) ───────────────────────────────────────────────
+// ─── Image Gallery ───────────────────────────────────────────────────────────
 const ImageGallery = ({ images, activeIndex, onScroll }) => {
   const flatListRef = useRef(null);
   const IMG_H = width * 0.88;
@@ -230,18 +244,18 @@ const ImageGallery = ({ images, activeIndex, onScroll }) => {
 };
 
 const galS = StyleSheet.create({
-  wrapper: { backgroundColor: '#E5E7EB' },
-  swipeHint: { position: 'absolute', bottom: 76, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.48)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
+  wrapper: { backgroundColor: C.elev },
+  swipeHint: { position: 'absolute', bottom: 76, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(10,24,51,0.55)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
   swipeHintText: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  arrowBtn: { position: 'absolute', top: '40%', width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'center', alignItems: 'center' },
+  arrowBtn: { position: 'absolute', top: '40%', width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(10,24,51,0.45)', justifyContent: 'center', alignItems: 'center' },
   arrowLeft:  { left: 12 },
   arrowRight: { right: 12 },
-  counterPill: { position: 'absolute', top: Platform.OS === 'ios' ? 54 : 44, right: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.42)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
+  counterPill: { position: 'absolute', top: Platform.OS === 'ios' ? 54 : 44, right: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(10,24,51,0.5)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
   counterText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   dotsRow: { position: 'absolute', bottom: 58, alignSelf: 'center', flexDirection: 'row', gap: 5 },
   dot:       { width: 7,  height: 7,  borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.45)' },
   dotActive: { width: 22, height: 7,  borderRadius: 4, backgroundColor: '#fff' },
-  thumbStripWrap: { backgroundColor: 'rgba(0,0,0,0.55)', position: 'absolute', bottom: 0, left: 0, right: 0 },
+  thumbStripWrap: { backgroundColor: 'rgba(10,24,51,0.6)', position: 'absolute', bottom: 0, left: 0, right: 0 },
   thumbStrip: { paddingHorizontal: 14, paddingVertical: 8, gap: 8, flexDirection: 'row', alignItems: 'center' },
   thumb: { width: 48, height: 48, borderRadius: 10, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent', opacity: 0.65 },
   thumbActive: { opacity: 1, borderColor: '#fff' },
@@ -319,9 +333,9 @@ const vS = StyleSheet.create({
   group: {},
   groupLabel: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 9 },
   optionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  option: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 11, backgroundColor: '#F5F5F5', borderWidth: 1.5, borderColor: '#F0F0F0' },
+  option: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 11, backgroundColor: C.elev, borderWidth: 1.5, borderColor: C.border },
   optionActive: { backgroundColor: C.brandBg, borderColor: C.brand },
-  optionDisabled: { backgroundColor: '#FAFAFA', borderColor: '#F0F0F0', opacity: 0.55 },
+  optionDisabled: { backgroundColor: C.elev, borderColor: C.border, opacity: 0.55 },
   optionText: { fontSize: 13, fontWeight: '600', color: C.t2 },
   optionTextActive: { color: C.brand, fontWeight: '800' },
   optionTextDisabled: { color: C.t3, textDecorationLine: 'line-through' },
@@ -345,9 +359,9 @@ const SpecsTable = ({ specifications }) => {
 };
 
 const spS = StyleSheet.create({
-  table: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0' },
+  table: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
   row: { flexDirection: 'row', paddingVertical: 11, paddingHorizontal: 14, backgroundColor: C.white },
-  rowAlt: { backgroundColor: '#FAFAFA' },
+  rowAlt: { backgroundColor: C.elev },
   key:   { width: '40%', fontSize: 12.5, color: C.t3, fontWeight: '600' },
   value: { flex: 1, fontSize: 12.5, color: C.t1, fontWeight: '600' },
 });
@@ -377,12 +391,10 @@ const ProductDetailScreen = ({ route, navigation }) => {
 
   useEffect(() => { loadProduct(); checkIfFavorite(); }, [productId]);
   useEffect(() => {
-  if (referralCode) {
-    saveReferralCode(referralCode, productId);
-    console.log(referralCode)
-    
-  }
-}, [referralCode, productId]);
+    if (referralCode) {
+      saveReferralCode(referralCode, productId);
+    }
+  }, [referralCode, productId]);
 
   const animateIn = () => Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }).start();
 
@@ -548,9 +560,9 @@ const ProductDetailScreen = ({ route, navigation }) => {
                 {discount?.couponEligible && <View style={styles.couponHint}><Ionicons name="ticket-outline" size={12} color={C.info} /><Text style={styles.couponHintText}>Eligible for coupon discounts</Text></View>}
               </View>
             ) : (
-              <View style={styles.priceRow}><Text style={styles.price}>GH₵ {currentPrice.toFixed(2)}</Text>{product.negotiable && <View style={styles.negotiableChip}><Ionicons name="chatbubble-ellipses-outline" size={11} color="#D97706" /><Text style={styles.negotiableChipText}>Negotiable</Text></View>}</View>
+              <View style={styles.priceRow}><Text style={styles.price}>GH₵ {currentPrice.toFixed(2)}</Text>{product.negotiable && <View style={styles.negotiableChip}><Ionicons name="chatbubble-ellipses-outline" size={11} color={C.brand} /><Text style={styles.negotiableChipText}>Negotiable</Text></View>}</View>
             )}
-            {discountActive && product.negotiable && <View style={[styles.negotiableChip, { marginTop: 10, alignSelf: 'flex-start' }]}><Ionicons name="chatbubble-ellipses-outline" size={11} color="#D97706" /><Text style={styles.negotiableChipText}>Negotiable</Text></View>}
+            {discountActive && product.negotiable && <View style={[styles.negotiableChip, { marginTop: 10, alignSelf: 'flex-start' }]}><Ionicons name="chatbubble-ellipses-outline" size={11} color={C.brand} /><Text style={styles.negotiableChipText}>Negotiable</Text></View>}
             {(product.numReviews ?? 0) > 0 && <View style={{ marginTop: 10 }}><StarRow rating={product.rating || 0} count={product.numReviews || 0} /></View>}
             {((product.views ?? 0) > 0 || (product.favorites ?? 0) > 0) && (
               <View style={styles.metaCaptionRow}>
@@ -562,7 +574,7 @@ const ProductDetailScreen = ({ route, navigation }) => {
 
           <View style={[styles.availBanner, !isAvailable && styles.availBannerOos, isLowStock && styles.availBannerLow]}>
             <View style={[styles.availDot, { backgroundColor: isAvailable ? (isLowStock ? C.accent : C.success) : C.danger }]} />
-            <Text style={[styles.availText, { color: isAvailable ? (isLowStock ? '#D97706' : C.success) : C.danger }]}>{!isAvailable ? 'Currently unavailable' : isLowStock ? `Only ${stockCount} left — grab it fast!` : `${stockCount} in stock`}</Text>
+            <Text style={[styles.availText, { color: isAvailable ? (isLowStock ? '#C2410C' : C.success) : C.danger }]}>{!isAvailable ? 'Currently unavailable' : isLowStock ? `Only ${stockCount} left — grab it fast!` : `${stockCount} in stock`}</Text>
           </View>
 
           <VariationSelector variations={product.variations} selected={selectedVariations} onSelect={handleVariationSelect} />
@@ -571,14 +583,14 @@ const ProductDetailScreen = ({ route, navigation }) => {
             <View style={styles.qtyRow}>
               <Text style={styles.qtyLabel}>Quantity</Text>
               <View style={styles.qtyStepper}>
-                <TouchableOpacity style={[styles.qtyBtn, quantity <= 1 && styles.qtyBtnDisabled]} onPress={decreaseQty} disabled={quantity <= 1}><Ionicons name="remove" size={18} color={quantity <= 1 ? '#D0D0D0' : C.t2} /></TouchableOpacity>
+                <TouchableOpacity style={[styles.qtyBtn, quantity <= 1 && styles.qtyBtnDisabled]} onPress={decreaseQty} disabled={quantity <= 1}><Ionicons name="remove" size={18} color={quantity <= 1 ? '#C9D0DB' : C.brand} /></TouchableOpacity>
                 <Text style={styles.qtyValue}>{quantity}</Text>
                 <TouchableOpacity style={styles.qtyBtn} onPress={increaseQty}><Ionicons name="add" size={18} color={C.brand} /></TouchableOpacity>
               </View>
               <Text style={styles.qtyTotal}>GH₵ {lineTotal}</Text>
             </View>
           )}
-           
+
           <CollapsibleSection title="Product Details" defaultOpen><View style={styles.infoRowsWrap}>{infoItems.map((item, i) => <InfoRow key={i} icon={item.icon} label={item.label} value={item.value} isLast={i === infoItems.length - 1} />)}</View></CollapsibleSection>
           {specifications && <CollapsibleSection title="Specifications" defaultOpen><SpecsTable specifications={specifications} /></CollapsibleSection>}
           {!!product.description && <CollapsibleSection title="Description" defaultOpen><Text style={styles.descText}>{product.description}</Text></CollapsibleSection>}
@@ -639,17 +651,18 @@ const styles = StyleSheet.create({
   minimalNav:  { paddingHorizontal: 16, paddingVertical: 10 },
   navRight:    { flexDirection: 'row', gap: 6 },
   navIconBtn:  { width: 42, height: 42, borderRadius: 21, backgroundColor: C.white, justifyContent: 'center', alignItems: 'center', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6, elevation: 4 },
-  navIconBtnSharing: { backgroundColor: '#F5F5F5' },
+  navIconBtnSharing: { backgroundColor: C.elev },
   scrollContent: { paddingBottom: 24 },
 
   conditionOverlay: { position: 'absolute', top: Platform.OS === 'ios' ? 54 : 44, left: 16, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
   conditionOverlayText: { fontSize: 11, fontWeight: '700' },
 
-  discountRibbon: { position: 'absolute', top: Platform.OS === 'ios' ? 54 : 44, right: 16, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.danger, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
+  // Sale ribbon: orange. Urgent stays red.
+  discountRibbon: { position: 'absolute', top: Platform.OS === 'ios' ? 54 : 44, right: 16, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.accent, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
   discountRibbonText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   urgentTag: { position: 'absolute', top: Platform.OS === 'ios' ? 54 : 44, right: 16, zIndex: 5, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.danger, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
   urgentTagText: { color: '#fff', fontSize: 11, fontWeight: '700' },
-  oosOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 4, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center' },
+  oosOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 4, backgroundColor: 'rgba(10,24,51,0.6)', justifyContent: 'center', alignItems: 'center' },
   oosBadge:   { alignItems: 'center', gap: 6 },
   oosText:    { color: '#fff', fontSize: 18, fontWeight: '800' },
 
@@ -664,14 +677,16 @@ const styles = StyleSheet.create({
   metaCaptionItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaCaptionText: { fontSize: 11.5, color: C.t3, fontWeight: '500' },
 
+  // Price: orange
   priceRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6, marginTop: 4 },
   price:         { fontSize: 28, fontWeight: '900', color: C.accent, letterSpacing: -0.5 },
-  negotiableChip:     { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.accentBg, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: C.accentBorder },
-  negotiableChipText: { fontSize: 11, fontWeight: '700', color: '#D97706' },
+  negotiableChip:     { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.elev, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: C.border },
+  negotiableChipText: { fontSize: 11, fontWeight: '700', color: C.brand },
 
+  // Discount
   priceBlockDiscount: { marginTop: 4 },
   priceRowDiscount: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  savingsBadge: { backgroundColor: C.danger, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 },
+  savingsBadge: { backgroundColor: C.accent, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 },
   savingsBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   wasRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   wasPrice: { fontSize: 15, color: C.t3, fontWeight: '600', textDecorationLine: 'line-through' },
@@ -679,12 +694,14 @@ const styles = StyleSheet.create({
   couponHint: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.infoBg, alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, marginTop: 8, borderWidth: 1, borderColor: C.infoBorder },
   couponHintText: { fontSize: 11, fontWeight: '700', color: C.info },
 
+  // Stock
   availBanner:    { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 24, marginBottom: 16, backgroundColor: C.successBg, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1, borderColor: C.successBorder },
   availBannerOos: { backgroundColor: C.dangerBg, borderColor: C.dangerBorder },
   availBannerLow: { backgroundColor: C.accentBg, borderColor: C.accentBorder },
   availDot:       { width: 8, height: 8, borderRadius: 4 },
   availText:      { fontSize: 13, fontWeight: '600', flex: 1 },
 
+  // Quantity
   qtyRow:        { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingBottom: 16 },
   qtyLabel:      { fontSize: 13, fontWeight: '600', color: C.t2 },
   qtyStepper:    { flexDirection: 'row', alignItems: 'center' },
@@ -693,52 +710,58 @@ const styles = StyleSheet.create({
   qtyValue:      { fontSize: 18, fontWeight: '700', color: C.t1, marginHorizontal: 14 },
   qtyTotal:      { marginLeft: 'auto', fontSize: 18, fontWeight: '800', color: C.accent },
 
-  infoRowsWrap: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0' },
-  infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
+  // Info rows
+  infoRowsWrap: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
+  infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EEF1F5' },
   infoRowLast: { borderBottomWidth: 0 },
   infoRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   infoRowLabel: { fontSize: 13, color: C.t2, fontWeight: '500' },
   infoRowValue: { fontSize: 13, fontWeight: '700', color: C.t1, textTransform: 'capitalize', maxWidth: '55%', textAlign: 'right' },
 
-  descText: { fontSize: 15, lineHeight: 24, color: '#555' },
+  descText: { fontSize: 15, lineHeight: 24, color: C.t2 },
 
+  // Seller: navy, orange "View Shop"
   sellerRow:        { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  sellerAvatar:     { width: 52, height: 52, borderRadius: 26, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
+  sellerAvatar:     { width: 52, height: 52, borderRadius: 26, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   sellerAvatarImg:  { width: '100%', height: '100%' },
-  sellerAvatarText: { fontSize: 20, fontWeight: '800', color: C.brand },
+  sellerAvatarText: { fontSize: 20, fontWeight: '800', color: C.white },
   sellerInfo:       { flex: 1 },
   sellerName:       { fontSize: 15, fontWeight: '700', color: C.t1 },
   sellerCampus:     { fontSize: 13, color: C.t2, fontWeight: '500', marginTop: 2 },
   sellerRating:     { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 4 },
   sellerRatingText: { fontSize: 12, color: C.t2, fontWeight: '600' },
   sellerArrow:      { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  viewShopBtn:      { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: C.brandBg, borderRadius: 10, borderWidth: 1, borderColor: C.brandBorder },
-  viewShopBtnText:  { fontSize: 12, fontWeight: '700', color: C.brand },
+  viewShopBtn:      { paddingHorizontal: 14, paddingVertical: 7, backgroundColor: C.accent, borderRadius: 999 },
+  viewShopBtnText:  { fontSize: 12, fontWeight: '700', color: C.white },
 
-  ratingOverview: { flexDirection: 'row', gap: 20, marginBottom: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EBEBEB' },
+  // Reviews
+  ratingOverview: { flexDirection: 'row', gap: 20, marginBottom: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.border },
   ratingBig:      { alignItems: 'center' },
   ratingBigNum:   { fontSize: 40, fontWeight: '900', color: C.t1, lineHeight: 46 },
   ratingBigSub:   { fontSize: 11, color: C.t3, marginTop: 4 },
-  showMoreBtn:     { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: C.brandBorder, marginTop: 4 },
+  showMoreBtn:     { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 999, borderWidth: 1.5, borderColor: C.brand, marginTop: 4 },
   showMoreBtnText: { fontSize: 13, fontWeight: '700', color: C.brand },
 
-  relatedSection: { paddingTop: 20, paddingBottom: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#EBEBEB' },
+  // Related
+  relatedSection: { paddingTop: 20, paddingBottom: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border },
   relatedTitle:   { fontSize: 15, fontWeight: '700', color: C.t1, paddingHorizontal: 24, marginBottom: 14 },
-  relatedCard:    { width: 148, marginRight: 12, backgroundColor: C.white, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
+  relatedCard:    { width: 148, marginRight: 12, backgroundColor: C.white, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: C.border, shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
   relatedImg:     { width: '100%', height: 110 },
   relatedInfo:    { padding: 10 },
   relatedName:    { fontSize: 12, fontWeight: '600', color: C.t1, marginBottom: 4, lineHeight: 17 },
   relatedPrice:   { fontSize: 15, fontWeight: '800', color: C.accent },
 
+  // Loading / Error
   loadingText: { marginTop: 14, fontSize: 14, color: C.t3, fontWeight: '500' },
   centered:    { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40 },
   errorTitle:  { fontSize: 20, fontWeight: '800', color: C.t1, marginTop: 16, marginBottom: 6 },
-  errorBtn:    { backgroundColor: C.brand, paddingVertical: 14, paddingHorizontal: 36, borderRadius: 14 },
+  errorBtn:    { backgroundColor: C.brand, paddingVertical: 14, paddingHorizontal: 36, borderRadius: 999 },
   errorBtnText:{ color: '#fff', fontWeight: '700', fontSize: 15 },
 
-  bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: C.white, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#EBEBEB', shadowColor: C.black, shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 14 },
+  // Bottom bar: the one orange action
+  bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: C.white, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border, shadowColor: C.black, shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 14 },
   bottomBarInner: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: Platform.OS === 'ios' ? 8 : 16 },
-  addToCartBtn: { flex: 1, backgroundColor: C.brand, paddingVertical: 16, borderRadius: 16, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 4 },
+  addToCartBtn: { flex: 1, backgroundColor: C.accent, paddingVertical: 16, borderRadius: 999, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, shadowColor: C.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 4 },
   addToCartBtnText: { color: '#fff', fontSize: 15, fontWeight: '800' },
   btnDisabled: { backgroundColor: C.t3, shadowOpacity: 0 },
 });

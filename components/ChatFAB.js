@@ -9,7 +9,7 @@ import { useNavigation } from '@react-navigation/native';
 import { openConversation } from '../apis/chatApi';
 
 // ─── Teal Palette ──────────────────────────────────────────────────────────
-const GREEN      = '#0D9488';
+const GREEN      = '#0F2347';
 const GREEN_GLOW = 'rgba(13, 148, 136, 0.28)';
 
 const ChatFAB = ({ 

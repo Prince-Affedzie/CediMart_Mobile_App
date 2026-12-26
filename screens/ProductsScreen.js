@@ -793,7 +793,7 @@ const ProductsScreen = ({ navigation, route }) => {
             >
               <Ionicons name="location" size={13} color={C.brand} />
               <View style={styles.deliveryPillTextWrap}>
-                <Text style={styles.deliveryPillLabel}>Deliver to</Text>
+                
                 <Text style={styles.deliveryPillValue} numberOfLines={1}>
                   {selectedSuburb ? `${selectedSuburb}, ${activeLocationLabel}` : activeLocationLabel}
                 </Text>
@@ -805,7 +805,7 @@ const ProductsScreen = ({ navigation, route }) => {
               style={styles.topBarCartBtn}
               onPress={() => navigation.navigate('Cart')}
             >
-              <Ionicons name={cartCount > 0 ? 'cart' : 'cart-outline'} size={22} color="#0D9488" />
+              <Ionicons name={cartCount > 0 ? 'cart' : 'cart-outline'} size={22} color="#222121" />
               {cartCount > 0 && (
                 <View style={styles.cartBadge}>
                   <Text style={styles.cartBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text>
@@ -818,7 +818,7 @@ const ProductsScreen = ({ navigation, route }) => {
         {/* ── SEARCH BAR ── */}
         <View style={styles.searchBarWrap}>
           <View style={[styles.searchBarActive, searchFocused && styles.searchBarActiveFocused]}>
-            <Ionicons name="search-outline" size={17} color="#0D9488" style={{ marginLeft: 13 }} />
+            <Ionicons name="search-outline" size={17} color="#1B3566" style={{ marginLeft: 13 }} />
             <TextInput
               ref={searchInputRef}
               style={styles.searchBarInput}
@@ -847,7 +847,7 @@ const ProductsScreen = ({ navigation, route }) => {
             <View style={styles.liveDropdown}>
               {liveSearching ? (
                 <View style={{ padding: 16, alignItems: 'center' }}>
-                  <ActivityIndicator size="small" color="#0D9488" />
+                  <ActivityIndicator size="small" color="#1B3566" />
                 </View>
               ) : liveSearchResults.length > 0 ? (
                 <>
@@ -884,7 +884,7 @@ const ProductsScreen = ({ navigation, route }) => {
                   })}
                   <TouchableOpacity style={styles.liveViewAll} onPress={handleSearchSubmit}>
                     <Text style={styles.liveViewAllText}>See all results for "{searchQuery}"</Text>
-                    <Ionicons name="arrow-forward" size={13} color="#0D9488" />
+                    <Ionicons name="arrow-forward" size={13} color="#1B3566" />
                   </TouchableOpacity>
                 </>
               ) : (
@@ -981,13 +981,13 @@ const ProductsScreen = ({ navigation, route }) => {
             style={[styles.viewBtn, viewMode === 'grid' && styles.viewBtnOn]}
             onPress={() => setViewMode('grid')}
           >
-            <Ionicons name="grid" size={15} color={viewMode === 'grid' ? '#0D9488' : '#BDBDBD'} />
+            <Ionicons name="grid" size={15} color={viewMode === 'grid' ? '#0F2347' : '#BDBDBD'} />
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.viewBtn, viewMode === 'list' && styles.viewBtnOn]}
             onPress={() => setViewMode('list')}
           >
-            <Ionicons name="list" size={15} color={viewMode === 'list' ? '#0D9488' : '#BDBDBD'} />
+            <Ionicons name="list" size={15} color={viewMode === 'list' ? '#0F2347' : '#BDBDBD'} />
           </TouchableOpacity>
         </View>
       </View>
@@ -998,7 +998,7 @@ const ProductsScreen = ({ navigation, route }) => {
           onPress={() => setSortSheetVisible(true)}
           activeOpacity={0.7}
         >
-          <Ionicons name="swap-vertical-outline" size={16} color={selectedSort !== 'newest' ? '#0F766E' : '#0D9488'} />
+          <Ionicons name="swap-vertical-outline" size={16} color={selectedSort !== 'newest' ? '#0F2347' : '#1B3566'} />
           <Text style={[styles.sortFilterText, selectedSort !== 'newest' && styles.sortFilterTextActive]} numberOfLines={1}>
             Sort{selectedSort !== 'newest' ? `: ${activeSortLabel.split(':')[0].split('→')[0].trim()}` : ' by'}
           </Text>
@@ -1011,7 +1011,7 @@ const ProductsScreen = ({ navigation, route }) => {
           onPress={() => setFilterSheetVisible(true)}
           activeOpacity={0.7}
         >
-          <Ionicons name="options-outline" size={16} color={activeFilterCount > 0 ? '#0F766E' : '#0D9488'} />
+          <Ionicons name="options-outline" size={16} color={activeFilterCount > 0 ? '#0F2347' : '#1B3566'} />
           <Text style={[styles.sortFilterText, activeFilterCount > 0 && styles.sortFilterTextActive]}>
             Filter
           </Text>

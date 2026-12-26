@@ -7,27 +7,42 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Header from '../components/Header';
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
   info:         '#0284C7',
   infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
   white:        '#FFFFFF',
   black:        '#000000',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
 };
 
 const PrivacyPolicyScreen = ({ navigation }) => {
@@ -39,7 +54,7 @@ const PrivacyPolicyScreen = ({ navigation }) => {
   const handleWebsitePress = () => Linking.openURL('https://cedimart.com');
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       {/*<Header title="Privacy Policy" showBack onBackPress={() => navigation.goBack()} />*/}
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -47,7 +62,6 @@ const PrivacyPolicyScreen = ({ navigation }) => {
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.logoContainer}>
-              
               <Text style={styles.appName}>CediMart</Text>
             </View>
             <Text style={styles.lastUpdated}>Last Updated: {currentDate}</Text>
@@ -130,7 +144,7 @@ const PrivacyPolicyScreen = ({ navigation }) => {
             <Text style={styles.paragraph}>In the event of a merger, acquisition, or asset sale, your personal information may be transferred.</Text>
           </View>
 
-          {/* 5-10. (Kept same structure, just color updates) */}
+          {/* 5. Data Security */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>5. Data Security</Text>
             <Text style={styles.paragraph}>We implement appropriate technical and organizational security measures to protect your personal information. These include:</Text>
@@ -142,6 +156,7 @@ const PrivacyPolicyScreen = ({ navigation }) => {
             <Text style={styles.paragraph}>While we strive to protect your personal information, no method of transmission over the Internet or electronic storage is 100% secure.</Text>
           </View>
 
+          {/* 6. Your Rights */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>6. Your Rights</Text>
             <Text style={styles.paragraph}>Depending on your location, you may have the following rights regarding your personal information:</Text>
@@ -159,23 +174,27 @@ const PrivacyPolicyScreen = ({ navigation }) => {
             <Text style={styles.paragraph}>To exercise these rights, please contact us using the information provided below.</Text>
           </View>
 
+          {/* 7. Data Retention */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>7. Data Retention</Text>
             <Text style={styles.paragraph}>We retain your personal information only for as long as necessary to fulfill the purposes outlined in this Privacy Policy, unless a longer retention period is required or permitted by law.</Text>
             <Text style={styles.paragraph}>Account information is retained while your account is active. Transaction records are kept for legal and accounting purposes as required by applicable laws.</Text>
           </View>
 
+          {/* 8. Children's Privacy */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>8. Children's Privacy</Text>
             <Text style={styles.paragraph}>Our services are not directed to individuals under the age of 16. We do not knowingly collect personal information from children. If you become aware that a child has provided us with personal information, please contact us immediately.</Text>
           </View>
 
+          {/* 9. International Transfers */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>9. International Transfers</Text>
             <Text style={styles.paragraph}>Your information may be transferred to and processed in countries other than your country of residence. These countries may have data protection laws that are different from those in your country.</Text>
             <Text style={styles.paragraph}>We take appropriate safeguards to ensure that your personal information remains protected in accordance with this Privacy Policy.</Text>
           </View>
 
+          {/* 10. Changes to This Policy */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>10. Changes to This Policy</Text>
             <Text style={styles.paragraph}>We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date.</Text>
@@ -216,28 +235,67 @@ const PrivacyPolicyScreen = ({ navigation }) => {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: C.white },
+  container: { flex: 1, backgroundColor: C.bg },
   scrollView: { flex: 1 },
   scrollContent: { paddingBottom: 40 },
   content: { paddingHorizontal: 20, paddingTop: 20 },
-  header: { alignItems: 'center', marginBottom: 30, paddingBottom: 20, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  header: {
+    alignItems: 'center',
+    marginBottom: 30,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: C.border,
+  },
   logoContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  appName: { fontSize: 24, fontWeight: '700', color: C.brand, marginLeft: 10 },
-  lastUpdated: { fontSize: 14, color: C.t2, fontStyle: 'italic' },
+  appName: { fontSize: 24, fontWeight: '800', color: C.brand, marginLeft: 10 },
+  lastUpdated: { fontSize: 13, color: C.t3, fontStyle: 'italic' },
   section: { marginBottom: 25 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: C.brandD, marginBottom: 12, lineHeight: 24 },
-  subsectionTitle: { fontSize: 16, fontWeight: '600', color: C.brand, marginTop: 15, marginBottom: 8, lineHeight: 22 },
-  paragraph: { fontSize: 15, color: '#333', lineHeight: 22, marginBottom: 12 },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: C.brand,
+    marginBottom: 12,
+    lineHeight: 24,
+  },
+  subsectionTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: C.brandL,
+    marginTop: 15,
+    marginBottom: 8,
+    lineHeight: 22,
+  },
+  paragraph: { fontSize: 15, color: C.t1, lineHeight: 22, marginBottom: 12 },
   bulletList: { marginLeft: 10, marginBottom: 12 },
   bulletItem: { flexDirection: 'row', marginBottom: 8 },
-  bullet: { fontSize: 16, color: C.brand, marginRight: 8, lineHeight: 22 },
-  bulletText: { flex: 1, fontSize: 15, color: '#333', lineHeight: 22 },
-  bold: { fontWeight: '600', color: C.brandD },
-  contactInfo: { backgroundColor: '#F9F9F9', borderRadius: 10, padding: 16, marginTop: 12 },
+  bullet: { fontSize: 16, color: C.accent, marginRight: 8, lineHeight: 22 },
+  bulletText: { flex: 1, fontSize: 15, color: C.t1, lineHeight: 22 },
+  bold: { fontWeight: '700', color: C.brand },
+  contactInfo: {
+    backgroundColor: C.elev,
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: C.border,
+  },
   contactItem: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 },
-  contactText: { flex: 1, fontSize: 15, color: '#333', marginLeft: 12, lineHeight: 22 },
-  acceptanceSection: { backgroundColor: C.brandBg, borderRadius: 10, padding: 20, marginTop: 20, borderWidth: 1, borderColor: C.brandBorder },
-  acceptanceText: { fontSize: 15, color: C.brand, fontStyle: 'italic', textAlign: 'center', lineHeight: 22 },
+  contactText: { flex: 1, fontSize: 15, color: C.t1, marginLeft: 12, lineHeight: 22 },
+  acceptanceSection: {
+    backgroundColor: C.brandBg,
+    borderRadius: 12,
+    padding: 20,
+    marginTop: 20,
+    borderWidth: 1,
+    borderColor: C.brandBorder,
+  },
+  acceptanceText: {
+    fontSize: 15,
+    color: C.brand,
+    fontStyle: 'italic',
+    textAlign: 'center',
+    lineHeight: 22,
+  },
 });
 
 export default PrivacyPolicyScreen;

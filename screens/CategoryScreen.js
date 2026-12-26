@@ -19,21 +19,6 @@ import { SUBCATEGORIES_MAP, VALID_CATEGORIES } from '../data/General';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const CAMPUS_OPTIONS = [
-  { value: '', label: 'All Campuses' },
-  { value: 'UG',     label: 'Univ. of Ghana' },
-  { value: 'KNUST',  label: 'KNUST' },
-  { value: 'UCC',    label: 'UCC' },
-  { value: 'UEW',    label: 'UEW' },
-  { value: 'UPSA',   label: 'UPSA' },
-  { value: 'GIMPA',  label: 'GIMPA' },
-  { value: 'ASHESI', label: 'Ashesi' },
-  { value: 'ATU',    label: 'ATU' },
-  { value: 'OTHER',  label: 'Other' },
-];
-
-//  Adapter: canonical subcategories use `key`; this screen's chips
-//  reference `.value`. Rather than rewrite every JSX site, adapt once.
 const adaptSubcategories = (map) =>
   Object.fromEntries(
     Object.entries(map || {}).map(([catKey, subs]) => [
@@ -51,13 +36,15 @@ const SORT_OPTIONS = [
   { id: 'popular',    label: 'Most Viewed',         icon: 'trending-up-outline'  },
 ];
 
+//  Condition chips — all navy/green/red, no stray amber.
+//  Orange is reserved for buttons (buy, apply, sort etc.)
 const CONDITION_CONFIG = {
   'new':           { label: 'New',           color: C.success, bg: C.successBg },
   'like-new':      { label: 'Like New',      color: C.success, bg: C.successBg },
   'excellent':     { label: 'Excellent',     color: C.brand,   bg: C.brandBg },
-  'good':          { label: 'Good',          color: '#D97706', bg: C.accentBg },
-  'fair':          { label: 'Fair',          color: '#EA580C', bg: C.accentBg },
-  'slightly-used': { label: 'Slightly Used', color: '#EA580C', bg: C.accentBg },
+  'good':          { label: 'Good',          color: C.brand,   bg: C.brandBg },
+  'fair':          { label: 'Fair',          color: C.brand,   bg: C.brandBg },
+  'slightly-used': { label: 'Slightly Used', color: C.brand,   bg: C.brandBg },
   'for-parts':     { label: 'For Parts',     color: C.danger,  bg: C.dangerBg },
 };
 
@@ -66,11 +53,8 @@ const CONDITION_FILTER_OPTIONS = [
   ...Object.entries(CONDITION_CONFIG).map(([k, v]) => ({ id: k, label: v.label })),
 ];
 
-const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/300x300/F5F5F5/BDBDBD?text=No+Image';
+const PLACEHOLDER_IMAGE = 'https://placehold.co/300x300/F3F5F8/7D8797?text=No+Image';
 
-// Location can arrive as a plain string, the current { area, city } shape, or
-// — for older listings — the legacy { campusArea, hostel } shape. Always
-// resolve it to a displayable string rather than rendering the object.
 const getLocationLabel = (location) => {
   if (!location) return null;
   if (typeof location === 'string') return location;
@@ -105,7 +89,7 @@ const CartToast = ({ visible, message }) => {
       pointerEvents="none"
     >
       <View style={styles.toast}>
-        <Ionicons name="checkmark-circle" size={18} color={C.success} />
+        <Ionicons name="checkmark-circle" size={18} color="#fff" />
         <Text style={styles.toastText} numberOfLines={1}>{message}</Text>
       </View>
     </Animated.View>
@@ -116,7 +100,7 @@ const FilterPill = ({ label, onRemove }) => (
   <View style={styles.activePill}>
     <Text style={styles.activePillText}>{label}</Text>
     <TouchableOpacity onPress={onRemove} hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}>
-      <Ionicons name="close-circle" size={15} color={C.info} />
+      <Ionicons name="close-circle" size={15} color={C.brand} />
     </TouchableOpacity>
   </View>
 );
@@ -232,10 +216,10 @@ const ProductCard = React.memo(({
                 disabled={isLoading}
                 hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               >
-                <Ionicons name="remove" size={12} color="#0D9488" />
+                <Ionicons name="remove" size={12} color={C.brand} />
               </TouchableOpacity>
               {isUpdating
-                ? <ActivityIndicator size="small" color="#0D9488" style={{ width: 22 }} />
+                ? <ActivityIndicator size="small" color={C.brand} style={{ width: 22 }} />
                 : <Text style={styles.cardQtyNum}>{qtyInCart}</Text>}
               <TouchableOpacity
                 style={styles.cardQtyBtn}
@@ -243,7 +227,7 @@ const ProductCard = React.memo(({
                 disabled={isLoading || qtyInCart >= (item.countInStock ?? 0)}
                 hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               >
-                <Ionicons name="add" size={12} color="#0D9488" />
+                <Ionicons name="add" size={12} color={C.brand} />
               </TouchableOpacity>
             </View>
           )}
@@ -254,9 +238,8 @@ const ProductCard = React.memo(({
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LIST HEADER — extracted + memoized so it keeps its identity across
-// re-renders (this is what keeps the search TextInput mounted and focused,
-// and is the main lever for making typing feel fast).
+// LIST HEADER — mirrors the web category hero:
+//   full-bleed image hero → title + count on top nav → search bar at bottom
 // ─────────────────────────────────────────────────────────────────────────────
 const ListHeader = React.memo(({
   navigation,
@@ -307,6 +290,8 @@ const ListHeader = React.memo(({
       />
       <View style={styles.heroScrimTop} />
       <View style={styles.heroScrimBottom} />
+
+      {/* Top nav: back · title · cart (over the hero, like web) */}
       <SafeAreaView style={styles.heroNav} edges={['top']}>
         <TouchableOpacity style={styles.heroIconBtn} onPress={() => navigation.goBack()}>
           <Ionicons name="chevron-back" size={22} color="#fff" />
@@ -327,9 +312,10 @@ const ListHeader = React.memo(({
         </TouchableOpacity>
       </SafeAreaView>
 
+      {/* Search bar anchored to the bottom of the hero — matches web placement */}
       <View style={styles.heroSearchWrap}>
         <View style={[styles.heroSearchBar, searchFocused && styles.heroSearchBarFocused]}>
-          <Ionicons name="search-outline" size={17} color={C.brand} style={{ marginLeft: 14 }} />
+          <Ionicons name="search-outline" size={17} color={C.brand} style={{ marginLeft: 10 }} />
           <TextInput
             ref={searchInputRef}
             style={styles.heroSearchInput}
@@ -344,15 +330,13 @@ const ListHeader = React.memo(({
             returnKeyType="search"
           />
           {searchQuery.length > 0 && (
-            <>
-              <TouchableOpacity onPress={clearSearch} style={{ padding: 8 }}>
-                <Ionicons name="close-circle" size={18} color={C.t3} />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.searchGoBtn} onPress={handleSearchSubmit} activeOpacity={0.8}>
-                <Ionicons name="arrow-forward" size={15} color="#fff" />
-              </TouchableOpacity>
-            </>
+            <TouchableOpacity onPress={clearSearch} style={{ padding: 8 }}>
+              <Ionicons name="close-circle" size={18} color={C.t3} />
+            </TouchableOpacity>
           )}
+          <TouchableOpacity style={styles.searchGoBtn} onPress={handleSearchSubmit} activeOpacity={0.85}>
+            <Ionicons name="arrow-forward" size={16} color="#fff" />
+          </TouchableOpacity>
         </View>
 
         {showLiveDropdown && (
@@ -394,7 +378,7 @@ const ListHeader = React.memo(({
               </>
             ) : (
               <View style={{ padding: 20, alignItems: 'center' }}>
-                <Ionicons name="search-outline" size={28} color={C.brandBorder} />
+                <Ionicons name="search-outline" size={28} color={C.brand} />
                 <Text style={styles.liveEmptyText}>No results found</Text>
               </View>
             )}
@@ -474,7 +458,7 @@ const ListHeader = React.memo(({
         onPress={() => setShowSortModal(true)}
         activeOpacity={0.7}
       >
-        <Ionicons name="swap-vertical-outline" size={16} color={sort !== 'newest' ? C.brandD : C.brand} />
+        <Ionicons name="swap-vertical-outline" size={16} color={sort !== 'newest' ? C.accent : C.brand} />
         <Text style={[styles.sortFilterText, sort !== 'newest' && styles.sortFilterTextActive]} numberOfLines={1}>
           Sort{sort !== 'newest' ? `: ${SORT_OPTIONS.find(s => s.id === sort)?.label.split(':')[0].split(' ')[0]}` : ' by'}
         </Text>
@@ -487,7 +471,7 @@ const ListHeader = React.memo(({
         onPress={() => setShowFilterSheet(true)}
         activeOpacity={0.7}
       >
-        <Ionicons name="options-outline" size={16} color={activeFilterCount > 0 ? C.brandD : C.brand} />
+        <Ionicons name="options-outline" size={16} color={activeFilterCount > 0 ? C.accent : C.brand} />
         <Text style={[styles.sortFilterText, activeFilterCount > 0 && styles.sortFilterTextActive]}>Filter</Text>
         {activeFilterCount > 0 && (
           <View style={styles.filterCountBadge}>
@@ -505,12 +489,7 @@ const ListHeader = React.memo(({
             onRemove={() => setSelectedSubcategory('')}
           />
         )}
-        {selectedCampus && (
-          <FilterPill
-            label={CAMPUS_OPTIONS.find(c => c.value === selectedCampus)?.label || selectedCampus}
-            onRemove={() => setSelectedCampus('')}
-          />
-        )}
+        
         {selectedCondition && (
           <FilterPill
             label={CONDITION_CONFIG[selectedCondition]?.label || selectedCondition}
@@ -578,8 +557,6 @@ const CategoryScreen = () => {
   const fetchIdRef = useRef(0);
   const isMountedRef = useRef(true);
 
-  //  Subcategories come straight from the canonical map in ../data/General,
-  //  adapted once at module load so the shape matches this screen's UI.
   const subcategories = SUBCATEGORY_MAP[category] || [];
   const displayName = categoryName || category?.replace(/-/g, ' ') || '';
 
@@ -834,7 +811,7 @@ const CategoryScreen = () => {
     const isFiltered = selectedSubcategory || selectedCampus || selectedCondition || negotiableOnly || minPrice || maxPrice || searchQuery;
     return (
       <View style={styles.emptyWrap}>
-        <View style={styles.emptyIconBg}><Ionicons name={isFiltered ? 'filter-outline' : 'storefront-outline'} size={36} color={C.brandBorder} /></View>
+        <View style={styles.emptyIconBg}><Ionicons name={isFiltered ? 'filter-outline' : 'storefront-outline'} size={36} color={C.brand} /></View>
         <Text style={styles.emptyTitle}>{searchQuery ? 'No results found' : isFiltered ? 'No matches' : 'No listings yet'}</Text>
         <Text style={styles.emptySubtitle}>{searchQuery ? `Nothing matched "${searchQuery}". Try different keywords.` : isFiltered ? 'Try removing some filters to see more listings.' : 'Be the first to list something in this category!'}</Text>
         {isFiltered && (
@@ -908,7 +885,18 @@ const CategoryScreen = () => {
         <View style={styles.bottomSheet}>
           <View style={styles.sheetHandle} />
           <Text style={styles.sheetTitle}>Sort By</Text>
-          {SORT_OPTIONS.map(opt => { const active = sort === opt.id; return (<TouchableOpacity key={opt.id} style={[styles.sheetRow, active && styles.sheetRowActive]} onPress={() => { setSort(opt.id); setShowSortModal(false); }} activeOpacity={0.75}><View style={[styles.sheetRowIcon, active && styles.sheetRowIconActive]}><Ionicons name={opt.icon} size={16} color={active ? '#fff' : '#666'} /></View><Text style={[styles.sheetRowText, active && styles.sheetRowTextActive]}>{opt.label}</Text>{active && <Ionicons name="checkmark-circle" size={20} color={C.brand} />}</TouchableOpacity>); })}
+          {SORT_OPTIONS.map(opt => {
+            const active = sort === opt.id;
+            return (
+              <TouchableOpacity key={opt.id} style={[styles.sheetRow, active && styles.sheetRowActive]} onPress={() => { setSort(opt.id); setShowSortModal(false); }} activeOpacity={0.75}>
+                <View style={[styles.sheetRowIcon, active && styles.sheetRowIconActive]}>
+                  <Ionicons name={opt.icon} size={16} color={active ? '#fff' : C.t2} />
+                </View>
+                <Text style={[styles.sheetRowText, active && styles.sheetRowTextActive]}>{opt.label}</Text>
+                {active && <Ionicons name="checkmark-circle" size={20} color={C.accent} />}
+              </TouchableOpacity>
+            );
+          })}
           <SafeAreaView edges={['bottom']} style={{ paddingBottom: 8 }} />
         </View>
       </Modal>
@@ -923,17 +911,6 @@ const CategoryScreen = () => {
             {activeFilterCount > 0 && <TouchableOpacity onPress={handleClearFilters}><Text style={styles.sheetClearBtn}>Clear all</Text></TouchableOpacity>}
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.filterSectionLabel}>Campus</Text>
-            <View style={styles.filterChipsWrap}>
-              {CAMPUS_OPTIONS.map(opt => {
-                const active = selectedCampus === opt.value;
-                return (
-                  <TouchableOpacity key={opt.value} style={[styles.filterChip, active && styles.filterChipActive]} onPress={() => setSelectedCampus(active ? '' : opt.value)}>
-                    <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>{opt.label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
 
             {subcategories.length > 0 && (
               <>
@@ -973,7 +950,7 @@ const CategoryScreen = () => {
                 <TextInput
                   style={styles.priceInput}
                   placeholder="0"
-                  placeholderTextColor="#BDBDBD"
+                  placeholderTextColor={C.t3}
                   keyboardType="numeric"
                   value={minPrice}
                   onChangeText={setMinPrice}
@@ -985,7 +962,7 @@ const CategoryScreen = () => {
                 <TextInput
                   style={styles.priceInput}
                   placeholder="Any"
-                  placeholderTextColor="#BDBDBD"
+                  placeholderTextColor={C.t3}
                   keyboardType="numeric"
                   value={maxPrice}
                   onChangeText={setMaxPrice}
