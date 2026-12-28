@@ -14,28 +14,46 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
-// ─── Brand Colors ──────────────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg: '#F8FAFC',
-  surface: '#FFFFFF',
-  border: '#F1F5F9',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandD: '#0F766E',
-  brandBg: '#F0FDFA',
-  brandBorder: '#99F6E4',
-  accent: '#F97316',
-  accentBg: '#FFF7ED',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
-  success: '#059669',
-  successBg: '#ECFDF5',
-  info: '#0284C7',
-  infoBg: '#F0F9FF',
-  danger: '#DC2626',
-  dangerBg: '#FEF2F2',
-  gold: '#F59E0B',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  gold:         '#F59E0B',
+  goldBg:       '#FFFBEB',
+  goldBorder:   '#FDE68A',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 const shade = (hex, percent) => {
@@ -47,13 +65,21 @@ const shade = (hex, percent) => {
   return `#${(0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1)}`;
 };
 
+// Status gradients use the app palette where possible:
+//   Pending    → accent orange
+//   Confirmed  → success emerald
+//   Processing → info sky
+//   Ready      → brand navy (was purple in the old palette; navy is more
+//                on-brand and still reads as a distinct "completed prep" state)
+//   Delivered  → success emerald (was teal — now brand-consistent emerald)
+//   Cancelled  → danger red
 const STATUS_COLORS = {
-  Pending:   { gradient: ['#F97316', '#FB923C'], icon: 'time-outline' },
-  Confirmed: { gradient: ['#059669', '#34D399'], icon: 'checkmark-circle-outline' },
-  Processing: { gradient: ['#0284C7', '#38BDF8'], icon: 'restaurant-outline' },
-  Ready:     { gradient: ['#7C3AED', '#8B5CF6'], icon: 'cube-outline' },
-  Delivered: { gradient: ['#0D9488', '#14B8A6'], icon: 'checkmark-done-outline' },
-  Cancelled: { gradient: ['#DC2626', '#F87171'], icon: 'close-circle-outline' },
+  Pending:    { gradient: [C.accent,  C.accentL],  icon: 'time-outline'           },
+  Confirmed:  { gradient: ['#059669',  '#34D399'], icon: 'checkmark-circle-outline' },
+  Processing: { gradient: ['#0284C7',  '#38BDF8'], icon: 'restaurant-outline'     },
+  Ready:      { gradient: [C.brand,    C.brandL],  icon: 'cube-outline'           },
+  Delivered:  { gradient: ['#059669',  '#34D399'], icon: 'checkmark-done-outline' },
+  Cancelled:  { gradient: ['#DC2626',  '#F87171'], icon: 'close-circle-outline'   },
 };
 
 // ─── Helper: get product image from array ────────────────────────────────────
@@ -67,7 +93,7 @@ const getProductImage = (item) => {
 
 const VendorOrderDetailScreen = ({ navigation, route }) => {
   const { order } = route.params;
-  
+
   const statusStyle = STATUS_COLORS[order?.status] || STATUS_COLORS.Pending;
   const statusLabel = order?.status ? order.status.charAt(0).toUpperCase() + order.status.slice(1) : 'Pending';
 
@@ -87,7 +113,6 @@ const VendorOrderDetailScreen = ({ navigation, route }) => {
     return parts.join(', ');
   };
 
-  // Calculate order total
   const orderTotal = order.items?.reduce((sum, item) => sum + ((item.quantity || 0) * (item.price || 0)), 0) || 0;
   const itemCount = order.items?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0;
 
@@ -191,7 +216,7 @@ const VendorOrderDetailScreen = ({ navigation, route }) => {
                       <Image source={{ uri: imageUri }} style={styles.itemImage} />
                     ) : (
                       <View style={styles.itemImagePlaceholder}>
-                        <Ionicons name="cube-outline" size={22} color={C.textMuted} />
+                        <Ionicons name="cube-outline" size={22} color={C.t3} />
                       </View>
                     )}
                   </View>
@@ -216,7 +241,7 @@ const VendorOrderDetailScreen = ({ navigation, route }) => {
             })
           ) : (
             <View style={styles.emptyItems}>
-              <Ionicons name="cube-outline" size={32} color={C.textMuted} />
+              <Ionicons name="cube-outline" size={32} color={C.t3} />
               <Text style={styles.noItemsText}>No items in this order</Text>
             </View>
           )}
@@ -310,8 +335,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderRadius: 24,
+    marginHorizontal:12,
   },
   backBtn: {
     width: 42,
@@ -323,7 +348,7 @@ const styles = StyleSheet.create({
   },
   headerCenter: { flex: 1, alignItems: 'center' },
   headerTitle: { fontSize: 17, fontWeight: '800', color: '#fff', letterSpacing: -0.2 },
-  headerOrderNum: { fontSize: 12, color: '#99F6E4', marginTop: 2, fontWeight: '500' },
+  headerOrderNum: { fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 2, fontWeight: '500' },
 
   scrollContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 30 },
 
@@ -358,7 +383,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: C.textMuted,
+    color: C.t3,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: 10,
@@ -377,6 +402,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 2,
+    borderWidth: 1,
+    borderColor: C.border,
   },
 
   iconWrap: {
@@ -402,7 +429,7 @@ const styles = StyleSheet.create({
   },
   customerAvatarText: { fontSize: 18, fontWeight: '800', color: C.brand },
   customerInfo: { flex: 1, justifyContent: 'center' },
-  customerName: { fontSize: 16, fontWeight: '700', color: C.text, marginBottom: 4 },
+  customerName: { fontSize: 16, fontWeight: '700', color: C.t1, marginBottom: 4 },
   contactPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -427,7 +454,7 @@ const styles = StyleSheet.create({
 
   // ── Address ──
   addressContent: { flex: 1 },
-  addressText: { fontSize: 14, color: C.textOff, lineHeight: 21, fontWeight: '500' },
+  addressText: { fontSize: 14, color: C.t2, lineHeight: 21, fontWeight: '500' },
   addressPhoneChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -456,13 +483,15 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 1,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: C.border,
   },
   itemImageContainer: {
     width: 56,
     height: 56,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: C.bg,
+    backgroundColor: C.elev,
     marginRight: 12,
   },
   itemImage: { width: '100%', height: '100%', resizeMode: 'cover' },
@@ -470,16 +499,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: C.bg,
+    backgroundColor: C.elev,
   },
   itemDetails: { flex: 1 },
-  itemName: { fontSize: 14, fontWeight: '600', color: C.text, marginBottom: 4, lineHeight: 19 },
+  itemName: { fontSize: 14, fontWeight: '600', color: C.t1, marginBottom: 4, lineHeight: 19 },
   itemMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  itemMeta: { fontSize: 12, color: C.textMuted, fontWeight: '500' },
-  itemMetaDot: { fontSize: 12, color: C.textMuted },
+  itemMeta: { fontSize: 12, color: C.t3, fontWeight: '500' },
+  itemMetaDot: { fontSize: 12, color: C.t3 },
   itemTotalWrap: { alignItems: 'flex-end', marginLeft: 8 },
-  itemTotalLabel: { fontSize: 10, color: C.textMuted, fontWeight: '500' },
-  itemTotal: { fontSize: 14, fontWeight: '800', color: C.brandD },
+  itemTotalLabel: { fontSize: 10, color: C.t3, fontWeight: '500' },
+  itemTotal: { fontSize: 14, fontWeight: '800', color: C.accent },
 
   // ── Summary Card ──
   summaryCard: {
@@ -496,11 +525,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  summaryLabel: { fontSize: 13, color: C.textOff, fontWeight: '500' },
-  summaryValue: { fontSize: 14, color: C.text, fontWeight: '700' },
+  summaryLabel: { fontSize: 13, color: C.t2, fontWeight: '500' },
+  summaryValue: { fontSize: 14, color: C.t1, fontWeight: '700' },
   summaryDivider: { height: 1, backgroundColor: C.brandBorder, marginVertical: 10 },
-  summaryTotalLabel: { fontSize: 15, fontWeight: '800', color: C.text },
-  summaryTotalValue: { fontSize: 18, fontWeight: '900', color: C.brandD },
+  summaryTotalLabel: { fontSize: 15, fontWeight: '800', color: C.t1 },
+  summaryTotalValue: { fontSize: 18, fontWeight: '900', color: C.accent },
 
   // ── Schedule ──
   scheduleContent: { flex: 1, gap: 6 },
@@ -509,16 +538,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  scheduleLabel: { fontSize: 13, color: C.textMuted, fontWeight: '500' },
-  scheduleValue: { fontSize: 14, color: C.text, fontWeight: '600', textTransform: 'capitalize' },
+  scheduleLabel: { fontSize: 13, color: C.t3, fontWeight: '500' },
+  scheduleValue: { fontSize: 14, color: C.t1, fontWeight: '600', textTransform: 'capitalize' },
 
   // ── Payment ──
   paymentContent: { flex: 1 },
-  paymentMethod: { fontSize: 14, color: C.text, fontWeight: '600' },
+  paymentMethod: { fontSize: 14, color: C.t1, fontWeight: '600' },
   paymentStatus: { fontSize: 12, color: C.success, fontWeight: '500', marginTop: 2 },
 
   emptyItems: { alignItems: 'center', paddingVertical: 32, gap: 8 },
-  noItemsText: { fontSize: 14, color: C.textMuted, fontWeight: '500' },
+  noItemsText: { fontSize: 14, color: C.t3, fontWeight: '500' },
 });
 
 export default VendorOrderDetailScreen;

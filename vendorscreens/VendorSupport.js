@@ -9,27 +9,45 @@ import { Ionicons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
   info:         '#0284C7',
   infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  whatsapp:     '#25D366',
+  whatsappBg:   '#ECFDF3',
+
   white:        '#FFFFFF',
   black:        '#000000',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
 };
 
 const VendorSupportScreen = ({ navigation }) => {
@@ -73,9 +91,9 @@ const VendorSupportScreen = ({ navigation }) => {
   const filteredFAQs = selectedTopic === 'all' ? faqs : faqs.filter((faq) => faq.category === selectedTopic);
 
   const channels = [
-    { id: 'whatsapp', label: 'WhatsApp', sub: 'Fastest response', icon: 'logo-whatsapp', color: '#25D366', bg: '#F0FDF4', onPress: handleWhatsApp },
+    { id: 'whatsapp', label: 'WhatsApp', sub: 'Fastest response', icon: 'logo-whatsapp', color: C.whatsapp, bg: C.whatsappBg, onPress: handleWhatsApp },
     { id: 'call', label: 'Call Us', sub: '+233 50 567 1577', icon: 'call', color: C.info, bg: C.infoBg, onPress: () => handleCall('+233505671577') },
-    { id: 'email', label: 'Email', sub: 'Within 2 hours', icon: 'mail', color: C.danger, bg: C.dangerBg, onPress: handleEmail },
+    { id: 'email', label: 'Email', sub: 'Within 2 hours', icon: 'mail', color: C.brand, bg: C.brandBg, onPress: handleEmail },
   ];
 
   return (
@@ -95,7 +113,7 @@ const VendorSupportScreen = ({ navigation }) => {
         <View style={styles.hero}>
           <View style={styles.heroCircle1} />
           <View style={styles.heroCircle2} />
-          
+
           <Text style={styles.heroTitle}>Vendor Help Center</Text>
           <Text style={styles.heroSub}>Everything you need to know{'\n'}about selling on Cedimart</Text>
           <View style={styles.availPill}>
@@ -116,24 +134,34 @@ const VendorSupportScreen = ({ navigation }) => {
             ].map((step, i) => (
               <View key={i} style={styles.stepRow}>
                 <View style={styles.stepNumber}><Text style={styles.stepNumberText}>{i + 1}</Text></View>
-                <View style={[styles.stepIconWrap, { backgroundColor: C.brandBg }]}><Ionicons name={step.icon} size={20} color={C.brand} /></View>
-                <View style={styles.stepInfo}><Text style={styles.stepTitle}>{step.title}</Text><Text style={styles.stepDesc}>{step.desc}</Text></View>
+                <View style={[styles.stepIconWrap, { backgroundColor: C.brandBg }]}>
+                  <Ionicons name={step.icon} size={20} color={C.brand} />
+                </View>
+                <View style={styles.stepInfo}>
+                  <Text style={styles.stepTitle}>{step.title}</Text>
+                  <Text style={styles.stepDesc}>{step.desc}</Text>
+                </View>
               </View>
             ))}
           </View>
           <View style={styles.escrowBanner}>
             <Ionicons name="shield-checkmark-outline" size={20} color={C.brandD} />
-            <View style={{ flex: 1 }}><Text style={styles.escrowTitle}>Secure Escrow Payments</Text><Text style={styles.escrowText}>All payments are held securely until the buyer confirms delivery. Your money is always protected.</Text></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.escrowTitle}>Secure Escrow Payments</Text>
+              <Text style={styles.escrowText}>All payments are held securely until the buyer confirms delivery. Your money is always protected.</Text>
+            </View>
           </View>
         </View>
 
         {/* Fees & Commission */}
         <View style={styles.card}>
           <View style={styles.cardTitleRow}>
-            <View style={styles.cardTitleIcon}><Ionicons name="calculator-outline" size={16} color={C.brand} /></View>
+            <View style={styles.cardTitleIcon}>
+              <Ionicons name="calculator-outline" size={16} color={C.brand} />
+            </View>
             <Text style={styles.cardTitle}>Commission & Fees</Text>
           </View>
-          
+
           <View style={styles.feeTable}>
             <View style={styles.feeRow}>
               <View style={styles.feeInfo}>
@@ -183,7 +211,7 @@ const VendorSupportScreen = ({ navigation }) => {
           </View>
 
           <View style={[styles.feeExample, { backgroundColor: C.accentBg, borderColor: C.accentBorder, marginTop: 10 }]}>
-            <Text style={[styles.feeExampleTitle, { color: '#92400E' }]}>Example Payout (Referral Sale)</Text>
+            <Text style={[styles.feeExampleTitle, { color: C.accent }]}>Example Payout (Referral Sale)</Text>
             <View style={styles.feeExampleRow}>
               <Text style={styles.feeExampleLabel}>Product sold for</Text>
               <Text style={styles.feeExampleValue}>GH₵ 100.00</Text>
@@ -210,7 +238,9 @@ const VendorSupportScreen = ({ navigation }) => {
           <View style={styles.channelsRow}>
             {channels.map((ch) => (
               <TouchableOpacity key={ch.id} style={[styles.channelBtn, { backgroundColor: ch.bg }]} onPress={ch.onPress} activeOpacity={0.75}>
-                <View style={[styles.channelIconWrap, { backgroundColor: ch.color }]}><Ionicons name={ch.icon} size={22} color="#fff" /></View>
+                <View style={[styles.channelIconWrap, { backgroundColor: ch.color }]}>
+                  <Ionicons name={ch.icon} size={22} color="#fff" />
+                </View>
                 <Text style={[styles.channelLabel, { color: ch.color }]}>{ch.label}</Text>
                 <Text style={styles.channelSub}>{ch.sub}</Text>
               </TouchableOpacity>
@@ -222,7 +252,9 @@ const VendorSupportScreen = ({ navigation }) => {
         <View style={styles.card}>
           <View style={styles.faqHeaderRow}>
             <View style={styles.cardTitleRow}>
-              <View style={styles.cardTitleIcon}><Ionicons name="chatbubble-ellipses" size={16} color={C.brand} /></View>
+              <View style={styles.cardTitleIcon}>
+                <Ionicons name="chatbubble-ellipses" size={16} color={C.brand} />
+              </View>
               <Text style={styles.cardTitle}>Frequently Asked Questions</Text>
             </View>
           </View>
@@ -239,16 +271,28 @@ const VendorSupportScreen = ({ navigation }) => {
           </ScrollView>
           <View style={styles.faqList}>
             {filteredFAQs.length === 0 ? (
-              <View style={styles.emptyFAQ}><Ionicons name="search-outline" size={40} color="#D1D5DB" /><Text style={styles.emptyFAQText}>No FAQs for this topic</Text><TouchableOpacity onPress={() => setSelectedTopic('all')}><Text style={styles.emptyFAQLink}>View all FAQs →</Text></TouchableOpacity></View>
+              <View style={styles.emptyFAQ}>
+                <Ionicons name="search-outline" size={40} color={C.t3} />
+                <Text style={styles.emptyFAQText}>No FAQs for this topic</Text>
+                <TouchableOpacity onPress={() => setSelectedTopic('all')}>
+                  <Text style={styles.emptyFAQLink}>View all FAQs →</Text>
+                </TouchableOpacity>
+              </View>
             ) : (
               filteredFAQs.map((faq, idx) => (
                 <View key={faq.id} style={[styles.faqItem, idx === filteredFAQs.length - 1 && { borderBottomWidth: 0 }]}>
                   <TouchableOpacity style={styles.faqRow} onPress={() => handleFAQToggle(faq.id)} activeOpacity={0.7}>
-                    <View style={styles.faqNumBadge}><Text style={styles.faqNum}>{String(idx + 1).padStart(2, '0')}</Text></View>
+                    <View style={styles.faqNumBadge}>
+                      <Text style={styles.faqNum}>{String(idx + 1).padStart(2, '0')}</Text>
+                    </View>
                     <Text style={styles.faqQ}>{faq.question}</Text>
                     <Ionicons name={activeFAQ === faq.id ? 'remove' : 'add'} size={20} color={activeFAQ === faq.id ? C.brand : C.t3} />
                   </TouchableOpacity>
-                  {activeFAQ === faq.id && <View style={styles.faqAnswer}><Text style={styles.faqAnswerText}>{faq.answer}</Text></View>}
+                  {activeFAQ === faq.id && (
+                    <View style={styles.faqAnswer}>
+                      <Text style={styles.faqAnswerText}>{faq.answer}</Text>
+                    </View>
+                  )}
                 </View>
               ))
             )}
@@ -264,10 +308,12 @@ const VendorSupportScreen = ({ navigation }) => {
           <Text style={styles.ctaSub}>Our vendor support team is ready to assist with any issues — from orders and payments to account questions.</Text>
           <View style={styles.ctaButtons}>
             <TouchableOpacity style={styles.ctaPrimary} onPress={handleWhatsApp} activeOpacity={0.85}>
-              <Ionicons name="logo-whatsapp" size={16} color="#fff" /><Text style={styles.ctaPrimaryText}>Chat on WhatsApp</Text>
+              <Ionicons name="logo-whatsapp" size={16} color="#fff" />
+              <Text style={styles.ctaPrimaryText}>Chat on WhatsApp</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.ctaSecondary} onPress={() => handleCall('+233505671577')} activeOpacity={0.85}>
-              <Ionicons name="call-outline" size={16} color={C.brand} /><Text style={styles.ctaSecondaryText}>Call Now</Text>
+              <Ionicons name="call-outline" size={16} color={C.brand} />
+              <Text style={styles.ctaSecondaryText}>Call Now</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -280,71 +326,168 @@ const VendorSupportScreen = ({ navigation }) => {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
-  topBar: { backgroundColor: C.white, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 },
+  container: { flex: 1, backgroundColor: C.bg },
+  topBar: {
+    backgroundColor: C.surface, flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 16, paddingVertical: 14,
+  },
   backBtn: { padding: 4, width: 36 },
-  topBarTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700', color: C.t1, letterSpacing: 0.3 },
+  topBarTitle: {
+    flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700',
+    color: C.t1, letterSpacing: 0.3,
+  },
   scrollContent: { paddingBottom: 20 },
 
-  hero: { backgroundColor: C.brand, borderRadius: 24, marginHorizontal: 8, marginBottom: 8, paddingTop: 32, paddingBottom: 52, alignItems: 'center', overflow: 'hidden', position: 'relative' },
-  heroCircle1: { position: 'absolute', width: 200, height: 200, borderRadius: 100, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', top: -50, right: -50 },
-  heroCircle2: { position: 'absolute', width: 140, height: 140, borderRadius: 70, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', top: 50, left: -40 },
-  heroIconRing: { width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(255,255,255,0.12)', justifyContent: 'center', alignItems: 'center', marginBottom: 20, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)' },
-  heroIconInner: { width: 62, height: 62, borderRadius: 31, backgroundColor: C.white, justifyContent: 'center', alignItems: 'center' },
-  heroTitle: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.4, marginBottom: 10 },
-  heroSub: { fontSize: 14, color: 'rgba(255,255,255,0.72)', textAlign: 'center', lineHeight: 22, marginBottom: 24 },
-  availPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  availDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#5EEAD4' },
+  hero: {
+    backgroundColor: C.brand, borderRadius: 24,
+    marginHorizontal: 8, marginBottom: 8,
+    paddingTop: 32, paddingBottom: 52,
+    alignItems: 'center', overflow: 'hidden', position: 'relative',
+  },
+  heroCircle1: {
+    position: 'absolute', width: 200, height: 200, borderRadius: 100,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+    top: -50, right: -50,
+  },
+  heroCircle2: {
+    position: 'absolute', width: 140, height: 140, borderRadius: 70,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)',
+    top: 50, left: -40,
+  },
+  heroIconRing: {
+    width: 80, height: 80, borderRadius: 40,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    justifyContent: 'center', alignItems: 'center',
+    marginBottom: 20, borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  heroIconInner: {
+    width: 62, height: 62, borderRadius: 31,
+    backgroundColor: C.white, justifyContent: 'center', alignItems: 'center',
+  },
+  heroTitle: {
+    fontSize: 26, fontWeight: '800', color: '#fff',
+    letterSpacing: -0.4, marginBottom: 10,
+  },
+  heroSub: {
+    fontSize: 14, color: 'rgba(255,255,255,0.72)',
+    textAlign: 'center', lineHeight: 22, marginBottom: 24,
+  },
+  availPill: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
+    gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
+  },
+  availDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#4ADE80' },
   availText: { fontSize: 12, color: 'rgba(255,255,255,0.85)', fontWeight: '500' },
 
-  card: { backgroundColor: C.white, marginHorizontal: 16, marginBottom: 14, borderRadius: 20, padding: 20, shadowColor: C.black, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.04, shadowRadius: 12, elevation: 3 },
-  cardLabel: { fontSize: 10, fontWeight: '700', color: C.t3, letterSpacing: 1.2, marginBottom: 16 },
+  card: {
+    backgroundColor: C.surface, marginHorizontal: 16, marginBottom: 14,
+    borderRadius: 20, padding: 20,
+    shadowColor: C.black, shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04, shadowRadius: 12, elevation: 3,
+    borderWidth: 1, borderColor: C.border,
+  },
+  cardLabel: {
+    fontSize: 10, fontWeight: '700', color: C.t3,
+    letterSpacing: 1.2, marginBottom: 16,
+  },
   cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  cardTitleIcon: { width: 30, height: 30, borderRadius: 9, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
+  cardTitleIcon: {
+    width: 30, height: 30, borderRadius: 9,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
   cardTitle: { fontSize: 15, fontWeight: '700', color: C.t1 },
 
   stepsContainer: { gap: 4, marginBottom: 16 },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
-  stepNumber: { width: 22, height: 22, borderRadius: 11, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center' },
+  stepNumber: {
+    width: 22, height: 22, borderRadius: 11,
+    backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center',
+  },
   stepNumberText: { color: '#fff', fontSize: 11, fontWeight: '800' },
-  stepIconWrap: { width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  stepIconWrap: {
+    width: 38, height: 38, borderRadius: 12,
+    justifyContent: 'center', alignItems: 'center',
+  },
   stepInfo: { flex: 1 },
   stepTitle: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 2 },
   stepDesc: { fontSize: 11, color: C.t2, lineHeight: 15 },
 
-  escrowBanner: { flexDirection: 'row', gap: 12, backgroundColor: C.brandBg, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: C.brandBorder, alignItems: 'flex-start' },
+  escrowBanner: {
+    flexDirection: 'row', gap: 12,
+    backgroundColor: C.brandBg, borderRadius: 14, padding: 14,
+    borderWidth: 1, borderColor: C.brandBorder, alignItems: 'flex-start',
+  },
   escrowTitle: { fontSize: 13, fontWeight: '700', color: C.brandD, marginBottom: 3 },
   escrowText: { fontSize: 11, color: C.brandD, lineHeight: 17 },
 
-  feeTable: { backgroundColor: '#F9FAFB', borderRadius: 14, padding: 14, marginBottom: 14 },
-  feeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  feeTable: {
+    backgroundColor: C.elev, borderRadius: 14, padding: 14, marginBottom: 14,
+  },
+  feeRow: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center', paddingVertical: 8,
+    borderBottomWidth: 1, borderBottomColor: C.border,
+  },
   feeInfo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  feeLabel: { fontSize: 13, color: '#374151', fontWeight: '500' },
+  feeLabel: { fontSize: 13, color: C.t1, fontWeight: '500' },
   feeValue: { fontSize: 13, fontWeight: '700', color: C.brand },
-  feeExample: { backgroundColor: C.brandBg, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: C.brandBorder },
+
+  feeExample: {
+    backgroundColor: C.brandBg, borderRadius: 14, padding: 14,
+    borderWidth: 1, borderColor: C.brandBorder,
+  },
   feeExampleTitle: { fontSize: 12, fontWeight: '700', color: C.brandD, marginBottom: 10 },
   feeExampleRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
   feeExampleLabel: { fontSize: 12, color: C.brandD },
   feeExampleValue: { fontSize: 12, fontWeight: '700', color: C.brandD },
   feeExampleDivider: { height: 1, backgroundColor: C.brandBorder, marginVertical: 6 },
 
-  channelsCard: { backgroundColor: C.white, marginHorizontal: 16, marginTop: -26, borderRadius: 20, padding: 20, shadowColor: C.black, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.07, shadowRadius: 20, elevation: 8, marginBottom: 14 },
+  channelsCard: {
+    backgroundColor: C.surface, marginHorizontal: 16, marginTop: -26,
+    borderRadius: 20, padding: 20,
+    shadowColor: C.black, shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.07, shadowRadius: 20, elevation: 8,
+    marginBottom: 14,
+    borderWidth: 1, borderColor: C.border,
+  },
   channelsRow: { flexDirection: 'row', gap: 10 },
-  channelBtn: { flex: 1, alignItems: 'center', paddingVertical: 16, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)' },
-  channelIconWrap: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
+  channelBtn: {
+    flex: 1, alignItems: 'center', paddingVertical: 16, borderRadius: 14,
+    borderWidth: 1, borderColor: 'rgba(0,0,0,0.05)',
+  },
+  channelIconWrap: {
+    width: 44, height: 44, borderRadius: 22,
+    justifyContent: 'center', alignItems: 'center', marginBottom: 10,
+  },
   channelLabel: { fontSize: 13, fontWeight: '700', marginBottom: 3 },
   channelSub: { fontSize: 10, color: C.t3, textAlign: 'center' },
 
-  faqHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  faqHeaderRow: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center', marginBottom: 16,
+  },
   topicsScroll: { paddingBottom: 16, gap: 8 },
-  topicChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', paddingHorizontal: 13, paddingVertical: 7, borderRadius: 20 },
+  topicChip: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: C.elev, paddingHorizontal: 13, paddingVertical: 7,
+    borderRadius: 20,
+  },
   topicChipActive: { backgroundColor: C.brand },
   topicChipText: { fontSize: 12, fontWeight: '600', color: C.t2 },
   topicChipTextActive: { color: '#fff' },
   faqList: {},
-  faqItem: { borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
-  faqRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, gap: 12 },
-  faqNumBadge: { width: 28, height: 28, borderRadius: 8, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
+  faqItem: { borderBottomWidth: 1, borderBottomColor: C.border },
+  faqRow: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingVertical: 16, gap: 12,
+  },
+  faqNumBadge: {
+    width: 28, height: 28, borderRadius: 8,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
   faqNum: { fontSize: 10, fontWeight: '800', color: C.brandD },
   faqQ: { flex: 1, fontSize: 14, fontWeight: '600', color: C.t1, lineHeight: 20 },
   faqAnswer: { paddingLeft: 40, paddingBottom: 16, paddingRight: 4 },
@@ -353,15 +496,38 @@ const styles = StyleSheet.create({
   emptyFAQText: { fontSize: 14, color: C.t3, marginTop: 10, marginBottom: 8 },
   emptyFAQLink: { fontSize: 13, color: C.brand, fontWeight: '600' },
 
-  ctaFooter: { marginHorizontal: 16, marginBottom: 8, borderRadius: 22, overflow: 'hidden', backgroundColor: C.brand, padding: 28, alignItems: 'center', position: 'relative' },
+  ctaFooter: {
+    marginHorizontal: 16, marginBottom: 8,
+    borderRadius: 22, overflow: 'hidden',
+    backgroundColor: C.brand, padding: 28,
+    alignItems: 'center', position: 'relative',
+  },
   ctaIconRow: { marginBottom: 14 },
-  ctaIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)' },
-  ctaTitle: { fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.3, marginBottom: 8 },
-  ctaSub: { fontSize: 13, color: 'rgba(255,255,255,0.68)', textAlign: 'center', lineHeight: 20, marginBottom: 24 },
+  ctaIcon: {
+    width: 52, height: 52, borderRadius: 26,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    justifyContent: 'center', alignItems: 'center',
+    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.2)',
+  },
+  ctaTitle: {
+    fontSize: 20, fontWeight: '800', color: '#fff',
+    letterSpacing: -0.3, marginBottom: 8,
+  },
+  ctaSub: {
+    fontSize: 13, color: 'rgba(255,255,255,0.68)',
+    textAlign: 'center', lineHeight: 20, marginBottom: 24,
+  },
   ctaButtons: { flexDirection: 'row', gap: 12, width: '100%' },
-  ctaPrimary: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#25D366', paddingVertical: 14, borderRadius: 14, gap: 8 },
+  ctaPrimary: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: C.whatsapp, paddingVertical: 14, borderRadius: 14, gap: 8,
+  },
   ctaPrimaryText: { fontSize: 14, fontWeight: '700', color: '#fff' },
-  ctaSecondary: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.95)', paddingVertical: 14, borderRadius: 14, gap: 8 },
+  ctaSecondary: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    paddingVertical: 14, borderRadius: 14, gap: 8,
+  },
   ctaSecondaryText: { fontSize: 14, fontWeight: '700', color: C.brand },
 });
 

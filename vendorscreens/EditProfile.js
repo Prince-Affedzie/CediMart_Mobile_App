@@ -33,28 +33,45 @@ const BANNER_HEIGHT = 180;
 const AVATAR_SIZE = 90;
 const AVATAR_OFFSET = AVATAR_SIZE / 2;
 
-// ─── Brand Colors ───────────────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg: '#F8FAFC',
-  surface: '#FFFFFF',
-  border: '#F1F5F9',
-  brand: '#0D9488',
-  brandD: '#0F766E',
-  brandBg: '#F0FDFA',
-  brandBorder: '#99F6E4',
-  accent: '#F97316',
-  accentBg: '#FFF7ED',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
-  success: '#059669',
-  successBg: '#ECFDF5',
-  info: '#0284C7',
-  infoBg: '#F0F9FF',
-  danger: '#DC2626',
-  dangerBg: '#FEF2F2',
-  skeleton: '#EEF2F6',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  purple:       '#7C3AED',
+  purpleBg:     '#F5F3FF',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 const CAMPUS_LABELS = {
@@ -93,7 +110,7 @@ const SettingsRow = ({ iconName, iconBg, iconColor, label, value, onPress, isLas
       <Text style={styles.rowLabel}>{label}</Text>
       {value ? <Text style={styles.rowValue}>{value}</Text> : null}
     </View>
-    {onPress && <Ionicons name="chevron-forward" size={16} color={C.textMuted} />}
+    {onPress && <Ionicons name="chevron-forward" size={16} color={C.t3} />}
   </TouchableOpacity>
 );
 
@@ -112,7 +129,7 @@ const Field = ({ label, value, onChangeText, placeholder, keyboardType, editable
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
-      placeholderTextColor={C.textMuted}
+      placeholderTextColor={C.t3}
       keyboardType={keyboardType || 'default'}
       editable={editable}
       multiline={multiline}
@@ -179,7 +196,7 @@ const VendorAccountScreen = () => {
       setExistingProfile(profile.profileImage || '');
       setBannerPreview(profile.storeBanner || '');
       setProfilePreview(profile.profileImage || '');
-      
+
       Animated.timing(fadeAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
     }
   }, [profile]);
@@ -358,7 +375,7 @@ const VendorAccountScreen = () => {
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerIconBtn}>
-            <Ionicons name="arrow-back" size={20} color={C.text} />
+            <Ionicons name="arrow-back" size={20} color={C.t1} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Account</Text>
           <View style={{ width: 36 }} />
@@ -373,8 +390,7 @@ const VendorAccountScreen = () => {
   const isVerified = profile?.isVerified;
   const rating = profile?.rating || 0;
   const categories = profile?.categories || [];
-  
-  // Use user from AuthContext for followers/following
+
   const followersCount = user?.followers?.length || user?.followersCount || 0;
   const followingCount = user?.following?.length || user?.followingCount || 0;
 
@@ -383,7 +399,7 @@ const VendorAccountScreen = () => {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerIconBtn}>
-            <Ionicons name="arrow-back" size={20} color={C.text} />
+            <Ionicons name="arrow-back" size={20} color={C.t1} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Account</Text>
           {isEditing ? (
@@ -489,8 +505,8 @@ const VendorAccountScreen = () => {
 
                 {/* Followers & Following - Circular icon cards */}
                 <View style={styles.followStatsRow}>
-                  <TouchableOpacity 
-                    style={styles.followStatCard} 
+                  <TouchableOpacity
+                    style={styles.followStatCard}
                     onPress={() => navigation.navigate('Followers')}
                     activeOpacity={0.75}
                   >
@@ -501,8 +517,8 @@ const VendorAccountScreen = () => {
                     <Text style={styles.followStatLabel}>Followers</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity 
-                    style={styles.followStatCard} 
+                  <TouchableOpacity
+                    style={styles.followStatCard}
                     onPress={() => navigation.navigate('Following')}
                     activeOpacity={0.75}
                   >
@@ -575,60 +591,59 @@ const VendorAccountScreen = () => {
               </Section>
 
               <Section label="Community">
-                <SettingsRow 
-                  iconName="newspaper-outline" 
-                  iconBg="#F5F3FF" 
-                  iconColor="#7C3AED" 
-                  label="My Posts" 
-                  //value={`${profile?.feedPostsCount || 0} posts`}
-                  onPress={() => navigation.navigate('MyFeedPosts')} 
+                <SettingsRow
+                  iconName="newspaper-outline"
+                  iconBg={C.purpleBg}
+                  iconColor={C.purple}
+                  label="My Posts"
+                  onPress={() => navigation.navigate('MyFeedPosts')}
                 />
-                <SettingsRow 
-                  iconName="bookmark-outline" 
-                  iconBg="#FFFBEB" 
-                  iconColor="#F59E0B" 
-                  label="Saved Posts" 
+                <SettingsRow
+                  iconName="bookmark-outline"
+                  iconBg={C.accentBg}
+                  iconColor={C.accent}
+                  label="Saved Posts"
                   value="View your saved items"
-                  onPress={() => navigation.navigate('SavedPosts')} 
+                  onPress={() => navigation.navigate('SavedPosts')}
                 />
-                <SettingsRow 
-                  iconName="people-outline" 
-                  iconBg="#F0F9FF" 
-                  iconColor="#0284C7" 
-                  label="Followers" 
+                <SettingsRow
+                  iconName="people-outline"
+                  iconBg={C.infoBg}
+                  iconColor={C.info}
+                  label="Followers"
                   value={`${followersCount} followers`}
-                  onPress={() => navigation.navigate('Followers')} 
+                  onPress={() => navigation.navigate('Followers')}
                 />
-                <SettingsRow 
-                  iconName="person-add-outline" 
-                  iconBg="#ECFDF5" 
-                  iconColor="#059669" 
-                  label="Following" 
+                <SettingsRow
+                  iconName="person-add-outline"
+                  iconBg={C.successBg}
+                  iconColor={C.success}
+                  label="Following"
                   value={`${followingCount} people`}
                   onPress={() => navigation.navigate('Following')}
-                  isLast 
+                  isLast
                 />
               </Section>
 
               <Section label="Referrals">
-                <SettingsRow 
-                  iconName="people-outline" 
-                  iconBg="#F0FDF4" 
-                  iconColor="#16A34A" 
-                  label="Referral Stats" 
-                  value="Track your referrals & earnings" 
-                  onPress={() => navigation.navigate('ReferralStats')} 
+                <SettingsRow
+                  iconName="people-outline"
+                  iconBg={C.successBg}
+                  iconColor={C.success}
+                  label="Referral Stats"
+                  value="Track your referrals & earnings"
+                  onPress={() => navigation.navigate('ReferralStats')}
                 />
               </Section>
 
               <Section label="Support">
-                <SettingsRow iconName="help-circle-outline" iconBg="#FFF3E0" iconColor="#E65100" label="Help & FAQ" value="Common questions answered" onPress={() => navigation.navigate('VendorSupport')} />
-                <SettingsRow iconName="chatbubble-ellipses-outline" iconBg="#E8F5E9" iconColor="#2E7D32" label="Contact support" value="Chat with our team" onPress={() => navigation.navigate('VendorSupport')} />
-                <SettingsRow iconName="document-text-outline" iconBg="#F5F5F5" iconColor="#616161" label="Privacy policy" value="Terms & conditions" onPress={() => navigation.navigate('PrivacyPolicy')} />
+                <SettingsRow iconName="help-circle-outline" iconBg={C.accentBg} iconColor={C.accent} label="Help & FAQ" value="Common questions answered" onPress={() => navigation.navigate('VendorSupport')} />
+                <SettingsRow iconName="chatbubble-ellipses-outline" iconBg={C.brandBg} iconColor={C.brand} label="Contact support" value="Chat with our team" onPress={() => navigation.navigate('VendorSupport')} />
+                <SettingsRow iconName="document-text-outline" iconBg={C.elev} iconColor={C.t2} label="Privacy policy" value="Terms & conditions" onPress={() => navigation.navigate('PrivacyPolicy')} />
               </Section>
 
               <Section label="Account">
-                <SettingsRow iconName="log-out-outline" iconBg="#FFEBEE" iconColor="#D32F2F" label="Log out" onPress={handleLogout} isLast />
+                <SettingsRow iconName="log-out-outline" iconBg={C.dangerBg} iconColor={C.danger} label="Log out" onPress={handleLogout} isLast />
               </Section>
 
               <Text style={styles.versionText}>CediMart Vendor · v5.1.0</Text>
@@ -644,105 +659,169 @@ const VendorAccountScreen = () => {
 // ─── Styles ─────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
-  header: { backgroundColor: C.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  headerIconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.bg, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '700', color: C.text },
+  header: {
+    backgroundColor: C.surface, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14,
+    borderBottomWidth: 1, borderBottomColor: C.border,
+  },
+  headerIconBtn: {
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center',
+  },
+  headerTitle: { fontSize: 17, fontWeight: '700', color: C.t1 },
   headerActions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  editIconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center' },
-  cancelBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1.5, borderColor: C.border },
-  cancelBtnText: { fontSize: 13, fontWeight: '600', color: C.text },
-  saveBtn: { backgroundColor: C.brand, paddingHorizontal: 18, paddingVertical: 7, borderRadius: 20, minWidth: 68, alignItems: 'center' },
+  editIconBtn: {
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center',
+  },
+  cancelBtn: {
+    paddingHorizontal: 14, paddingVertical: 7,
+    borderRadius: 20, borderWidth: 1.5, borderColor: C.border,
+  },
+  cancelBtnText: { fontSize: 13, fontWeight: '600', color: C.t1 },
+  saveBtn: {
+    backgroundColor: C.brand, paddingHorizontal: 18, paddingVertical: 7,
+    borderRadius: 20, minWidth: 68, alignItems: 'center',
+  },
   saveBtnText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
   scrollContent: { paddingBottom: 20 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: C.bg },
+
   profileHeroBlock: { backgroundColor: C.surface, marginBottom: 16 },
-  bannerContainer: { width: '100%', height: BANNER_HEIGHT, backgroundColor: C.brandBg, position: 'relative', overflow: 'hidden' },
+  bannerContainer: {
+    width: '100%', height: BANNER_HEIGHT,
+    backgroundColor: C.brandBg, position: 'relative', overflow: 'hidden',
+  },
   bannerImage: { width: '100%', height: '100%', position: 'absolute' },
   bannerControls: { position: 'absolute', bottom: 12, right: 12, flexDirection: 'row', gap: 8 },
-  bannerCtrlBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20 },
+  bannerCtrlBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20,
+  },
   bannerCtrlBtnRed: { backgroundColor: 'rgba(198,40,40,0.8)', paddingHorizontal: 10 },
   bannerCtrlText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  bannerEmpty: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 6, borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: C.brandBorder },
-  bannerEmptyIconWrap: { width: 54, height: 54, borderRadius: 27, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
+  bannerEmpty: {
+    flex: 1, justifyContent: 'center', alignItems: 'center', gap: 6,
+    borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: C.brandBorder,
+  },
+  bannerEmptyIconWrap: {
+    width: 54, height: 54, borderRadius: 27,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
   bannerEmptyText: { fontSize: 13, fontWeight: '600', color: C.brand },
+
   avatarRow: { paddingHorizontal: 20, marginTop: -AVATAR_OFFSET, flexDirection: 'row', alignItems: 'flex-end' },
   avatarPosWrap: { position: 'relative', marginBottom: 4 },
-  avatarRing: { width: AVATAR_SIZE + 6, height: AVATAR_SIZE + 6, borderRadius: (AVATAR_SIZE + 6) / 2, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 6, elevation: 5 },
+  avatarRing: {
+    width: AVATAR_SIZE + 6, height: AVATAR_SIZE + 6,
+    borderRadius: (AVATAR_SIZE + 6) / 2, backgroundColor: '#fff',
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15, shadowRadius: 6, elevation: 5,
+  },
   avatarImage: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 },
-  avatarPlaceholder: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
+  avatarPlaceholder: {
+    width: AVATAR_SIZE, height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2, backgroundColor: C.brandBg,
+    justifyContent: 'center', alignItems: 'center',
+  },
   avatarInitial: { fontSize: 34, fontWeight: '800', color: C.brandD },
-  avatarCameraBtn: { position: 'absolute', bottom: 4, right: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#fff' },
+  avatarCameraBtn: {
+    position: 'absolute', bottom: 4, right: 0,
+    width: 26, height: 26, borderRadius: 13,
+    backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center',
+    borderWidth: 2, borderColor: '#fff',
+  },
   profileMeta: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 18, alignItems: 'flex-start' },
   profileNameRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', width: '100%' },
-  profileName: { fontSize: 20, fontWeight: '800', color: C.text, letterSpacing: -0.3 },
-  profileStoreName: { fontSize: 14, color: C.textOff, fontWeight: '500', marginTop: 2 },
-  profileLocation: { fontSize: 13, color: C.textMuted, marginTop: 2, marginBottom: 14 },
+  profileName: { fontSize: 20, fontWeight: '800', color: C.t1, letterSpacing: -0.3 },
+  profileStoreName: { fontSize: 14, color: C.t2, fontWeight: '500', marginTop: 2 },
+  profileLocation: { fontSize: 13, color: C.t3, marginTop: 2, marginBottom: 14 },
 
-  // Followers/Following circular cards
   followStatsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
-    width: '100%',
+    flexDirection: 'row', gap: 10, marginBottom: 14, width: '100%',
   },
   followStatCard: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: C.surface,
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    borderWidth: 1,
-    borderColor: C.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+    flex: 1, alignItems: 'center', gap: 4,
+    backgroundColor: C.surface, borderRadius: 16,
+    paddingVertical: 12, paddingHorizontal: 8,
+    borderWidth: 1, borderColor: C.border,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04, shadowRadius: 6, elevation: 2,
   },
   followStatIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 2,
+    width: 40, height: 40, borderRadius: 20,
+    justifyContent: 'center', alignItems: 'center', marginBottom: 2,
   },
-  followStatValue: { fontSize: 16, fontWeight: '800', color: C.text },
-  followStatLabel: { fontSize: 10, color: C.textMuted, fontWeight: '500' },
+  followStatValue: { fontSize: 16, fontWeight: '800', color: C.t1 },
+  followStatLabel: { fontSize: 10, color: C.t3, fontWeight: '500' },
 
-  verifiedChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.successBg, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6 },
+  verifiedChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.successBg, borderRadius: 20,
+    paddingHorizontal: 12, paddingVertical: 6,
+  },
   pendingChip: { backgroundColor: C.accentBg },
   chipDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.success },
   chipDotPending: { backgroundColor: C.accent },
   chipText: { fontSize: 12, fontWeight: '600', color: C.success },
   chipTextPending: { color: C.accent },
-  shareBannerBtn: { position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', zIndex: 10 },
-  shareProfileBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.brandBg, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.brandBorder, marginLeft: 'auto', marginBottom: 4 },
+  shareBannerBtn: {
+    position: 'absolute', top: 12, right: 12,
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center', alignItems: 'center', zIndex: 10,
+  },
+  shareProfileBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.brandBg, paddingHorizontal: 14, paddingVertical: 8,
+    borderRadius: 20, borderWidth: 1, borderColor: C.brandBorder,
+    marginLeft: 'auto', marginBottom: 4,
+  },
   shareProfileBtnText: { fontSize: 13, fontWeight: '700', color: C.brand },
+
   body: { paddingHorizontal: 16 },
   section: { marginBottom: 22 },
-  sectionLabel: { fontSize: 11, fontWeight: '700', color: C.textMuted, letterSpacing: 0.6, textTransform: 'uppercase', marginBottom: 8, paddingLeft: 4 },
+  sectionLabel: {
+    fontSize: 11, fontWeight: '700', color: C.t3,
+    letterSpacing: 0.6, textTransform: 'uppercase',
+    marginBottom: 8, paddingLeft: 4,
+  },
   sectionCard: { backgroundColor: C.surface, borderRadius: 16, overflow: 'hidden' },
-  settingsRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 16, borderBottomWidth: 0.5, borderBottomColor: C.border },
+  settingsRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingVertical: 13, paddingHorizontal: 16,
+    borderBottomWidth: 0.5, borderBottomColor: C.border,
+  },
   settingsRowLast: { borderBottomWidth: 0 },
-  rowIcon: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', flexShrink: 0 },
+  rowIcon: {
+    width: 36, height: 36, borderRadius: 18,
+    justifyContent: 'center', alignItems: 'center', flexShrink: 0,
+  },
   rowBody: { flex: 1 },
-  rowLabel: { fontSize: 14, fontWeight: '600', color: C.text },
-  rowValue: { fontSize: 11, color: C.textMuted, marginTop: 1 },
+  rowLabel: { fontSize: 14, fontWeight: '600', color: C.t1 },
+  rowValue: { fontSize: 11, color: C.t3, marginTop: 1 },
   fieldsContainer: { padding: 16, gap: 14 },
   fieldGroup: {},
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: C.textOff, marginBottom: 7 },
-  fieldInput: { backgroundColor: C.bg, borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: C.text },
-  fieldInputDisabled: { backgroundColor: C.bg, color: C.textOff },
+  fieldLabel: { fontSize: 13, fontWeight: '600', color: C.t2, marginBottom: 7 },
+  fieldInput: {
+    backgroundColor: C.elev, borderWidth: 1, borderColor: C.border,
+    borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
+    fontSize: 15, color: C.t1,
+  },
+  fieldInputDisabled: { backgroundColor: C.elev, color: C.t2 },
   fieldInputMultiline: { height: 80, textAlignVertical: 'top', paddingTop: 12 },
   categoriesContainer: { padding: 16 },
   categoriesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  categoryChip: { backgroundColor: C.brandBg, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: C.brandBorder },
+  categoryChip: {
+    backgroundColor: C.brandBg, paddingHorizontal: 12, paddingVertical: 6,
+    borderRadius: 20, borderWidth: 1, borderColor: C.brandBorder,
+  },
   categoryChipText: { fontSize: 12, fontWeight: '600', color: C.brand },
-  noDataText: { fontSize: 13, color: C.textMuted, fontStyle: 'italic' },
-  versionText: { textAlign: 'center', fontSize: 12, color: C.textMuted, marginTop: 8 },
+  noDataText: { fontSize: 13, color: C.t3, fontStyle: 'italic' },
+  versionText: { textAlign: 'center', fontSize: 12, color: C.t3, marginTop: 8 },
 });
 
 export default VendorAccountScreen;

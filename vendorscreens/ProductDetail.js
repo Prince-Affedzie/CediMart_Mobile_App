@@ -14,29 +14,42 @@ import { shareProduct } from '../utils/shareUtils';
 
 const { width } = Dimensions.get('window');
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
   successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
+
   info:         '#0284C7',
   infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
   white:        '#FFFFFF',
   black:        '#000000',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
 };
 
 const CAMPUS_LABELS = {
@@ -49,22 +62,22 @@ const CONDITION_CONFIG = {
   'new':           { label: 'New',           bg: C.successBg, text: C.success, icon: 'sparkles' },
   'like-new':      { label: 'Like New',      bg: C.successBg, text: C.success, icon: 'star' },
   'excellent':     { label: 'Excellent',     bg: C.brandBg,   text: C.brand,   icon: 'thumbs-up' },
-  'good':          { label: 'Good',          bg: C.accentBg,  text: '#D97706', icon: 'checkmark-circle' },
-  'fair':          { label: 'Fair',          bg: '#FFF7ED',   text: '#EA580C', icon: 'alert-circle' },
-  'slightly-used': { label: 'Slightly Used', bg: '#FFF7ED',   text: '#EA580C', icon: 'time' },
+  'good':          { label: 'Good',          bg: C.accentBg,  text: C.accent,  icon: 'checkmark-circle' },
+  'fair':          { label: 'Fair',          bg: C.accentBg,  text: C.accent,  icon: 'alert-circle' },
+  'slightly-used': { label: 'Slightly Used', bg: C.accentBg,  text: C.accent,  icon: 'time' },
   'for-parts':     { label: 'For Parts',     bg: C.dangerBg,  text: C.danger,  icon: 'construct' },
 };
 
 const TAG_CONFIG = {
-  'featured':         { label: 'Featured',         bg: C.accentBg,  text: '#D97706', icon: 'star' },
+  'featured':         { label: 'Featured',         bg: C.accentBg,  text: C.accent,  icon: 'star' },
   'urgent-sale':      { label: 'Urgent Sale',       bg: C.dangerBg,  text: C.danger,  icon: 'flash' },
   'popular':          { label: 'Popular',           bg: '#F3E8FF',  text: '#7E22CE', icon: 'trending-up' },
   'discounted':       { label: 'Discounted',        bg: C.successBg, text: C.success, icon: 'pricetag' },
   'new-arrival':      { label: 'New Arrival',       bg: C.brandBg,   text: C.brand,   icon: 'sparkles' },
-  'student-favorite': { label: 'Student Favorite',  bg: '#FFF7ED',   text: '#EA580C', icon: 'heart' },
+  'student-favorite': { label: 'Student Favorite',  bg: C.accentBg,  text: C.accent,  icon: 'heart' },
 };
 
-const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/400x400/F5F5F5/BDBDBD?text=No+Image';
+const PLACEHOLDER_IMAGE = 'https://via.placeholder.com/400x400/F3F5F8/7D8797?text=No+Image';
 
 // ─── Collapsible Section ─────────────────────────────────────────────────────
 const CollapsibleSection = ({ title, children, defaultOpen = false, badge }) => {
@@ -95,7 +108,7 @@ const CollapsibleSection = ({ title, children, defaultOpen = false, badge }) => 
 };
 
 const colStyles = StyleSheet.create({
-  wrap: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#EBEBEB' },
+  wrap: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 18, paddingHorizontal: 24 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { fontSize: 15, fontWeight: '700', color: C.t1 },
@@ -155,7 +168,7 @@ const ReviewCard = ({ review }) => {
 };
 
 const reviewStyles = StyleSheet.create({
-  card: { backgroundColor: '#FAFAFA', borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: '#F0F0F0' },
+  card: { backgroundColor: C.elev, borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: C.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
   avatarText: { fontSize: 14, fontWeight: '700', color: C.brand },
@@ -163,7 +176,7 @@ const reviewStyles = StyleSheet.create({
   name: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 2 },
   starsRow: { flexDirection: 'row' },
   date: { fontSize: 11, color: C.t3, fontWeight: '500' },
-  comment: { fontSize: 13, color: '#555', lineHeight: 20 },
+  comment: { fontSize: 13, color: C.t2, lineHeight: 20 },
 });
 
 // ─── Specifications Table ────────────────────────────────────────────────────
@@ -184,9 +197,9 @@ const SpecsTable = ({ specifications }) => {
 };
 
 const spS = StyleSheet.create({
-  table: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0' },
-  row: { flexDirection: 'row', paddingVertical: 11, paddingHorizontal: 14, backgroundColor: C.white },
-  rowAlt: { backgroundColor: '#FAFAFA' },
+  table: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
+  row: { flexDirection: 'row', paddingVertical: 11, paddingHorizontal: 14, backgroundColor: C.surface },
+  rowAlt: { backgroundColor: C.elev },
   key:   { width: '40%', fontSize: 12.5, color: C.t3, fontWeight: '600' },
   value: { flex: 1, fontSize: 12.5, color: C.t1, fontWeight: '600' },
 });
@@ -270,7 +283,7 @@ const ImageGallery = ({ images, activeIndex, onScroll }) => {
 };
 
 const galS = StyleSheet.create({
-  wrapper: { backgroundColor: '#E5E7EB' },
+  wrapper: { backgroundColor: C.elev },
   arrowBtn: { position: 'absolute', top: '40%', width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'center', alignItems: 'center' },
   arrowLeft:  { left: 12 }, arrowRight: { right: 12 },
   counterPill: { position: 'absolute', top: Platform.OS === 'ios' ? 54 : 44, right: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.42)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
@@ -327,8 +340,15 @@ const VendorProductDetailScreen = () => {
     return (
       <View style={styles.fullScreen}>
         <StatusBar barStyle="dark-content" backgroundColor={C.white} />
-        <SafeAreaView style={styles.minimalNav} edges={['top']}><TouchableOpacity style={styles.navIconBtn} onPress={() => navigation.goBack()}><Ionicons name="chevron-back" size={22} color={C.t1} /></TouchableOpacity></SafeAreaView>
-        <View style={styles.loadingContainer}><ActivityIndicator size="large" color={C.brand} /><Text style={styles.loadingText}>Loading listing…</Text></View>
+        <SafeAreaView style={styles.minimalNav} edges={['top']}>
+          <TouchableOpacity style={styles.navIconBtn} onPress={() => navigation.goBack()}>
+            <Ionicons name="chevron-back" size={22} color={C.t1} />
+          </TouchableOpacity>
+        </SafeAreaView>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={C.brand} />
+          <Text style={styles.loadingText}>Loading listing…</Text>
+        </View>
       </View>
     );
   }
@@ -363,7 +383,9 @@ const VendorProductDetailScreen = () => {
     <View style={styles.fullScreen}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <SafeAreaView style={styles.floatingNav} edges={['top']}>
-        <TouchableOpacity style={styles.navIconBtn} onPress={() => navigation.goBack()}><Ionicons name="chevron-back" size={22} color={C.t1} /></TouchableOpacity>
+        <TouchableOpacity style={styles.navIconBtn} onPress={() => navigation.goBack()}>
+          <Ionicons name="chevron-back" size={22} color={C.t1} />
+        </TouchableOpacity>
         <View style={styles.navRight}>
           <TouchableOpacity style={[styles.navIconBtn, sharing && styles.navIconBtnSharing]} onPress={handleShare} disabled={sharing} activeOpacity={0.7}>
             {sharing ? <ActivityIndicator size="small" color={C.brand} /> : <Ionicons name="share-social-outline" size={20} color={C.t1} />}
@@ -377,15 +399,43 @@ const VendorProductDetailScreen = () => {
       <Animated.ScrollView style={{ opacity: fadeAnim }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View>
           <ImageGallery images={images} activeIndex={activeImageIndex} onScroll={onImageScroll} />
-          <View style={[styles.conditionOverlay, { backgroundColor: conditionInfo.bg }]}><Ionicons name={conditionInfo.icon} size={11} color={conditionInfo.text} /><Text style={[styles.conditionOverlayText, { color: conditionInfo.text }]}>{conditionInfo.label}</Text></View>
-          {discountActive ? (<View style={styles.discountRibbon}><Ionicons name="pricetags" size={11} color="#fff" /><Text style={styles.discountRibbonText}>{savingsPct}% OFF</Text></View>) : product.tags?.includes('urgent-sale') ? (<View style={styles.urgentTag}><Ionicons name="flash" size={11} color="#fff" /><Text style={styles.urgentTagText}>Urgent Sale</Text></View>) : null}
-          {!isAvailable && (<View style={styles.oosOverlay}><View style={styles.oosBadge}><Ionicons name="close-circle-outline" size={28} color="#fff" /><Text style={styles.oosText}>Sold Out</Text></View></View>)}
+          <View style={[styles.conditionOverlay, { backgroundColor: conditionInfo.bg }]}>
+            <Ionicons name={conditionInfo.icon} size={11} color={conditionInfo.text} />
+            <Text style={[styles.conditionOverlayText, { color: conditionInfo.text }]}>{conditionInfo.label}</Text>
+          </View>
+          {discountActive ? (
+            <View style={styles.discountRibbon}>
+              <Ionicons name="pricetags" size={11} color="#fff" />
+              <Text style={styles.discountRibbonText}>{savingsPct}% OFF</Text>
+            </View>
+          ) : product.tags?.includes('urgent-sale') ? (
+            <View style={styles.urgentTag}>
+              <Ionicons name="flash" size={11} color="#fff" />
+              <Text style={styles.urgentTagText}>Urgent Sale</Text>
+            </View>
+          ) : null}
+          {!isAvailable && (
+            <View style={styles.oosOverlay}>
+              <View style={styles.oosBadge}>
+                <Ionicons name="close-circle-outline" size={28} color="#fff" />
+                <Text style={styles.oosText}>Sold Out</Text>
+              </View>
+            </View>
+          )}
         </View>
 
         <View style={styles.infoPanel}>
           {product.tags?.length > 0 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tagsScroll}>
-              {product.tags.map(tag => { const cfg = TAG_CONFIG[tag] || { label: tag, bg: C.brandBg, text: C.brand }; return (<View key={tag} style={[styles.tag, { backgroundColor: cfg.bg }]}>{cfg.icon && <Ionicons name={cfg.icon} size={11} color={cfg.text} />}<Text style={[styles.tagText, { color: cfg.text }]}>{cfg.label}</Text></View>); })}
+              {product.tags.map(tag => {
+                const cfg = TAG_CONFIG[tag] || { label: tag, bg: C.brandBg, text: C.brand };
+                return (
+                  <View key={tag} style={[styles.tag, { backgroundColor: cfg.bg }]}>
+                    {cfg.icon && <Ionicons name={cfg.icon} size={11} color={cfg.text} />}
+                    <Text style={[styles.tagText, { color: cfg.text }]}>{cfg.label}</Text>
+                  </View>
+                );
+              })}
             </ScrollView>
           )}
 
@@ -394,46 +444,103 @@ const VendorProductDetailScreen = () => {
             {product.brand && <Text style={styles.brandText}>by {product.brand}</Text>}
             {discountActive ? (
               <View style={styles.priceBlockDiscount}>
-                <View style={styles.priceRowDiscount}><Text style={styles.price}>GH₵ {currentPrice.toFixed(2)}</Text>{savingsPct > 0 && <View style={styles.savingsBadge}><Text style={styles.savingsBadgeText}>-{savingsPct}%</Text></View>}</View>
-                {originalPrice && <View style={styles.wasRow}><Text style={styles.wasPrice}>GH₵ {originalPrice.toFixed(2)}</Text>{savingsAmount > 0 && <Text style={styles.youSave}>You save GH₵ {savingsAmount.toFixed(2)}</Text>}</View>}
+                <View style={styles.priceRowDiscount}>
+                  <Text style={styles.price}>GH₵ {currentPrice.toFixed(2)}</Text>
+                  {savingsPct > 0 && <View style={styles.savingsBadge}><Text style={styles.savingsBadgeText}>-{savingsPct}%</Text></View>}
+                </View>
+                {originalPrice && (
+                  <View style={styles.wasRow}>
+                    <Text style={styles.wasPrice}>GH₵ {originalPrice.toFixed(2)}</Text>
+                    {savingsAmount > 0 && <Text style={styles.youSave}>You save GH₵ {savingsAmount.toFixed(2)}</Text>}
+                  </View>
+                )}
                 <DiscountCountdown endDate={discount?.discountEndDate} />
               </View>
             ) : (
-              <View style={styles.priceRow}><Text style={styles.price}>GH₵ {currentPrice.toFixed(2)}</Text>{product.negotiable && <View style={styles.negotiableChip}><Ionicons name="chatbubble-ellipses-outline" size={11} color="#D97706" /><Text style={styles.negotiableChipText}>Negotiable</Text></View>}</View>
+              <View style={styles.priceRow}>
+                <Text style={styles.price}>GH₵ {currentPrice.toFixed(2)}</Text>
+                {product.negotiable && (
+                  <View style={styles.negotiableChip}>
+                    <Ionicons name="chatbubble-ellipses-outline" size={11} color={C.accent} />
+                    <Text style={styles.negotiableChipText}>Negotiable</Text>
+                  </View>
+                )}
+              </View>
             )}
-            {discountActive && product.negotiable && <View style={[styles.negotiableChip, { marginTop: 10, alignSelf: 'flex-start' }]}><Ionicons name="chatbubble-ellipses-outline" size={11} color="#D97706" /><Text style={styles.negotiableChipText}>Negotiable</Text></View>}
-            {(product.numReviews ?? 0) > 0 && <View style={{ marginTop: 10 }}><StarRow rating={product.rating || 0} count={product.numReviews || 0} /></View>}
+            {discountActive && product.negotiable && (
+              <View style={[styles.negotiableChip, { marginTop: 10, alignSelf: 'flex-start' }]}>
+                <Ionicons name="chatbubble-ellipses-outline" size={11} color={C.accent} />
+                <Text style={styles.negotiableChipText}>Negotiable</Text>
+              </View>
+            )}
+            {(product.numReviews ?? 0) > 0 && (
+              <View style={{ marginTop: 10 }}>
+                <StarRow rating={product.rating || 0} count={product.numReviews || 0} />
+              </View>
+            )}
             {((product.views ?? 0) > 0 || (product.favorites ?? 0) > 0) && (
               <View style={styles.metaCaptionRow}>
-                {(product.views ?? 0) > 0 && <View style={styles.metaCaptionItem}><Ionicons name="eye-outline" size={12} color={C.t3} /><Text style={styles.metaCaptionText}>{product.views} views</Text></View>}
-                {(product.favorites ?? 0) > 0 && <View style={styles.metaCaptionItem}><Ionicons name="heart-outline" size={12} color={C.t3} /><Text style={styles.metaCaptionText}>{product.favorites} saved</Text></View>}
+                {(product.views ?? 0) > 0 && (
+                  <View style={styles.metaCaptionItem}>
+                    <Ionicons name="eye-outline" size={12} color={C.t3} />
+                    <Text style={styles.metaCaptionText}>{product.views} views</Text>
+                  </View>
+                )}
+                {(product.favorites ?? 0) > 0 && (
+                  <View style={styles.metaCaptionItem}>
+                    <Ionicons name="heart-outline" size={12} color={C.t3} />
+                    <Text style={styles.metaCaptionText}>{product.favorites} saved</Text>
+                  </View>
+                )}
               </View>
             )}
           </View>
 
           <View style={[styles.availBanner, !isAvailable && styles.availBannerOos, isLowStock && styles.availBannerLow]}>
             <View style={[styles.availDot, { backgroundColor: isAvailable ? (isLowStock ? C.accent : C.success) : C.danger }]} />
-            <Text style={[styles.availText, { color: isAvailable ? (isLowStock ? '#D97706' : C.success) : C.danger }]}>{!isAvailable ? 'Currently unavailable' : isLowStock ? `Only ${stockCount} left` : `${stockCount} in stock`}</Text>
+            <Text style={[styles.availText, { color: isAvailable ? (isLowStock ? C.accent : C.success) : C.danger }]}>
+              {!isAvailable ? 'Currently unavailable' : isLowStock ? `Only ${stockCount} left` : `${stockCount} in stock`}
+            </Text>
           </View>
 
-          <CollapsibleSection title="Product Details" defaultOpen><View style={styles.infoRowsWrap}>{infoItems.map((item, i) => <InfoRow key={i} icon={item.icon} label={item.label} value={item.value} isLast={i === infoItems.length - 1} />)}</View></CollapsibleSection>
+          <CollapsibleSection title="Product Details" defaultOpen>
+            <View style={styles.infoRowsWrap}>
+              {infoItems.map((item, i) => <InfoRow key={i} icon={item.icon} label={item.label} value={item.value} isLast={i === infoItems.length - 1} />)}
+            </View>
+          </CollapsibleSection>
           {specifications && <CollapsibleSection title="Specifications" defaultOpen><SpecsTable specifications={specifications} /></CollapsibleSection>}
           {!!product.description && <CollapsibleSection title="Description" defaultOpen><Text style={styles.descText}>{product.description}</Text></CollapsibleSection>}
 
           {reviews.length > 0 && (
             <CollapsibleSection title="Reviews" badge={reviews.length} defaultOpen={reviews.length <= 3}>
-              <View style={styles.ratingOverview}><View style={styles.ratingBig}><Text style={styles.ratingBigNum}>{(product.rating || 0).toFixed(1)}</Text><StarRow rating={product.rating || 0} size={14} /><Text style={styles.ratingBigSub}>{reviews.length} review{reviews.length !== 1 ? 's' : ''}</Text></View></View>
+              <View style={styles.ratingOverview}>
+                <View style={styles.ratingBig}>
+                  <Text style={styles.ratingBigNum}>{(product.rating || 0).toFixed(1)}</Text>
+                  <StarRow rating={product.rating || 0} size={14} />
+                  <Text style={styles.ratingBigSub}>{reviews.length} review{reviews.length !== 1 ? 's' : ''}</Text>
+                </View>
+              </View>
               {visibleReviews.map((review, idx) => <ReviewCard key={review._id || idx} review={review} />)}
-              {reviews.length > 3 && <TouchableOpacity style={styles.showMoreBtn} onPress={() => setShowAllReviews(v => !v)}><Text style={styles.showMoreBtnText}>{showAllReviews ? 'Show less' : `Show all ${reviews.length} reviews`}</Text></TouchableOpacity>}
+              {reviews.length > 3 && (
+                <TouchableOpacity style={styles.showMoreBtn} onPress={() => setShowAllReviews(v => !v)}>
+                  <Text style={styles.showMoreBtnText}>{showAllReviews ? 'Show less' : `Show all ${reviews.length} reviews`}</Text>
+                </TouchableOpacity>
+              )}
             </CollapsibleSection>
           )}
 
           <View style={styles.actionsSection}>
             <TouchableOpacity style={styles.editListingBtn} onPress={() => navigation.navigate('UpdateProduct', { productId: product._id || productId })} activeOpacity={0.88}>
-              <Ionicons name="create-outline" size={20} color="#fff" /><Text style={styles.editListingBtnText}>Edit Listing</Text>
+              <Ionicons name="create-outline" size={20} color="#fff" />
+              <Text style={styles.editListingBtnText}>Edit Listing</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.deleteListingBtn} onPress={handleDelete} disabled={deleting} activeOpacity={0.85}>
-              {deleting ? <ActivityIndicator size="small" color={C.danger} /> : <><Ionicons name="trash-outline" size={20} color={C.danger} /><Text style={styles.deleteListingBtnText}>Delete</Text></>}
+              {deleting ? <ActivityIndicator size="small" color={C.danger} /> : (
+                <>
+                  <Ionicons name="trash-outline" size={20} color={C.danger} />
+                  <Text style={styles.deleteListingBtnText}>Delete</Text>
+                </>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -445,12 +552,12 @@ const VendorProductDetailScreen = () => {
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  fullScreen:  { flex: 1, backgroundColor: '#F8FAFC' },
+  fullScreen:  { flex: 1, backgroundColor: C.bg },
   floatingNav: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10 },
   minimalNav:  { paddingHorizontal: 16, paddingVertical: 10 },
   navRight:    { flexDirection: 'row', gap: 6 },
   navIconBtn:  { width: 42, height: 42, borderRadius: 21, backgroundColor: C.white, justifyContent: 'center', alignItems: 'center', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6, elevation: 4 },
-  navIconBtnSharing: { backgroundColor: '#F5F5F5' },
+  navIconBtnSharing: { backgroundColor: C.elev },
   scrollContent: { paddingBottom: 24 },
 
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 14 },
@@ -467,7 +574,7 @@ const styles = StyleSheet.create({
   oosBadge:   { alignItems: 'center', gap: 6 },
   oosText:    { color: '#fff', fontSize: 18, fontWeight: '800' },
 
-  infoPanel:     { backgroundColor: C.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: 6, paddingBottom: 8 },
+  infoPanel:     { backgroundColor: C.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: 6, paddingBottom: 8 },
   tagsScroll:    { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 4, gap: 8 },
   tag:           { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20 },
   tagText:       { fontSize: 11, fontWeight: '700' },
@@ -481,7 +588,7 @@ const styles = StyleSheet.create({
   priceRow:      { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6, marginTop: 4 },
   price:         { fontSize: 28, fontWeight: '900', color: C.accent, letterSpacing: -0.5 },
   negotiableChip:     { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.accentBg, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: C.accentBorder },
-  negotiableChipText: { fontSize: 11, fontWeight: '700', color: '#D97706' },
+  negotiableChipText: { fontSize: 11, fontWeight: '700', color: C.accent },
 
   priceBlockDiscount: { marginTop: 4 },
   priceRowDiscount: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -497,23 +604,23 @@ const styles = StyleSheet.create({
   availDot:       { width: 8, height: 8, borderRadius: 4 },
   availText:      { fontSize: 13, fontWeight: '600', flex: 1 },
 
-  infoRowsWrap: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0' },
-  infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
+  infoRowsWrap: { borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
+  infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: C.border },
   infoRowLast: { borderBottomWidth: 0 },
   infoRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   infoRowLabel: { fontSize: 13, color: C.t2, fontWeight: '500' },
   infoRowValue: { fontSize: 13, fontWeight: '700', color: C.t1, textTransform: 'capitalize', maxWidth: '55%', textAlign: 'right' },
 
-  descText: { fontSize: 15, lineHeight: 24, color: '#555' },
+  descText: { fontSize: 15, lineHeight: 24, color: C.t2 },
 
-  ratingOverview: { flexDirection: 'row', gap: 20, marginBottom: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EBEBEB' },
+  ratingOverview: { flexDirection: 'row', gap: 20, marginBottom: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.border },
   ratingBig:      { alignItems: 'center' },
   ratingBigNum:   { fontSize: 40, fontWeight: '900', color: C.t1, lineHeight: 46 },
   ratingBigSub:   { fontSize: 11, color: C.t3, marginTop: 4 },
   showMoreBtn:     { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: C.brandBorder, marginTop: 4 },
   showMoreBtnText: { fontSize: 13, fontWeight: '700', color: C.brand },
 
-  actionsSection: { flexDirection: 'row', gap: 12, paddingHorizontal: 24, paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#EBEBEB' },
+  actionsSection: { flexDirection: 'row', gap: 12, paddingHorizontal: 24, paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border },
   editListingBtn: { flex: 1, backgroundColor: C.brand, paddingVertical: 16, borderRadius: 16, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 6 },
   editListingBtnText: { fontSize: 15, fontWeight: '800', color: '#fff' },
   deleteListingBtn: { width: 56, height: 56, borderRadius: 16, backgroundColor: C.white, borderWidth: 1.5, borderColor: C.dangerBorder, justifyContent: 'center', alignItems: 'center', gap: 2 },

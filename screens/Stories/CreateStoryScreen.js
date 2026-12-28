@@ -30,29 +30,53 @@ const { width, height } = Dimensions.get('window');
 const STORY_W = width - 32;
 const STORY_H = STORY_W * 1.78; // 9:16 aspect ratio for stories
 
-// ─── Design Tokens ─────────────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg: '#FFFFFF',
-  surface: '#FFFFFF',
-  surfaceAlt: '#F8FAFC',
-  border: '#EEF1F4',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandDim: 'rgba(13,148,136,0.08)',
-  text: '#0F172A',
-  textOff: '#64748B',
-  textMuted: '#9AA5B1',
-  danger: '#DC2626',
-  dangerBg: '#FEF2F2',
-  accent: '#F97316',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  surfaceAlt:   '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  purple:       '#7C3AED',
+  purpleBg:     '#F5F3FF',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 const STICKERS = [
-  { key: 'new-arrival', label: 'New Arrival', icon: 'sparkles-outline', color: '#059669', bg: '#ECFDF5' },
-  { key: 'flash-sale', label: 'Flash Sale', icon: 'flash-outline', color: '#DC2626', bg: '#FEF2F2' },
-  { key: 'restock', label: 'Restock', icon: 'refresh-outline', color: '#0284C7', bg: '#F0F9FF' },
-  { key: 'limited-time', label: 'Limited Time', icon: 'time-outline', color: '#F97316', bg: '#FFF7ED' },
-  { key: 'back-in-stock', label: 'Back in Stock', icon: 'checkmark-circle-outline', color: '#7C3AED', bg: '#F5F3FF' },
+  { key: 'new-arrival',    label: 'New Arrival',   icon: 'sparkles-outline',          color: C.success, bg: C.successBg },
+  { key: 'flash-sale',     label: 'Flash Sale',    icon: 'flash-outline',             color: C.danger,  bg: C.dangerBg },
+  { key: 'restock',        label: 'Restock',       icon: 'refresh-outline',           color: C.info,    bg: C.infoBg },
+  { key: 'limited-time',   label: 'Limited Time',  icon: 'time-outline',              color: C.accentL, bg: C.accentBg },
+  { key: 'back-in-stock',  label: 'Back in Stock', icon: 'checkmark-circle-outline',  color: C.purple,  bg: C.purpleBg },
 ];
 
 const CLIENT_MAX_VIDEO_SIZE = 50 * 1024 * 1024;
@@ -248,12 +272,10 @@ const CreateStoryScreen = () => {
       const formData = new FormData();
 
       if (mediaType === 'video') {
-        // Upload video to Bunny Stream first
         const { bunnyVideoId } = await uploadVideoToBunny(media);
         formData.append('mediaType', 'video');
         formData.append('bunnyVideoId', bunnyVideoId);
       } else {
-        // Image - append file directly
         formData.append('mediaType', 'image');
         formData.append('media', {
           uri: Platform.OS === 'ios' ? media.uri.replace('file://', '') : media.uri,
@@ -296,7 +318,7 @@ const CreateStoryScreen = () => {
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.headerBackBtn} onPress={() => navigation.goBack()}>
-            <Ionicons name="close" size={24} color={C.text} />
+            <Ionicons name="close" size={24} color={C.t1} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Add Story</Text>
           <View style={{ width: 40 }} />
@@ -331,7 +353,7 @@ const CreateStoryScreen = () => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.headerBackBtn} onPress={() => navigation.goBack()} disabled={loading}>
-            <Ionicons name="close" size={24} color={C.text} />
+            <Ionicons name="close" size={24} color={C.t1} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Add Story</Text>
           <TouchableOpacity
@@ -363,15 +385,15 @@ const CreateStoryScreen = () => {
             ) : (
               <View style={styles.mediaPreviewWrap}>
                 <Image source={{ uri: media.uri }} style={styles.mediaPreview} resizeMode="cover" />
-                
+
                 {/* Sticker overlay */}
                 {sticker && (
                   <View style={styles.stickerOverlay}>
                     <View style={styles.stickerBadge}>
-                      <Ionicons 
-                        name={STICKERS.find(s => s.key === sticker)?.icon} 
-                        size={14} 
-                        color="#fff" 
+                      <Ionicons
+                        name={STICKERS.find(s => s.key === sticker)?.icon}
+                        size={14}
+                        color="#fff"
                       />
                       <Text style={styles.stickerText}>
                         {STICKERS.find(s => s.key === sticker)?.label}
@@ -408,7 +430,7 @@ const CreateStoryScreen = () => {
             <TextInput
               style={styles.captionInput}
               placeholder="Add a caption... (optional)"
-              placeholderTextColor={C.textMuted}
+              placeholderTextColor={C.t3}
               value={caption}
               onChangeText={setCaption}
               maxLength={200}
@@ -463,9 +485,9 @@ const CreateStoryScreen = () => {
                 </View>
               </View>
               {linkedProductId ? (
-                <Ionicons name="close-circle" size={20} color={C.textMuted} />
+                <Ionicons name="close-circle" size={20} color={C.t3} />
               ) : (
-                <Ionicons name="chevron-forward" size={18} color={C.textMuted} />
+                <Ionicons name="chevron-forward" size={18} color={C.t3} />
               )}
             </TouchableOpacity>
           </View>
@@ -512,50 +534,78 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrollContent: { paddingBottom: 40 },
 
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border },
+  header: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 12, paddingVertical: 10,
+    backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
+  },
   headerBackBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: C.text },
-  postBtn: { backgroundColor: C.brand, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 20, minWidth: 68, alignItems: 'center' },
-  postBtnDisabled: { backgroundColor: C.textMuted },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: C.t1 },
+  postBtn: {
+    backgroundColor: C.brand, paddingHorizontal: 18, paddingVertical: 9,
+    borderRadius: 20, minWidth: 68, alignItems: 'center',
+  },
+  postBtnDisabled: { backgroundColor: C.t3 },
   postBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
 
   section: { paddingHorizontal: 16, marginTop: 22 },
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: C.textOff, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10 },
+  fieldLabel: {
+    fontSize: 12, fontWeight: '700', color: C.t2,
+    textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10,
+  },
 
   // Media
   mediaSection: { marginTop: 12, paddingHorizontal: 16 },
-  mediaEmpty: { height: STORY_H * 0.6, borderRadius: 18, borderWidth: 1.5, borderColor: C.border, borderStyle: 'dashed', backgroundColor: C.surfaceAlt, justifyContent: 'center', alignItems: 'center', gap: 6 },
-  mediaEmptyIconWrap: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.brandDim, justifyContent: 'center', alignItems: 'center', marginBottom: 4 },
-  mediaEmptyTitle: { fontSize: 16, fontWeight: '700', color: C.text },
-  mediaEmptySubtitle: { fontSize: 12.5, color: C.textMuted },
-  mediaPreviewWrap: { height: STORY_H, borderRadius: 18, overflow: 'hidden', backgroundColor: '#000', position: 'relative' },
+  mediaEmpty: {
+    height: STORY_H * 0.6, borderRadius: 18,
+    borderWidth: 1.5, borderColor: C.border, borderStyle: 'dashed',
+    backgroundColor: C.surfaceAlt, justifyContent: 'center', alignItems: 'center', gap: 6,
+  },
+  mediaEmptyIconWrap: {
+    width: 64, height: 64, borderRadius: 32,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 4,
+  },
+  mediaEmptyTitle: { fontSize: 16, fontWeight: '700', color: C.t1 },
+  mediaEmptySubtitle: { fontSize: 12.5, color: C.t3 },
+  mediaPreviewWrap: {
+    height: STORY_H, borderRadius: 18, overflow: 'hidden',
+    backgroundColor: '#000', position: 'relative',
+  },
   mediaPreview: { width: '100%', height: '100%' },
-  
+
   stickerOverlay: { position: 'absolute', top: 16, left: 16 },
   stickerBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: 'rgba(0,0,0,0.7)', paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
   },
   stickerText: { fontSize: 12, fontWeight: '700', color: '#fff' },
-  
+
   videoBadge: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
     justifyContent: 'center', alignItems: 'center',
   },
-  mediaRemove: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center' },
+  mediaRemove: {
+    position: 'absolute', top: 10, right: 10,
+    width: 28, height: 28, borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center', alignItems: 'center',
+  },
   mediaChange: {
     position: 'absolute', bottom: 12, right: 12,
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 10, paddingVertical: 6,
-    borderRadius: 16,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16,
   },
   mediaChangeText: { fontSize: 11, fontWeight: '600', color: '#fff' },
 
   // Caption
-  captionInput: { fontSize: 15, color: C.text, lineHeight: 21, paddingVertical: 10, minHeight: 60, borderBottomWidth: 1, borderBottomColor: C.border },
+  captionInput: {
+    fontSize: 15, color: C.t1, lineHeight: 21, paddingVertical: 10,
+    minHeight: 60, borderBottomWidth: 1, borderBottomColor: C.border,
+  },
   charRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 },
-  charCount: { fontSize: 11, color: C.textMuted },
+  charCount: { fontSize: 11, color: C.t3 },
 
   // Stickers
   stickerRow: { gap: 8 },
@@ -564,7 +614,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.surface, borderWidth: 1, borderColor: C.border,
     borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8,
   },
-  stickerChipText: { fontSize: 12.5, fontWeight: '600', color: C.textOff },
+  stickerChipText: { fontSize: 12.5, fontWeight: '600', color: C.t2 },
 
   // Product link
   productLinkRow: {
@@ -573,88 +623,66 @@ const styles = StyleSheet.create({
     borderRadius: 14, padding: 14,
   },
   productLinkLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  productLinkIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFF7ED', justifyContent: 'center', alignItems: 'center' },
-  productLinkLabel: { fontSize: 14, fontWeight: '600', color: C.text },
-  productLinkSubtext: { fontSize: 11, color: C.textMuted, marginTop: 2 },
+  productLinkIcon: {
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: C.accentBg, justifyContent: 'center', alignItems: 'center',
+  },
+  productLinkLabel: { fontSize: 14, fontWeight: '600', color: C.t1 },
+  productLinkSubtext: { fontSize: 11, color: C.t3, marginTop: 2 },
 
   // Info banner
   infoBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#F0F9FF', borderRadius: 12, padding: 12,
+    backgroundColor: C.infoBg, borderRadius: 12, padding: 12,
     marginHorizontal: 16, marginTop: 24,
+    borderWidth: 1, borderColor: C.infoBorder,
   },
-  infoText: { fontSize: 12.5, color: '#0284C7', fontWeight: '500', flex: 1 },
+  infoText: { fontSize: 12.5, color: C.info, fontWeight: '500', flex: 1 },
 
   // Error
   errorText: { fontSize: 12, color: C.danger, marginTop: 4, fontWeight: '500' },
 
   // Processing overlay
-  processingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 100,
-    elevation: 100,
-  },
-  processingBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.85)',
-  },
-  processingContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 40,
-  },
+  processingOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 100, elevation: 100 },
+  processingBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.85)' },
+  processingContent: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
   circularProgressWrap: {
-    width: 140,
-    height: 140,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 28,
+    width: 140, height: 140, justifyContent: 'center', alignItems: 'center', marginBottom: 28,
   },
   circularProgressBg: {
-    position: 'absolute',
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.1)',
+    position: 'absolute', width: 140, height: 140, borderRadius: 70,
+    borderWidth: 3, borderColor: 'rgba(255,255,255,0.1)',
   },
   circularProgress: {
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    backgroundColor: 'rgba(13,148,136,0.12)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 3,
-    borderColor: C.brand,
+    width: 110, height: 110, borderRadius: 55,
+    backgroundColor: 'rgba(15,35,71,0.20)',
+    justifyContent: 'center', alignItems: 'center',
+    borderWidth: 3, borderColor: C.brand,
   },
   circularProgressText: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: '#fff',
-    letterSpacing: -0.5,
+    fontSize: 28, fontWeight: '900', color: '#fff', letterSpacing: -0.5,
   },
-  processingTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#fff',
-    marginBottom: 8,
-  },
+  processingTitle: { fontSize: 17, fontWeight: '700', color: '#fff', marginBottom: 8 },
   processingHint: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.3)',
-    marginTop: 16,
-    fontWeight: '500',
+    fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 16, fontWeight: '500',
   },
 
   // Auth (non-vendor)
-  authContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32, backgroundColor: C.bg, paddingBottom: 28 },
+  authContainer: {
+    flex: 1, justifyContent: 'center', alignItems: 'center',
+    paddingHorizontal: 32, backgroundColor: C.bg, paddingBottom: 28,
+  },
   authIconWrap: { marginBottom: 20 },
-  authIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: C.brandDim, justifyContent: 'center', alignItems: 'center' },
-  authTitle: { fontSize: 22, fontWeight: '800', color: C.text, marginBottom: 8, textAlign: 'center' },
-  authSubtitle: { fontSize: 14, color: C.textOff, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
-  authLoginBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.brand, width: '100%', paddingVertical: 15, borderRadius: 14 },
+  authIcon: {
+    width: 96, height: 96, borderRadius: 48,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
+  authTitle: { fontSize: 22, fontWeight: '800', color: C.t1, marginBottom: 8, textAlign: 'center' },
+  authSubtitle: { fontSize: 14, color: C.t2, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
+  authLoginBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: C.brand, width: '100%', paddingVertical: 15, borderRadius: 14,
+  },
   authLoginBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });
 

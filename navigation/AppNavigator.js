@@ -71,6 +71,7 @@ import UpdateProductScreen from '../vendorscreens/EditProduct';
 import VendorSupportScreen from '../vendorscreens/VendorSupport';
 import VendorReferralStatsScreen from '../vendorscreens/Vendorreferralstatsscreen';
 import SelectProductScreen from '../vendorscreens/SelectProductScreen';
+import UserProfileScreen from '../screens/UserProfileScreen'
 
 import * as Linking from 'expo-linking';
 import { DEEP_LINK_PREFIXES, DEEP_LINK_CONFIG } from '../config/deepLinks';
@@ -296,6 +297,9 @@ function MainStackNavigator() {
               <Stack.Screen name="Feeds" component={CampusFeedScreen} options={{ title: 'Feed' }} />
               <Stack.Screen name="SelectProduct" component={SelectProductScreen} options={{ headerShown: false }} />
               <Stack.Screen name="Discover" component={DiscoverScreen} options={{ title: 'Discover' }} />
+              <Stack.Screen name="VendorDetail"    component={VendorDetailScreen} />
+              <Stack.Screen name="UserProfile"     component={UserProfileScreen} />
+
             </>
           ) : (
             <>

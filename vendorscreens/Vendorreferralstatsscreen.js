@@ -14,33 +14,48 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { getVendorReferralStats } from '../apis/referralApi';
 
-// ─── Teal + Coral Palette (matches the rest of the app) ────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg:      '#F8FAFC',
-  surface: '#FFFFFF',
-  elev:    '#F1F5F9',
-  t1:      '#0F172A',
-  t2:      '#475569',
-  t3:      '#94A3B8',
-  brand:   '#0D9488',
-  brandL:  '#14B8A6',
-  brandBg: '#F0FDFA',
-  brandBorder: '#99F6E4',
-  accent:  '#F97316',
-  accentBg:'#FFF7ED',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
-  success: '#059669',
-  successBg: '#ECFDF5',
-  danger:  '#DC2626',
-  dangerBg:'#FEF2F2',
-  info:    '#0284C7',
-  infoBg:  '#F0F9FF',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 const REFERRAL_STATUS_CONFIG = {
   generated: { label: 'Link Created', bg: C.elev,     text: C.t2,      icon: 'link-outline' },
   clicked:   { label: 'Clicked',      bg: C.infoBg,    text: C.info,    icon: 'eye-outline' },
-  ordered:   { label: 'Order Placed', bg: C.accentBg,  text: '#D97706', icon: 'bag-check-outline' },
+  ordered:   { label: 'Order Placed', bg: C.accentBg,  text: C.accent,  icon: 'bag-check-outline' },
   confirmed: { label: 'Confirmed',    bg: C.brandBg,   text: C.brand,   icon: 'checkmark-circle-outline' },
   rewarded:  { label: 'Rewarded',     bg: C.successBg, text: C.success, icon: 'gift-outline' },
   expired:   { label: 'Expired',      bg: C.dangerBg,  text: C.danger,  icon: 'time-outline' },
@@ -124,7 +139,7 @@ export default function VendorReferralStatsScreen({ navigation }) {
         setError('Could not load your referral stats.');
       }
     } catch (err) {
-        console.log(err)
+      console.log(err);
       setError(err?.response?.data?.message || 'Could not load your referral stats.');
     } finally {
       setLoading(false);
@@ -171,7 +186,7 @@ export default function VendorReferralStatsScreen({ navigation }) {
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchStats(true)} tintColor={C.brand} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchStats(true)} tintColor={C.brand} colors={[C.brand]} />}
         showsVerticalScrollIndicator={false}
       >
         {/* ── Revenue / Commission hero cards ── */}
@@ -222,14 +237,14 @@ export default function VendorReferralStatsScreen({ navigation }) {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  fullScreen: { flex: 1, backgroundColor: C.bg,paddingBottom:15},
+  fullScreen: { flex: 1, backgroundColor: C.bg, paddingBottom: 15 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 40, backgroundColor: C.bg, gap: 14 },
   loadingText: { fontSize: 14, color: C.t3, fontWeight: '500' },
   errorTitle: { fontSize: 15, color: C.t2, fontWeight: '600', textAlign: 'center' },
   retryBtn: { backgroundColor: C.brand, paddingVertical: 12, paddingHorizontal: 28, borderRadius: 12, marginTop: 4 },
   retryBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
 
-  navSafe: { backgroundColor: C.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#EBEBEB' },
+  navSafe: { backgroundColor: C.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.border },
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
   navBackBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center' },
   navTitle: { fontSize: 16, fontWeight: '800', color: C.t1 },
@@ -248,7 +263,7 @@ const styles = StyleSheet.create({
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 22 },
   statChip: {
     flexBasis: '47%', flexGrow: 1, backgroundColor: C.surface, borderRadius: 16, padding: 14,
-    borderWidth: 1, borderColor: '#F0F0F0',
+    borderWidth: 1, borderColor: C.border,
   },
   statChipIcon: { width: 30, height: 30, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
   statChipValue: { fontSize: 20, fontWeight: '800', color: C.t1, marginBottom: 2 },
@@ -260,10 +275,10 @@ const styles = StyleSheet.create({
   emptyBox: { alignItems: 'center', paddingVertical: 32, gap: 10 },
   emptyText: { fontSize: 13, color: C.t3, textAlign: 'center' },
 
-  refList: { backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: '#F0F0F0', overflow: 'hidden' },
+  refList: { backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
   refRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: '#F5F5F5',
+    paddingHorizontal: 14, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.border,
   },
   refRowMain: { flex: 1, minWidth: 0 },
   refProductName: { fontSize: 13.5, fontWeight: '700', color: C.t1, marginBottom: 6 },

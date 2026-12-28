@@ -1,5 +1,5 @@
 // src/screens/feed/MyFeedPostsScreen.js
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
   Dimensions,
   Platform,
   Modal,
-  Animated,
+  Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,41 +23,46 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { getMyFeedPosts, deleteFeedPost } from '../../apis/feedApi';
 
 const { width } = Dimensions.get('window');
-const GRID_COLS = 2;
-const GRID_GAP = 4;
-const GRID_HORIZONTAL_PADDING = 16;
-const GRID_ITEM_SIZE = (width - GRID_GAP * (GRID_COLS - 1) - GRID_HORIZONTAL_PADDING) / GRID_COLS;
 
-// ─── Design Tokens ─────────────────────────────────────────────────────────
+// ─── Layout ────────────────────────────────────────────────────────────────
+const COLS = 2;
+const H_PAD = 16;
+const GAP = 12;
+const TILE_W = (width - H_PAD * 2 - GAP * (COLS - 1)) / COLS;
+const TILE_H = Math.round(TILE_W * 1.25);
+
+// ─── Navy / Orange / White ─────────────────────────────────────────────────
 const C = {
-  bg: '#FAFAFA',
-  surface: '#FFFFFF',
-  border: '#EFEFEF',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandD: '#0F766E',
-  brandDim: 'rgba(13,148,136,0.08)',
-  accent: '#F97316',
-  danger: '#DC2626',
-  dangerBg: '#FEF2F2',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
-  purple: '#7C3AED',
-  info: '#0284C7',
-  gold: '#F59E0B',
-  heart: '#FF3B5C',
+  bg:        '#FFFFFF',
+  surface:   '#FFFFFF',
+  elev:      '#F3F5F8',
+  border:    '#E4E8EE',
+  navy:      '#0F2347',
+  navy2:     '#1B3566',
+  orange:    '#EA580C',
+  danger:    '#DC2626',
+  dangerBg:  '#FEF2F2',
+  text:      '#14213D',
+  textOff:   '#4B5A75',
+  textMuted: '#7D8797',
+  white:     '#FFFFFF',
 };
 
 const FEED_TYPE_CONFIG = {
-  product_reel: { icon: 'pricetag-outline', color: '#0D9488', label: 'Product' },
-  service_reel: { icon: 'construct-outline', color: '#7C3AED', label: 'Service' },
-  lifestyle: { icon: 'camera-outline', color: '#F97316', label: 'Lifestyle' },
-  campus_event: { icon: 'calendar-outline', color: '#0284C7', label: 'Event' },
-  campus_hack: { icon: 'bulb-outline', color: '#F59E0B', label: 'Campus Hack' },
-  funny_moment: { icon: 'happy-outline', color: '#EC4899', label: 'Funny' },
-  achievement: { icon: 'trophy-outline', color: '#059669', label: 'Achievement' },
+  product_reel: { icon: 'pricetag-outline',   label: 'Product' },
+  service_reel: { icon: 'construct-outline',  label: 'Service' },
+  lifestyle:    { icon: 'camera-outline',     label: 'Lifestyle' },
+  campus_event: { icon: 'calendar-outline',   label: 'Event' },
+  campus_hack:  { icon: 'bulb-outline',       label: 'Hack' },
+  funny_moment: { icon: 'happy-outline',      label: 'Funny' },
+  achievement:  { icon: 'trophy-outline',     label: 'Win' },
 };
+
+const FILTERS = [
+  { key: 'all',   label: 'All',    icon: 'grid-outline' },
+  { key: 'video', label: 'Videos', icon: 'play-circle-outline' },
+  { key: 'image', label: 'Photos', icon: 'image-outline' },
+];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
 const formatCount = (count) => {
@@ -67,148 +72,178 @@ const formatCount = (count) => {
   return count.toString();
 };
 
-// ─── Profile Stats Header ─────────────────────────────────────────────────
-const ProfileStatsHeader = ({ stats }) => {
+const isVideoMedia = (media) =>
+  media?.type === 'video' || media?.url?.includes('playlist.m3u8');
+
+// ─── Video preview (only used when a video has no thumbnail) ───────────────
+const VideoPreview = ({ url }) => {
+  const player = useVideoPlayer(url, (p) => {
+    p.loop = true;
+    p.muted = true;
+  });
+  return (
+    <VideoView
+      style={styles.tileMedia}
+      player={player}
+      contentFit="cover"
+      nativeControls={false}
+      pointerEvents="none"
+    />
+  );
+};
+
+// ─── Stats card ───────────────────────────────────────────────────────────
+const StatsCard = ({ stats }) => {
   if (!stats) return null;
-  
-  const statItems = [
-    { key: 'totalPosts', label: 'Posts', icon: 'grid-outline', color: C.brand },
-    { key: 'totalLikes', label: 'Likes', icon: 'heart', color: C.heart },
-    { key: 'totalComments', label: 'Comments', icon: 'chatbubble', color: C.info },
-    { key: 'totalViews', label: 'Views', icon: 'eye', color: C.purple },
+
+  const items = [
+    { key: 'totalPosts',    label: 'Posts',    icon: 'grid-outline' },
+    { key: 'totalLikes',    label: 'Likes',    icon: 'heart-outline' },
+    { key: 'totalComments', label: 'Comments', icon: 'chatbubble-outline' },
+    { key: 'totalViews',    label: 'Views',    icon: 'eye-outline' },
   ];
 
   return (
-    <View style={styles.statsContainer}>
-      {statItems.map((item, i) => (
+    <View style={styles.statsCard}>
+      {items.map((item, i) => (
         <React.Fragment key={item.key}>
           <View style={styles.statItem}>
-            <Text style={[styles.statValue, { color: item.color }]}>
-              {formatCount(stats[item.key] || 0)}
-            </Text>
+            <View style={styles.statIcon}>
+              <Ionicons name={item.icon} size={15} color={C.white} />
+            </View>
+            <Text style={styles.statValue}>{formatCount(stats[item.key] || 0)}</Text>
             <Text style={styles.statLabel}>{item.label}</Text>
           </View>
-          {i < statItems.length - 1 && <View style={styles.statDivider} />}
+          {i < items.length - 1 && <View style={styles.statDivider} />}
         </React.Fragment>
       ))}
     </View>
   );
 };
 
-// ─── Grid Item ─────────────────────────────────────────────────────────────
-const GridItem = ({ post, onPress, onMenu }) => {
+// ─── Filter chips ─────────────────────────────────────────────────────────
+const FilterBar = ({ active, onChange }) => (
+  <View style={styles.filterRow}>
+    {FILTERS.map((f) => {
+      const on = active === f.key;
+      return (
+        <TouchableOpacity
+          key={f.key}
+          style={[styles.chip, on && styles.chipOn]}
+          onPress={() => onChange(f.key)}
+          activeOpacity={0.8}
+        >
+          <Ionicons name={f.icon} size={14} color={on ? C.white : C.textOff} />
+          <Text style={[styles.chipText, on && styles.chipTextOn]}>{f.label}</Text>
+        </TouchableOpacity>
+      );
+    })}
+  </View>
+);
+
+// ─── Post tile ────────────────────────────────────────────────────────────
+const PostTile = ({ post, onPress, onMenu }) => {
   const typeCfg = FEED_TYPE_CONFIG[post.type] || FEED_TYPE_CONFIG.product_reel;
   const media = post.media?.[0];
-  const isVideo = media?.type === 'video' || media?.url?.includes('playlist.m3u8');
-  const isImage = media?.url && !isVideo;
+  const video = isVideoMedia(media);
+  const thumb = media?.thumbnailUrl || media?.thumbnail || (!video ? media?.url : null);
   const likeCount = post.likes?.length || 0;
   const commentCount = post.commentCount || 0;
-  
-  // Use a stable player per item
-  const player = useVideoPlayer(
-    isVideo && media?.url ? media.url : null,
-    (p) => {
-      p.loop = true;
-      p.muted = true;
-    }
-  );
 
   return (
-    <TouchableOpacity style={styles.gridItem} onPress={onPress} activeOpacity={0.85}>
-      {/* Media */}
-      {isVideo ? (
-        <View style={styles.gridMediaWrap}>
-          <VideoView
-            style={styles.gridMedia}
-            player={player}
-            contentFit="cover"
-            nativeControls={false}
-            pointerEvents="none"
-          />
-          <View style={styles.playIconCenter}>
-            <Ionicons name="play" size={22} color="rgba(255,255,255,0.9)" />
+    <TouchableOpacity style={styles.tile} onPress={onPress} activeOpacity={0.88}>
+      <View style={styles.tileFrame}>
+        {/* Media */}
+        {thumb ? (
+          <Image source={{ uri: thumb }} style={styles.tileMedia} resizeMode="cover" />
+        ) : video && media?.url ? (
+          <VideoPreview url={media.url} />
+        ) : (
+          <View style={[styles.tileMedia, styles.tilePlaceholder]}>
+            <Ionicons name={typeCfg.icon} size={30} color={C.navy} />
           </View>
-        </View>
-      ) : isImage ? (
-        <Image source={{ uri: media.thumbnailUrl || media.url }} style={styles.gridMedia} resizeMode="cover" />
-      ) : (
-        <View style={[styles.gridMedia, styles.gridPlaceholder, { backgroundColor: typeCfg.color + '15' }]}>
-          <Ionicons name={typeCfg.icon} size={28} color={typeCfg.color} />
-        </View>
-      )}
+        )}
 
-      {/* Type badge */}
-      <View style={[styles.typeBadge, { backgroundColor: typeCfg.color + 'E6' }]}>
-        <Text style={styles.typeBadgeText}>{typeCfg.label}</Text>
+        {/* Bottom scrim with stats */}
+        <LinearGradient
+          colors={['transparent', 'rgba(10,24,51,0.78)']}
+          style={styles.tileScrim}
+          pointerEvents="none"
+        >
+          <View style={styles.tileStat}>
+            <Ionicons name="heart" size={12} color={C.white} />
+            <Text style={styles.tileStatText}>{formatCount(likeCount)}</Text>
+          </View>
+          <View style={styles.tileStat}>
+            <Ionicons name="chatbubble" size={11} color={C.white} />
+            <Text style={styles.tileStatText}>{formatCount(commentCount)}</Text>
+          </View>
+        </LinearGradient>
+
+        {/* Type pill */}
+        <View style={styles.typePill}>
+          <Ionicons name={typeCfg.icon} size={10} color={C.white} />
+          <Text style={styles.typePillText}>{typeCfg.label}</Text>
+        </View>
+
+        {/* Menu */}
+        <TouchableOpacity
+          style={styles.menuBtn}
+          onPress={onMenu}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityLabel="Post options"
+        >
+          <Ionicons name="ellipsis-horizontal" size={15} color={C.navy} />
+        </TouchableOpacity>
+
+        {/* Video / multi-photo indicators */}
+        <View style={styles.indicators} pointerEvents="none">
+          {video && (
+            <View style={styles.indicator}>
+              <Ionicons name="play" size={11} color={C.white} />
+            </View>
+          )}
+          {post.media?.length > 1 && (
+            <View style={styles.indicator}>
+              <Ionicons name="copy-outline" size={11} color={C.white} />
+            </View>
+          )}
+        </View>
       </View>
 
-      {/* Menu button */}
-      <TouchableOpacity
-        style={styles.menuBtn}
-        onPress={onMenu}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      >
-        <Ionicons name="ellipsis-horizontal" size={14} color="#fff" />
-      </TouchableOpacity>
-
-      {/* Hover overlay with stats */}
-      <View style={styles.overlayStats} pointerEvents="none">
-        <View style={styles.overlayStat}>
-          <Ionicons name="heart" size={13} color="#fff" />
-          <Text style={styles.overlayStatText}>{formatCount(likeCount)}</Text>
-        </View>
-        <View style={styles.overlayStat}>
-          <Ionicons name="chatbubble" size={12} color="#fff" />
-          <Text style={styles.overlayStatText}>{formatCount(commentCount)}</Text>
-        </View>
-      </View>
-
-      {/* Multiple media indicator */}
-      {post.media?.length > 1 && (
-        <View style={styles.multiMediaBadge}>
-          <Ionicons name="copy-outline" size={12} color="#fff" />
-        </View>
-      )}
+      <Text style={styles.tileTitle} numberOfLines={1}>
+        {post.title || 'Untitled post'}
+      </Text>
     </TouchableOpacity>
   );
 };
 
-// ─── Action Sheet ─────────────────────────────────────────────────────────
+// ─── Action sheet ─────────────────────────────────────────────────────────
+const SheetRow = ({ icon, label, onPress, danger }) => (
+  <TouchableOpacity style={styles.sheetItem} onPress={onPress} activeOpacity={0.7}>
+    <View style={[styles.sheetIcon, danger && { backgroundColor: C.dangerBg }]}>
+      <Ionicons name={icon} size={18} color={danger ? C.danger : C.navy} />
+    </View>
+    <Text style={[styles.sheetItemText, danger && { color: C.danger }]}>{label}</Text>
+    {!danger && <Ionicons name="chevron-forward" size={16} color="#B4BDCB" />}
+  </TouchableOpacity>
+);
+
 const PostActionSheet = ({ visible, post, onClose, onEdit, onShare, onDelete }) => (
   <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
     <TouchableOpacity style={styles.sheetBackdrop} activeOpacity={1} onPress={onClose}>
       <View style={styles.sheetCard}>
         <View style={styles.sheetHandle} />
         <Text style={styles.sheetTitle} numberOfLines={1}>
-          {post?.title || 'Post Actions'}
+          {post?.title || 'Post options'}
         </Text>
 
-        <TouchableOpacity style={styles.sheetItem} onPress={onEdit} activeOpacity={0.7}>
-          <View style={[styles.sheetIconWrap, { backgroundColor: C.brandDim }]}>
-            <Ionicons name="create-outline" size={18} color={C.brand} />
-          </View>
-          <Text style={styles.sheetItemText}>Edit post</Text>
-          <Ionicons name="chevron-forward" size={16} color={C.textMuted} />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.sheetItem} onPress={onShare} activeOpacity={0.7}>
-          <View style={[styles.sheetIconWrap, { backgroundColor: '#F0F9FF' }]}>
-            <Ionicons name="share-outline" size={18} color={C.info} />
-          </View>
-          <Text style={styles.sheetItemText}>Share</Text>
-          <Ionicons name="chevron-forward" size={16} color={C.textMuted} />
-        </TouchableOpacity>
-
+        <SheetRow icon="create-outline" label="Edit post" onPress={onEdit} />
+        <SheetRow icon="share-outline" label="Share" onPress={onShare} />
         <View style={styles.sheetDivider} />
+        <SheetRow icon="trash-outline" label="Delete post" onPress={onDelete} danger />
 
-        <TouchableOpacity style={styles.sheetItem} onPress={onDelete} activeOpacity={0.7}>
-          <View style={[styles.sheetIconWrap, { backgroundColor: C.dangerBg }]}>
-            <Ionicons name="trash-outline" size={18} color={C.danger} />
-          </View>
-          <Text style={[styles.sheetItemText, { color: C.danger }]}>Delete post</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.sheetCancel} onPress={onClose} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.sheetCancel} onPress={onClose} activeOpacity={0.8}>
           <Text style={styles.sheetCancelText}>Cancel</Text>
         </TouchableOpacity>
       </View>
@@ -216,7 +251,7 @@ const PostActionSheet = ({ visible, post, onClose, onEdit, onShare, onDelete }) 
   </Modal>
 );
 
-// ─── Main Screen ─────────────────────────────────────────────────────────────
+// ─── Main screen ──────────────────────────────────────────────────────────
 const MyFeedPostsScreen = () => {
   const navigation = useNavigation();
   const isFocused = useIsFocused();
@@ -230,6 +265,7 @@ const MyFeedPostsScreen = () => {
   const [hasMore, setHasMore] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
   const [actionPost, setActionPost] = useState(null);
+  const [filter, setFilter] = useState('all');
 
   const fetchPosts = useCallback(async (pageNum = 1, shouldRefresh = false) => {
     try {
@@ -298,10 +334,7 @@ const MyFeedPostsScreen = () => {
   const handleSharePost = async (post) => {
     setActionPost(null);
     try {
-      const { Share } = require('react-native');
-      await Share.share({
-        message: `Check out this post on CediMart: ${post.title}`,
-      });
+      await Share.share({ message: `Check out this post on CediMart: ${post.title}` });
     } catch {}
   };
 
@@ -314,84 +347,128 @@ const MyFeedPostsScreen = () => {
     navigation.navigate('FeedPostDetail', { postId: post._id });
   };
 
-  const renderGridItem = ({ item }) => (
-    <GridItem post={item} onPress={() => handlePostPress(item)} onMenu={() => setActionPost(item)} />
+  // Client-side filter over the posts loaded so far
+  const visiblePosts = useMemo(() => {
+    if (filter === 'all') return posts;
+    return posts.filter((p) => {
+      const video = isVideoMedia(p.media?.[0]);
+      return filter === 'video' ? video : !video;
+    });
+  }, [posts, filter]);
+
+  const renderItem = ({ item }) => (
+    <PostTile
+      post={item}
+      onPress={() => handlePostPress(item)}
+      onMenu={() => setActionPost(item)}
+    />
   );
 
-  const renderHeader = () => (
-    <View>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={22} color={C.text} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Posts</Text>
-        <TouchableOpacity style={styles.createBtn} onPress={() => navigation.navigate('CreateFeedPost')}>
-          <Ionicons name="add-circle" size={30} color={C.brand} />
-        </TouchableOpacity>
-      </View>
-
-      {/* Stats */}
-      {stats && <ProfileStatsHeader stats={stats} />}
+  const renderListHeader = () => (
+    <View style={styles.listHeader}>
+      <StatsCard stats={stats} />
+      {posts.length > 0 && <FilterBar active={filter} onChange={setFilter} />}
     </View>
   );
 
   const renderEmpty = () => {
     if (loading) return null;
+    const noPostsAtAll = posts.length === 0;
     return (
-      <View style={styles.emptyContainer}>
-        <View style={styles.emptyIconWrap}>
-          <Ionicons name="newspaper-outline" size={44} color={C.textMuted} />
+      <View style={styles.empty}>
+        <View style={styles.emptyIcon}>
+          <Ionicons
+            name={noPostsAtAll ? 'newspaper-outline' : 'search-outline'}
+            size={40}
+            color={C.navy}
+          />
         </View>
-        <Text style={styles.emptyTitle}>No posts yet</Text>
-        <Text style={styles.emptySubtitle}>Share your first post with the campus community!</Text>
+        <Text style={styles.emptyTitle}>
+          {noPostsAtAll ? 'No posts yet' : `No ${filter === 'video' ? 'videos' : 'photos'} yet`}
+        </Text>
+        <Text style={styles.emptySub}>
+          {noPostsAtAll
+            ? 'Share your first post and let shoppers discover your products.'
+            : 'Try another filter, or create a new post.'}
+        </Text>
         <TouchableOpacity
-          style={styles.createFirstBtn}
+          style={styles.emptyBtn}
           onPress={() => navigation.navigate('CreateFeedPost')}
-          activeOpacity={0.85}
+          activeOpacity={0.88}
         >
-          <Ionicons name="add" size={18} color="#fff" />
-          <Text style={styles.createFirstBtnText}>Create a Post</Text>
+          <Ionicons name="add" size={18} color={C.white} />
+          <Text style={styles.emptyBtnText}>Create a Post</Text>
         </TouchableOpacity>
       </View>
     );
   };
 
-  const renderFooter = () => {
-    if (!loadingMore) return null;
-    return (
+  const renderFooter = () =>
+    loadingMore ? (
       <View style={styles.footerLoader}>
-        <ActivityIndicator size="small" color={C.brand} />
+        <ActivityIndicator size="small" color={C.navy} />
       </View>
-    );
-  };
+    ) : null;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <FlatList
-  key={`posts-grid-${posts.length === 0 ? 'empty' : 'grid'}`} // Force fresh render
-  data={posts}
-  renderItem={renderGridItem}
-  keyExtractor={item => item._id}
-  numColumns={GRID_COLS}
-  columnWrapperStyle={{ gap: GRID_GAP }}
-  ListHeaderComponent={renderHeader}
-  ListEmptyComponent={renderEmpty}
-  ListFooterComponent={renderFooter}
-  onEndReached={handleLoadMore}
-  onEndReachedThreshold={0.4}
-  refreshControl={
-    <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={C.brand} colors={[C.brand]} />
-  }
-  contentContainerStyle={[styles.listContent, posts.length === 0 && styles.listContentEmpty]}
-  showsVerticalScrollIndicator={false}
-/>
+      {/* Fixed header */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => navigation.goBack()}
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={20} color={C.navy} />
+        </TouchableOpacity>
 
-      {loading && posts.length === 0 && (
-        <View style={styles.initialLoader}>
-          <ActivityIndicator size="large" color={C.brand} />
-          <Text style={styles.initialLoaderText}>Loading your posts...</Text>
+        <View style={styles.headerText}>
+          <Text style={styles.headerTitle}>My Posts</Text>
+          {stats?.totalPosts != null && (
+            <Text style={styles.headerSub}>
+              {stats.totalPosts} {stats.totalPosts === 1 ? 'post' : 'posts'}
+            </Text>
+          )}
         </View>
+
+        <TouchableOpacity
+          style={styles.newBtn}
+          onPress={() => navigation.navigate('CreateFeedPost')}
+          activeOpacity={0.88}
+        >
+          <Ionicons name="add" size={16} color={C.white} />
+          <Text style={styles.newBtnText}>New</Text>
+        </TouchableOpacity>
+      </View>
+
+      {loading && posts.length === 0 ? (
+        <View style={styles.initialLoader}>
+          <ActivityIndicator size="large" color={C.navy} />
+          <Text style={styles.initialLoaderText}>Loading your posts…</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={visiblePosts}
+          renderItem={renderItem}
+          keyExtractor={(item) => item._id}
+          numColumns={COLS}
+          columnWrapperStyle={styles.columnWrap}
+          ListHeaderComponent={renderListHeader}
+          ListEmptyComponent={renderEmpty}
+          ListFooterComponent={renderFooter}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.4}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              tintColor={C.navy}
+              colors={[C.navy]}
+            />
+          }
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        />
       )}
 
       {deletingId && (
@@ -412,148 +489,165 @@ const MyFeedPostsScreen = () => {
   );
 };
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
+// ─── Styles ───────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
-  listContent: { 
-  paddingBottom: 40, 
-  paddingHorizontal: 8, // 8px each side = 16px total
-},
-  listContentEmpty: { flex: 1 },
 
   // Header
   header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 12, backgroundColor: C.bg,
-  },
-  backBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 20, fontWeight: '800', color: C.text, letterSpacing: -0.3 },
-  createBtn: { padding: 4 },
-
-  // Stats - Instagram-style
-  statsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 16,
-    marginBottom: 4,
-  },
-  statItem: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
-  statLabel: { fontSize: 11, color: C.textMuted, fontWeight: '500' },
-  statDivider: { width: 1, height: 28, backgroundColor: C.border },
-
-  // Grid
-  gridItem: {
-    width: GRID_ITEM_SIZE,
-    height: GRID_ITEM_SIZE,
-    marginBottom: GRID_GAP,
-    backgroundColor: '#F1F5F9',
-    position: 'relative',
-    overflow: 'hidden',
-    borderRadius:14
-  },
-  gridMediaWrap: { width: '100%', height: '100%' },
-  gridMedia: { width: '100%', height: '100%' },
-  gridPlaceholder: { justifyContent: 'center', alignItems: 'center' },
-  
-  // Play icon for videos
-  playIconCenter: {
-    position: 'absolute',
-    top: 0, left: 0, right: 0, bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  // Type badge
-  typeBadge: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  typeBadgeText: { fontSize: 8, fontWeight: '800', color: '#fff', letterSpacing: 0.3 },
-
-  // Menu button
-  menuBtn: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  // Overlay stats at bottom
-  overlayStats: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
+    paddingHorizontal: H_PAD,
+    paddingVertical: 10,
     gap: 12,
-    paddingVertical: 6,
-    backgroundColor: 'rgba(0,0,0,0.5)',
   },
-  overlayStat: {
+  backBtn: {
+    width: 42, height: 42, borderRadius: 21,
+    borderWidth: 1, borderColor: C.border, backgroundColor: C.surface,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  headerText: { flex: 1 },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: C.navy, letterSpacing: -0.5 },
+  headerSub: { fontSize: 12.5, color: C.textMuted, fontWeight: '500', marginTop: 1 },
+  newBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: C.orange,
+    paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999,
+    shadowColor: C.orange, shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
+  },
+  newBtnText: { color: C.white, fontSize: 13.5, fontWeight: '800' },
+
+  // List
+  listContent: { paddingBottom: 48 },
+  listHeader: { paddingHorizontal: H_PAD, paddingTop: 4, paddingBottom: 14, gap: 14 },
+  columnWrap: { paddingHorizontal: H_PAD, justifyContent: 'space-between' },
+
+  // Stats card
+  statsCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    backgroundColor: C.navy,
+    borderRadius: 22,
+    paddingVertical: 16,
+    paddingHorizontal: 6,
+    shadowColor: C.navy, shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.22, shadowRadius: 16, elevation: 6,
   },
-  overlayStatText: { fontSize: 10, fontWeight: '700', color: '#fff' },
+  statItem: { flex: 1, alignItems: 'center', gap: 3 },
+  statIcon: {
+    width: 30, height: 30, borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    justifyContent: 'center', alignItems: 'center', marginBottom: 3,
+  },
+  statValue: { fontSize: 18, fontWeight: '800', color: C.white, letterSpacing: -0.3 },
+  statLabel: { fontSize: 11.5, color: 'rgba(255,255,255,0.7)', fontWeight: '500' },
+  statDivider: { width: 1, height: 38, backgroundColor: 'rgba(255,255,255,0.14)' },
 
-  // Multiple media badge
-  multiMediaBadge: {
-    position: 'absolute',
-    bottom: 26,
-    right: 6,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 8,
-    padding: 3,
+  // Filter chips
+  filterRow: { flexDirection: 'row', gap: 8 },
+  chip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.elev,
+    paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999,
+  },
+  chipOn: { backgroundColor: C.navy },
+  chipText: { fontSize: 13, fontWeight: '600', color: C.textOff },
+  chipTextOn: { color: C.white, fontWeight: '700' },
+
+  // Tile
+  tile: { width: TILE_W, marginBottom: 18 },
+  tileFrame: {
+    width: TILE_W, height: TILE_H,
+    borderRadius: 18, overflow: 'hidden',
+    backgroundColor: C.elev,
+    borderWidth: 1, borderColor: C.border,
+  },
+  tileMedia: { width: '100%', height: '100%' },
+  tilePlaceholder: { justifyContent: 'center', alignItems: 'center', backgroundColor: C.elev },
+  tileScrim: {
+    position: 'absolute', left: 0, right: 0, bottom: 0,
+    flexDirection: 'row', alignItems: 'flex-end', gap: 12,
+    paddingHorizontal: 10, paddingTop: 28, paddingBottom: 9,
+  },
+  tileStat: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  tileStatText: { fontSize: 11.5, fontWeight: '700', color: C.white },
+  tileTitle: {
+    marginTop: 8, paddingHorizontal: 2,
+    fontSize: 13, fontWeight: '600', color: C.text,
+  },
+
+  typePill: {
+    position: 'absolute', top: 8, left: 8,
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: 'rgba(15,35,71,0.78)',
+    paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999,
+  },
+  typePillText: { fontSize: 10, fontWeight: '700', color: C.white, letterSpacing: 0.2 },
+
+  menuBtn: {
+    position: 'absolute', top: 8, right: 8,
+    width: 28, height: 28, borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    justifyContent: 'center', alignItems: 'center',
+  },
+
+  indicators: { position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', gap: 6 },
+  indicator: {
+    width: 22, height: 22, borderRadius: 11,
+    backgroundColor: 'rgba(15,35,71,0.7)',
+    justifyContent: 'center', alignItems: 'center',
   },
 
   // Action sheet
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },
+  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(15,35,71,0.5)', justifyContent: 'flex-end' },
   sheetCard: {
     backgroundColor: C.surface,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 18,
-    paddingTop: 10,
+    borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    paddingHorizontal: 20, paddingTop: 10,
     paddingBottom: Platform.OS === 'ios' ? 32 : 22,
   },
-  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: C.border, alignSelf: 'center', marginBottom: 14 },
-  sheetTitle: { fontSize: 13, fontWeight: '700', color: C.textMuted, marginBottom: 12, textAlign: 'center' },
-  sheetItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  sheetIconWrap: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-  sheetItemText: { fontSize: 15, fontWeight: '600', color: C.text, flex: 1 },
+  sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.border, alignSelf: 'center', marginBottom: 14 },
+  sheetTitle: { fontSize: 14, fontWeight: '800', color: C.navy, marginBottom: 10, textAlign: 'center' },
+  sheetItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
+  sheetIcon: {
+    width: 38, height: 38, borderRadius: 12,
+    backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center',
+  },
+  sheetItemText: { flex: 1, fontSize: 15, fontWeight: '600', color: C.text },
   sheetDivider: { height: 1, backgroundColor: C.border, marginVertical: 4 },
-  sheetCancel: { marginTop: 10, backgroundColor: C.bg, borderRadius: 14, paddingVertical: 13, alignItems: 'center' },
-  sheetCancelText: { fontSize: 14.5, fontWeight: '700', color: C.text },
+  sheetCancel: {
+    marginTop: 10, backgroundColor: C.elev,
+    borderRadius: 999, paddingVertical: 14, alignItems: 'center',
+  },
+  sheetCancelText: { fontSize: 14.5, fontWeight: '700', color: C.textOff },
 
   // Empty state
-  emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 80, paddingHorizontal: 30 },
-  emptyIconWrap: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#F1F5F9', justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: C.text, marginBottom: 6 },
-  emptySubtitle: { fontSize: 13.5, color: C.textMuted, textAlign: 'center', marginBottom: 20, lineHeight: 20 },
-  createFirstBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: C.brand, paddingHorizontal: 20, paddingVertical: 12,
-    borderRadius: 25, shadowColor: C.brand, shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25, shadowRadius: 8, elevation: 6,
+  empty: { alignItems: 'center', paddingVertical: 56, paddingHorizontal: 36 },
+  emptyIcon: {
+    width: 88, height: 88, borderRadius: 44, backgroundColor: C.elev,
+    justifyContent: 'center', alignItems: 'center', marginBottom: 18,
   },
-  createFirstBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  emptyTitle: { fontSize: 18, fontWeight: '800', color: C.navy, marginBottom: 6 },
+  emptySub: { fontSize: 13.5, color: C.textMuted, textAlign: 'center', lineHeight: 20, marginBottom: 22 },
+  emptyBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.orange,
+    paddingHorizontal: 22, paddingVertical: 13, borderRadius: 999,
+    shadowColor: C.orange, shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3, shadowRadius: 10, elevation: 4,
+  },
+  emptyBtnText: { color: C.white, fontSize: 14, fontWeight: '800' },
 
-  // Loading states
-  initialLoader: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center', backgroundColor: C.bg, gap: 12 },
+  // Loading
+  initialLoader: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   initialLoaderText: { fontSize: 14, color: C.textMuted, fontWeight: '500' },
   footerLoader: { paddingVertical: 20, alignItems: 'center' },
-  deletingOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.85)', justifyContent: 'center', alignItems: 'center' },
+  deletingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    justifyContent: 'center', alignItems: 'center',
+  },
 });
 
 export default MyFeedPostsScreen;

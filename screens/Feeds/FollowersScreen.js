@@ -16,25 +16,46 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAuth } from '../../context/AuthContext';
-import { getFollowers,followUser } from '../../apis/userApi';
-
+import { getFollowers, followUser } from '../../apis/userApi';
 
 const { width } = Dimensions.get('window');
 
-// ─── Design Tokens ─────────────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg: '#F8FAFC',
-  surface: '#FFFFFF',
-  border: '#F1F5F9',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandDim: 'rgba(13,148,136,0.08)',
-  accent: '#F97316',
-  text: '#0F172A',
-  textOff: '#475569',
-  textMuted: '#94A3B8',
-  danger: '#DC2626',
-  success: '#059669',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 // ─── User Row ──────────────────────────────────────────────────────────────
@@ -57,15 +78,15 @@ const UserRow = ({ user, isFollowing, onFollow, onPress }) => {
     }
   };
 
-  const name = user.firstName && user.lastName 
+  const name = user.firstName && user.lastName
     ? `${user.firstName} ${user.lastName}`.trim()
     : user.firstName || user.lastName || 'User';
   const initial = (user.firstName || 'U').charAt(0).toUpperCase();
 
   return (
-    <TouchableOpacity 
-      style={styles.userRow} 
-      onPress={onPress} 
+    <TouchableOpacity
+      style={styles.userRow}
+      onPress={onPress}
       activeOpacity={0.7}
     >
       {/* Avatar */}
@@ -165,7 +186,6 @@ const FollowersScreen = () => {
     if (user.role === 'vendor') {
       navigation.navigate('VendorDetail', { vendorId: user._id });
     } else {
-      // Navigate to user profile (if you have one)
       navigation.navigate('UserProfile', { userId: user._id });
     }
   };
@@ -184,7 +204,7 @@ const FollowersScreen = () => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={22} color={C.text} />
+          <Ionicons name="arrow-back" size={22} color={C.t1} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>Followers</Text>
@@ -202,7 +222,7 @@ const FollowersScreen = () => {
     return (
       <View style={styles.emptyContainer}>
         <View style={styles.emptyIconWrap}>
-          <Ionicons name="people-outline" size={44} color={C.textMuted} />
+          <Ionicons name="people-outline" size={44} color={C.t3} />
         </View>
         <Text style={styles.emptyTitle}>No followers yet</Text>
         <Text style={styles.emptySubtitle}>
@@ -274,8 +294,8 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
   headerCenter: { alignItems: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '800', color: C.text, letterSpacing: -0.3 },
-  headerCount: { fontSize: 12, color: C.textMuted, marginTop: 2 },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: C.t1, letterSpacing: -0.3 },
+  headerCount: { fontSize: 12, color: C.t3, marginTop: 2 },
 
   // User Row
   userRow: {
@@ -285,13 +305,13 @@ const styles = StyleSheet.create({
   },
   avatar: {
     width: 48, height: 48, borderRadius: 24,
-    backgroundColor: C.brandDim, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
     overflow: 'hidden',
   },
   avatarImg: { width: '100%', height: '100%' },
   avatarText: { fontSize: 18, fontWeight: '700', color: C.brand },
   userInfo: { flex: 1 },
-  userName: { fontSize: 15, fontWeight: '600', color: C.text },
+  userName: { fontSize: 15, fontWeight: '600', color: C.t1 },
   campusRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
   campusText: { fontSize: 12, color: C.brand, fontWeight: '500' },
 
@@ -302,7 +322,7 @@ const styles = StyleSheet.create({
     borderRadius: 20, minWidth: 90, alignItems: 'center',
   },
   followBtnActive: {
-    backgroundColor: C.brandDim, borderWidth: 1, borderColor: C.brand,
+    backgroundColor: C.brandBg, borderWidth: 1, borderColor: C.brand,
   },
   followBtnText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   followBtnTextActive: { color: C.brand },
@@ -313,11 +333,11 @@ const styles = StyleSheet.create({
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 80, paddingHorizontal: 40 },
   emptyIconWrap: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: '#F1F5F9', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: C.elev, justifyContent: 'center', alignItems: 'center',
     marginBottom: 16,
   },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: C.text, marginBottom: 6 },
-  emptySubtitle: { fontSize: 13.5, color: C.textMuted, textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { fontSize: 17, fontWeight: '700', color: C.t1, marginBottom: 6 },
+  emptySubtitle: { fontSize: 13.5, color: C.t3, textAlign: 'center', lineHeight: 20 },
 
   // Loaders
   initialLoader: {
@@ -325,7 +345,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     backgroundColor: C.bg, gap: 12,
   },
-  loadingText: { fontSize: 14, color: C.textMuted, fontWeight: '500' },
+  loadingText: { fontSize: 14, color: C.t3, fontWeight: '500' },
   footerLoader: { paddingVertical: 20, alignItems: 'center' },
 });
 

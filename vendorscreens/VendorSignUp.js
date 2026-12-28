@@ -13,36 +13,45 @@ import { sendOTPVendor, verifyOTP } from '../apis/authApi';
 import { createVendorProfile } from '../apis/vendorApi';
 import SupportFAB from '../components/SupportFAB';
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  brandDim:     'rgba(13,148,136,0.08)',
-  accent:       '#F97316',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
+
   info:         '#0284C7',
   infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
   white:        '#FFFFFF',
   black:        '#000000',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  gray50:       '#FAFAFA',
-  gray100:      '#F5F5F5',
-  gray200:      '#E5E7EB',
 };
 
 const STEPS = { PHONE: 0, OTP: 1, PROFILE: 2 };
-
 
 const BUSINESS_TYPE_OPTIONS = [
   { key: 'product', label: 'Products', icon: 'cube-outline', desc: 'I sell physical items' },
@@ -74,7 +83,7 @@ const CATEGORY_OPTIONS = [
   { key: 'other', label: 'Other', icon: 'ellipsis-horizontal-circle-outline', color: '#64748B' },
 ];
 
-// ─── Press-scale wrapper for tactile, premium feedback ─────────────────────
+// ─── Press-scale wrapper ─────────────────────────────────────────────────────
 const Pressy = ({ onPress, style, children, scaleTo = 0.96, disabled }) => {
   const scale = useRef(new Animated.Value(1)).current;
   const onPressIn = () => !disabled && Animated.spring(scale, { toValue: scaleTo, useNativeDriver: true, speed: 40, bounciness: 4 }).start();
@@ -127,11 +136,15 @@ const StepIndicator = ({ currentStep }) => {
           <React.Fragment key={index}>
             <View style={styles.stepItem}>
               <View style={[styles.stepCircle, isCompleted && styles.stepCircleCompleted, isActive && styles.stepCircleActive]}>
-                {isCompleted ? <Ionicons name="checkmark" size={16} color="#fff" /> : <Ionicons name={step.icon} size={16} color={isActive ? '#fff' : '#bbb'} />}
+                {isCompleted
+                  ? <Ionicons name="checkmark" size={16} color="#fff" />
+                  : <Ionicons name={step.icon} size={16} color={isActive ? '#fff' : C.t3} />}
               </View>
               <Text style={[styles.stepLabel, (isActive || isCompleted) && styles.stepLabelActive]}>{step.label}</Text>
             </View>
-            {index < steps.length - 1 && <View style={[styles.stepConnector, currentStep > index && styles.stepConnectorCompleted]} />}
+            {index < steps.length - 1 && (
+              <View style={[styles.stepConnector, currentStep > index && styles.stepConnectorCompleted]} />
+            )}
           </React.Fragment>
         );
       })}
@@ -149,7 +162,16 @@ const OTPInput = ({ value, onChange, editable }) => {
           <Text style={styles.otpDigit}>{digit.trim()}</Text>
         </View>
       ))}
-      <TextInput ref={inputRef} value={value} onChangeText={(t) => onChange(t.replace(/[^0-9]/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6} editable={editable} style={styles.otpHiddenInput} caretHidden />
+      <TextInput
+        ref={inputRef}
+        value={value}
+        onChangeText={(t) => onChange(t.replace(/[^0-9]/g, '').slice(0, 6))}
+        keyboardType="number-pad"
+        maxLength={6}
+        editable={editable}
+        style={styles.otpHiddenInput}
+        caretHidden
+      />
     </TouchableOpacity>
   );
 };
@@ -157,7 +179,7 @@ const OTPInput = ({ value, onChange, editable }) => {
 const DropdownSelector = ({ label, placeholder, items, selectedValue, onSelect, required, style }) => {
   const [visible, setVisible] = useState(false);
   const selectedItem = items.find(i => i.key === selectedValue);
-  
+
   return (
     <View style={style}>
       {label && <Text style={styles.label}>{label}{required && <Text style={styles.required}> *</Text>}</Text>}
@@ -208,7 +230,7 @@ const DropdownSelector = ({ label, placeholder, items, selectedValue, onSelect, 
   );
 };
 
-// ─── Categories bottom sheet: searchable, multi-select, premium design ────
+// ─── Categories bottom sheet: searchable, multi-select ────────────────────
 const CategorySheet = ({ visible, options, selectedValues, onToggle, onClear, onClose }) => {
   const [query, setQuery] = useState('');
   const filtered = query.trim()
@@ -220,8 +242,8 @@ const CategorySheet = ({ visible, options, selectedValues, onToggle, onClear, on
       <TouchableOpacity style={styles.dropdownBackdrop} activeOpacity={1} onPress={onClose} />
       <View style={styles.categorySheet}>
         <View style={styles.dropdownHandle} />
-        
-        {/* Premium Header */}
+
+        {/* Header */}
         <View style={styles.categorySheetHeader}>
           <View style={styles.categoryHeaderIcon}>
             <Ionicons name="pricetags-outline" size={22} color={C.brand} />
@@ -293,7 +315,6 @@ const CategorySheet = ({ visible, options, selectedValues, onToggle, onClear, on
           <View style={{ height: 8 }} />
         </ScrollView>
 
-        {/* Done Button */}
         <Pressy onPress={onClose} style={styles.categoryDoneBtn} scaleTo={0.96}>
           <Text style={styles.categoryDoneBtnText}>
             {selectedValues.length > 0 ? `Done · ${selectedValues.length} selected` : 'Done'}
@@ -304,7 +325,6 @@ const CategorySheet = ({ visible, options, selectedValues, onToggle, onClear, on
   );
 };
 
-// ─── Trigger card that opens the CategorySheet ──────────────────────────────
 const CategoryPickerTrigger = ({ label, selectedValues, options, onPress, style }) => {
   const selectedOpts = options.filter(o => selectedValues.includes(o.key));
   return (
@@ -349,11 +369,10 @@ const CategoryPickerTrigger = ({ label, selectedValues, options, onPress, style 
   );
 };
 
-// ─── Business type dropdown selector ───────────────────────────────────────
 const BusinessTypeSelector = ({ value, onChange, style }) => (
   <View style={style}>
     <Text style={styles.label}>What kind of business is this? <Text style={styles.required}>*</Text></Text>
-    <DropdownSelector 
+    <DropdownSelector
       label={null}
       placeholder="Select business type"
       items={BUSINESS_TYPE_OPTIONS}
@@ -364,7 +383,6 @@ const BusinessTypeSelector = ({ value, onChange, style }) => (
   </View>
 );
 
-// ─── Search tags chip input ─────────────────────────────────────────────────
 const TagInput = ({ label, placeholder, tags, onChange, style }) => {
   const [text, setText] = useState('');
   const addTag = () => {
@@ -378,7 +396,7 @@ const TagInput = ({ label, placeholder, tags, onChange, style }) => {
       {label && <Text style={styles.label}>{label} <Text style={styles.optional}>(optional)</Text></Text>}
       <View style={styles.tagInputRow}>
         <View style={[styles.inputContainer, { flex: 1 }]}>
-          <Ionicons name="pricetags-outline" size={18} color="#666" style={styles.inputIcon} />
+          <Ionicons name="pricetags-outline" size={18} color={C.t3} style={styles.inputIcon} />
           <TextInput
             style={styles.input}
             placeholder={placeholder}
@@ -437,13 +455,26 @@ const VendorSignUpScreen = ({ navigation }) => {
   const slideAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.sequence([Animated.timing(slideAnim, { toValue: 30, duration: 0, useNativeDriver: true }), Animated.spring(slideAnim, { toValue: 0, tension: 80, friction: 10, useNativeDriver: true })]).start();
+    Animated.sequence([
+      Animated.timing(slideAnim, { toValue: 30, duration: 0, useNativeDriver: true }),
+      Animated.spring(slideAnim, { toValue: 0, tension: 80, friction: 10, useNativeDriver: true }),
+    ]).start();
   }, [step]);
 
-  useEffect(() => { if (resendCooldown <= 0) return; const timer = setTimeout(() => setResendCooldown((c) => c - 1), 1000); return () => clearTimeout(timer); }, [resendCooldown]);
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   const triggerShake = () => {
-    Animated.sequence([Animated.timing(shakeAnim, { toValue: 10, duration: 80, useNativeDriver: true }), Animated.timing(shakeAnim, { toValue: -10, duration: 80, useNativeDriver: true }), Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }), Animated.timing(shakeAnim, { toValue: -6, duration: 60, useNativeDriver: true }), Animated.timing(shakeAnim, { toValue: 0, duration: 60, useNativeDriver: true })]).start();
+    Animated.sequence([
+      Animated.timing(shakeAnim, { toValue: 10, duration: 80, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -10, duration: 80, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -6, duration: 60, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 60, useNativeDriver: true }),
+    ]).start();
   };
 
   const handleSendOTP = async () => {
@@ -474,7 +505,10 @@ const VendorSignUpScreen = ({ navigation }) => {
     setOtp(''); setError(''); setLoading(true);
     try {
       const response = await sendOTPVendor(phone.trim().replace(/\s/g, ''));
-      if (response?.data?.success || response?.status === 200) { setResendCooldown(180); Alert.alert('Code Sent', 'A new verification code has been sent.'); }
+      if (response?.data?.success || response?.status === 200) {
+        setResendCooldown(180);
+        Alert.alert('Code Sent', 'A new verification code has been sent.');
+      }
     } catch { Alert.alert('Error', 'Network error.'); }
     finally { setLoading(false); }
   };
@@ -520,21 +554,26 @@ const VendorSignUpScreen = ({ navigation }) => {
       if (selectedCategories.length > 0) selectedCategories.forEach(cat => formData.append('categories[]', cat));
       if (searchTags.length > 0) searchTags.forEach(tag => formData.append('searchTags[]', tag));
       if (profileImage) formData.append('profileImage', {
-          uri: profileImage.uri,
-          type: profileImage.type,
-          name: profileImage.name,
-        });
-        if (storeBanner) formData.append('storeBanner', {
-          uri: storeBanner.uri,
-          type: storeBanner.type,
-          name: storeBanner.name,
-        });
+        uri: profileImage.uri,
+        type: profileImage.type,
+        name: profileImage.name,
+      });
+      if (storeBanner) formData.append('storeBanner', {
+        uri: storeBanner.uri,
+        type: storeBanner.type,
+        name: storeBanner.name,
+      });
       const response = await createVendorProfile(formData);
       if (response?.data?.success || response?.status === 201) {
-        Alert.alert('Account Created! 🎉', 'Your vendor account has been created successfully. You can now sign in.', [{ text: 'Sign In', onPress: () => navigation.navigate('VendorLogin') }]);
+        Alert.alert(
+          'Account Created! 🎉',
+          'Your vendor account has been created successfully. You can now sign in.',
+          [{ text: 'Sign In', onPress: () => navigation.navigate('VendorLogin') }]
+        );
       } else throw new Error('Failed to create account');
-    } catch (err) { Alert.alert('Error', err?.response?.data?.message || err?.message || 'Something went wrong.'); }
-    finally { setLoading(false); }
+    } catch (err) {
+      Alert.alert('Error', err?.response?.data?.message || err?.message || 'Something went wrong.');
+    } finally { setLoading(false); }
   };
 
   // ── Render functions ──────────────────────────────────────────────────────
@@ -550,17 +589,40 @@ const VendorSignUpScreen = ({ navigation }) => {
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Phone Number</Text>
           <Animated.View style={[styles.inputContainer, error && styles.inputError, { transform: [{ translateX: shakeAnim }] }]}>
-            <Ionicons name="call-outline" size={20} color="#666" style={styles.inputIcon} />
-            <TextInput style={styles.input} placeholder="Enter phone number" placeholderTextColor={C.t3} value={phone} onChangeText={(t) => { setError(''); setPhone(t.replace(/[^0-9]/g, '')); }} keyboardType="phone-pad" maxLength={10} editable={!loading} returnKeyType="done" onSubmitEditing={handleSendOTP} />
+            <Ionicons name="call-outline" size={20} color={C.t3} style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              placeholder="Enter phone number"
+              placeholderTextColor={C.t3}
+              value={phone}
+              onChangeText={(t) => { setError(''); setPhone(t.replace(/[^0-9]/g, '')); }}
+              keyboardType="phone-pad"
+              maxLength={10}
+              editable={!loading}
+              returnKeyType="done"
+              onSubmitEditing={handleSendOTP}
+            />
           </Animated.View>
-          {error !== '' && <View style={styles.errorRow}><Ionicons name="alert-circle-outline" size={14} color={C.danger} /><Text style={styles.errorText}>{error}</Text></View>}
+          {error !== '' && (
+            <View style={styles.errorRow}>
+              <Ionicons name="alert-circle-outline" size={14} color={C.danger} />
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          )}
         </View>
         <Pressy onPress={handleSendOTP} style={[styles.primaryButton, loading && styles.primaryButtonDisabled]} disabled={loading} scaleTo={0.97}>
-          {loading ? <ActivityIndicator size="small" color="#fff" /> : <><Text style={styles.primaryButtonText}>Send Verification Code</Text><Ionicons name="arrow-forward" size={20} color="#fff" /></>}
+          {loading ? <ActivityIndicator size="small" color="#fff" /> : (
+            <>
+              <Text style={styles.primaryButtonText}>Send Verification Code</Text>
+              <Ionicons name="arrow-forward" size={20} color="#fff" />
+            </>
+          )}
         </Pressy>
         <View style={styles.linkRow}>
           <Text style={styles.linkText}>Already have vendor account? </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('VendorLogin')} disabled={loading}><Text style={[styles.linkAction, loading && styles.disabledText]}>Sign In</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('VendorLogin')} disabled={loading}>
+            <Text style={[styles.linkAction, loading && styles.disabledText]}>Sign In</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </Animated.View>
@@ -574,18 +636,31 @@ const VendorSignUpScreen = ({ navigation }) => {
         <Text style={styles.stepSubtitle}>We sent a 6-digit code to <Text style={styles.phoneHighlight}> {phone}</Text></Text>
       </View>
       <OTPInput value={otp} onChange={setOtp} editable={!loading} />
-      {error !== '' && <View style={[styles.errorRow, { justifyContent: 'center', marginTop: 10 }]}><Ionicons name="alert-circle-outline" size={14} color={C.danger} /><Text style={styles.errorText}>{error}</Text></View>}
+      {error !== '' && (
+        <View style={[styles.errorRow, { justifyContent: 'center', marginTop: 10 }]}>
+          <Ionicons name="alert-circle-outline" size={14} color={C.danger} />
+          <Text style={styles.errorText}>{error}</Text>
+        </View>
+      )}
       <Pressy onPress={handleVerifyOTP} style={[styles.primaryButton, (loading || otp.length < 6) && styles.primaryButtonDisabled]} disabled={loading || otp.length < 6} scaleTo={0.97}>
-        {loading ? <ActivityIndicator size="small" color="#fff" /> : <><Text style={styles.primaryButtonText}>Verify & Continue</Text><Ionicons name="checkmark-circle-outline" size={20} color="#fff" /></>}
+        {loading ? <ActivityIndicator size="small" color="#fff" /> : (
+          <>
+            <Text style={styles.primaryButtonText}>Verify & Continue</Text>
+            <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+          </>
+        )}
       </Pressy>
       <View style={styles.resendRow}>
         <Text style={styles.resendPrompt}>Didn't receive a code? </Text>
         <TouchableOpacity onPress={handleResendOTP} disabled={resendCooldown > 0 || loading}>
-          <Text style={[styles.resendLink, (resendCooldown > 0 || loading) && styles.resendLinkDisabled]}> {resendCooldown > 0 ? `Resend in ${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, '0')}` : 'Resend Code'}</Text>
+          <Text style={[styles.resendLink, (resendCooldown > 0 || loading) && styles.resendLinkDisabled]}>
+            {resendCooldown > 0 ? `Resend in ${Math.floor(resendCooldown / 60)}:${String(resendCooldown % 60).padStart(2, '0')}` : 'Resend Code'}
+          </Text>
         </TouchableOpacity>
       </View>
       <TouchableOpacity style={styles.backLinkRow} onPress={() => { setStep(STEPS.PHONE); setOtp(''); setError(''); }} disabled={loading}>
-        <Ionicons name="chevron-back" size={16} color={C.brand} /><Text style={styles.backLinkText}>Change phone number</Text>
+        <Ionicons name="chevron-back" size={16} color={C.brand} />
+        <Text style={styles.backLinkText}>Change phone number</Text>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -600,27 +675,41 @@ const VendorSignUpScreen = ({ navigation }) => {
       <View style={styles.form}>
         <BusinessTypeSelector value={businessType} onChange={setBusinessType} style={{ marginBottom: 20 }} />
 
-        
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Full Name <Text style={styles.required}>*</Text></Text>
-          <View style={styles.inputContainer}><Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} /><TextInput style={styles.input} placeholder="Enter your full name" placeholderTextColor={C.t3} value={fullName} onChangeText={setFullName} editable={!loading} /></View>
+          <View style={styles.inputContainer}>
+            <Ionicons name="person-outline" size={20} color={C.t3} style={styles.inputIcon} />
+            <TextInput style={styles.input} placeholder="Enter your full name" placeholderTextColor={C.t3} value={fullName} onChangeText={setFullName} editable={!loading} />
+          </View>
         </View>
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Store Name <Text style={styles.optional}>(optional)</Text></Text>
-          <View style={styles.inputContainer}><Ionicons name="storefront-outline" size={20} color="#666" style={styles.inputIcon} /><TextInput style={styles.input} placeholder="e.g. Kwame's Electronics" placeholderTextColor={C.t3} value={storeName} onChangeText={setStoreName} editable={!loading} /></View>
+          <View style={styles.inputContainer}>
+            <Ionicons name="storefront-outline" size={20} color={C.t3} style={styles.inputIcon} />
+            <TextInput style={styles.input} placeholder="e.g. Kwame's Electronics" placeholderTextColor={C.t3} value={storeName} onChangeText={setStoreName} editable={!loading} />
+          </View>
         </View>
-    
+
         <View style={styles.inputGroup}>
           <Text style={styles.label}>City</Text>
-          <View style={styles.inputContainer}><Ionicons name="location-outline" size={20} color="#666" style={styles.inputIcon} /><TextInput style={styles.input} placeholder="e.g. Accra, Kumasi" placeholderTextColor={C.t3} value={city} onChangeText={setCity} editable={!loading} /></View>
+          <View style={styles.inputContainer}>
+            <Ionicons name="location-outline" size={20} color={C.t3} style={styles.inputIcon} />
+            <TextInput style={styles.input} placeholder="e.g. Accra, Kumasi" placeholderTextColor={C.t3} value={city} onChangeText={setCity} editable={!loading} />
+          </View>
         </View>
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Area/Suburb <Text style={styles.optional}>(optional)</Text></Text>
-          <View style={styles.inputContainer}><Ionicons name="home-outline" size={20} color="#666" style={styles.inputIcon} /><TextInput style={styles.input} placeholder="e.g. Madina, Adum" placeholderTextColor={C.t3} value={area} onChangeText={setArea} editable={!loading} /></View>
+          <View style={styles.inputContainer}>
+            <Ionicons name="home-outline" size={20} color={C.t3} style={styles.inputIcon} />
+            <TextInput style={styles.input} placeholder="e.g. Madina, Adum" placeholderTextColor={C.t3} value={area} onChangeText={setArea} editable={!loading} />
+          </View>
         </View>
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Opening Hours <Text style={styles.optional}>(optional)</Text></Text>
-          <View style={styles.inputContainer}><Ionicons name="time-outline" size={20} color="#666" style={styles.inputIcon} /><TextInput style={styles.input} placeholder="e.g. Mon-Fri, 9am-6pm" placeholderTextColor={C.t3} value={openingHours} onChangeText={setOpeningHours} editable={!loading} /></View>
+          <View style={styles.inputContainer}>
+            <Ionicons name="time-outline" size={20} color={C.t3} style={styles.inputIcon} />
+            <TextInput style={styles.input} placeholder="e.g. Mon-Fri, 9am-6pm" placeholderTextColor={C.t3} value={openingHours} onChangeText={setOpeningHours} editable={!loading} />
+          </View>
         </View>
 
         <CategoryPickerTrigger
@@ -640,25 +729,31 @@ const VendorSignUpScreen = ({ navigation }) => {
         />
 
         <TagInput label="Search tags" placeholder="Type a tag, then press enter" tags={searchTags} onChange={setSearchTags} style={{ marginBottom: 20 }} />
+
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Bio <Text style={styles.optional}>(optional)</Text></Text>
           <View style={[styles.inputContainer, styles.textAreaContainer]}>
-            <TextInput 
-              style={[styles.input, styles.textArea]} 
-              placeholder="Tell buyers about your business, what makes your brand unique, and what they can expect when they buy from you..." 
-              placeholderTextColor={C.t3} 
-              value={bio} 
-              onChangeText={setBio} 
-              multiline 
-              maxLength={500} 
-              editable={!loading} 
-              textAlignVertical="top" 
+            <TextInput
+              style={[styles.input, styles.textArea]}
+              placeholder="Tell buyers about your business, what makes your brand unique, and what they can expect when they buy from you..."
+              placeholderTextColor={C.t3}
+              value={bio}
+              onChangeText={setBio}
+              multiline
+              maxLength={500}
+              editable={!loading}
+              textAlignVertical="top"
             />
           </View>
           <Text style={styles.charCount}>{bio.length}/500</Text>
         </View>
         <Pressy onPress={handleSubmitProfile} style={[styles.primaryButton, loading && styles.primaryButtonDisabled]} disabled={loading} scaleTo={0.97}>
-          {loading ? <ActivityIndicator size="small" color="#fff" /> : <><Text style={styles.primaryButtonText}>Create Account</Text><Ionicons name="checkmark-circle-outline" size={20} color="#fff" /></>}
+          {loading ? <ActivityIndicator size="small" color="#fff" /> : (
+            <>
+              <Text style={styles.primaryButtonText}>Create Account</Text>
+              <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+            </>
+          )}
         </Pressy>
       </View>
     </Animated.View>
@@ -668,7 +763,15 @@ const VendorSignUpScreen = ({ navigation }) => {
     <SafeAreaView style={styles.container} edges={['top']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={styles.topBar}>
-          <TouchableOpacity style={styles.backButton} onPress={() => { if (step === STEPS.PHONE) navigation.goBack(); else if (step === STEPS.OTP) { setStep(STEPS.PHONE); setOtp(''); setError(''); } else setStep(STEPS.OTP); }} disabled={loading}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => {
+              if (step === STEPS.PHONE) navigation.goBack();
+              else if (step === STEPS.OTP) { setStep(STEPS.PHONE); setOtp(''); setError(''); }
+              else setStep(STEPS.OTP);
+            }}
+            disabled={loading}
+          >
             <Ionicons name="chevron-back" size={22} color={C.brand} />
           </TouchableOpacity>
           <Text style={styles.topBarTitle}>Vendor Sign Up</Text>
@@ -682,37 +785,60 @@ const VendorSignUpScreen = ({ navigation }) => {
             {step === STEPS.PROFILE && renderProfileStep()}
           </View>
         </ScrollView>
-        <LoadingOverlay visible={loading} message={step === STEPS.PHONE ? 'Sending verification code...' : step === STEPS.OTP ? 'Verifying your phone...' : 'Creating your account...'} />
+        <LoadingOverlay
+          visible={loading}
+          message={
+            step === STEPS.PHONE ? 'Sending verification code...'
+            : step === STEPS.OTP ? 'Verifying your phone...'
+            : 'Creating your account...'
+          }
+        />
       </KeyboardAvoidingView>
-      <SupportFAB/>
+      <SupportFAB />
     </SafeAreaView>
   );
 };
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: C.bg },
+  topBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingVertical: 12,
+    backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
+  },
+  backButton: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
   topBarTitle: { fontSize: 17, fontWeight: '700', color: C.brand, letterSpacing: 0.2 },
   scrollContent: { flexGrow: 1, paddingBottom: 50 },
   stepIndicatorWrapper: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 8 },
   stepIndicatorContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   stepItem: { alignItems: 'center', gap: 6 },
-  stepCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.gray100, borderWidth: 2, borderColor: C.gray200, justifyContent: 'center', alignItems: 'center' },
-  stepCircleActive: { backgroundColor: C.brand, borderColor: C.brand, shadowColor: C.brand, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.25, shadowRadius: 6, elevation: 4 },
+  stepCircle: {
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: C.elev, borderWidth: 2, borderColor: C.border,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  stepCircleActive: {
+    backgroundColor: C.brand, borderColor: C.brand,
+    shadowColor: C.brand, shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25, shadowRadius: 6, elevation: 4,
+  },
   stepCircleCompleted: { backgroundColor: C.brandD, borderColor: C.brandD },
-  stepLabel: { fontSize: 10, color: '#bbb', fontWeight: '600' },
+  stepLabel: { fontSize: 10, color: C.t3, fontWeight: '600' },
   stepLabelActive: { color: C.brand },
-  stepConnector: { flex: 1, height: 2, backgroundColor: C.gray200, marginHorizontal: 6, marginBottom: 20, borderRadius: 1 },
+  stepConnector: { flex: 1, height: 2, backgroundColor: C.border, marginHorizontal: 6, marginBottom: 20, borderRadius: 1 },
   stepConnectorCompleted: { backgroundColor: C.brand },
   content: { paddingHorizontal: 20, paddingTop: 8 },
   stepHeader: { alignItems: 'center', marginBottom: 28, marginTop: 8 },
   stepIconBadge: {
-    width: 68, height: 68, borderRadius: 34, backgroundColor: C.brandBg,
-    justifyContent: 'center', alignItems: 'center', marginBottom: 14,
-    borderWidth: 2, borderColor: C.brandBorder,
-    shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 3,
+    width: 68, height: 68, borderRadius: 34,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+    marginBottom: 14, borderWidth: 2, borderColor: C.brandBorder,
+    shadowColor: C.brand, shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12, shadowRadius: 10, elevation: 3,
   },
   stepTitle: { fontSize: 24, fontWeight: '800', color: C.t1, marginBottom: 6, textAlign: 'center' },
   stepSubtitle: { fontSize: 14, color: C.t2, textAlign: 'center', lineHeight: 20, paddingHorizontal: 8 },
@@ -722,7 +848,14 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', color: C.t1, marginBottom: 8, letterSpacing: 0.3, textTransform: 'uppercase' },
   required: { color: C.danger },
   optional: { color: C.t3, fontWeight: '500', fontSize: 11, textTransform: 'none' },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.white, borderRadius: 14, borderWidth: 1.5, borderColor: C.gray200, paddingHorizontal: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1 },
+  inputContainer: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: C.surface, borderRadius: 14,
+    borderWidth: 1.5, borderColor: C.border,
+    paddingHorizontal: 16,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
+  },
   textAreaContainer: { alignItems: 'flex-start', paddingTop: 12 },
   inputError: { borderColor: C.danger, backgroundColor: C.dangerBg },
   inputIcon: { marginRight: 12 },
@@ -731,69 +864,119 @@ const styles = StyleSheet.create({
   charCount: { fontSize: 11, color: C.t3, alignSelf: 'flex-end', marginTop: 4 },
   errorRow: { flexDirection: 'row', alignItems: 'center', marginTop: 5, gap: 4 },
   errorText: { fontSize: 12, color: C.danger },
-  primaryButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: C.brand, borderRadius: 16, paddingVertical: 16, marginTop: 8, gap: 8, shadowColor: C.brand, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 6 },
+  primaryButton: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: C.brand, borderRadius: 16, paddingVertical: 16, marginTop: 8, gap: 8,
+    shadowColor: C.brand, shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3, shadowRadius: 12, elevation: 6,
+  },
   primaryButtonDisabled: { backgroundColor: C.brandBorder, shadowOpacity: 0, elevation: 0 },
   primaryButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   linkRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 16 },
   linkText: { fontSize: 14, color: C.t2 },
-  linkAction: { fontSize: 14, color: C.brand, fontWeight: 'bold' },
+  linkAction: { fontSize: 14, color: C.brand, fontWeight: '700' },
   disabledText: { color: C.t3 },
+
   otpRow: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginVertical: 24, position: 'relative' },
-  otpBox: { width: 48, height: 56, borderRadius: 14, borderWidth: 2, borderColor: C.gray200, backgroundColor: C.white, justifyContent: 'center', alignItems: 'center' },
+  otpBox: {
+    width: 48, height: 56, borderRadius: 14,
+    borderWidth: 2, borderColor: C.border, backgroundColor: C.surface,
+    justifyContent: 'center', alignItems: 'center',
+  },
   otpBoxFilled: { borderColor: C.brand, backgroundColor: C.brandBg },
-  otpBoxActive: { borderColor: C.brand, borderWidth: 2, backgroundColor: C.white, shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 2 },
+  otpBoxActive: {
+    borderColor: C.brand, borderWidth: 2, backgroundColor: C.surface,
+    shadowColor: C.brand, shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2, shadowRadius: 4, elevation: 2,
+  },
   otpDigit: { fontSize: 22, fontWeight: '700', color: C.brand },
   otpHiddenInput: { position: 'absolute', opacity: 0, width: 1, height: 1 },
+
   resendRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 20, marginBottom: 14 },
   resendPrompt: { fontSize: 14, color: C.t2 },
   resendLink: { fontSize: 14, fontWeight: '700', color: C.brand },
   resendLinkDisabled: { color: C.t3 },
   backLinkRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 2 },
   backLinkText: { fontSize: 14, color: C.brand, fontWeight: '600' },
+
   imageSection: { marginBottom: 18, alignItems: 'center' },
   imagePicker: { marginTop: 8 },
   profileImagePreview: { width: 250, height: 250, borderRadius: 50, borderWidth: 3, borderColor: C.brandBorder },
   imageEditBadge: {
-    position: 'absolute', bottom: 2, right: 2, width: 26, height: 26, borderRadius: 13,
+    position: 'absolute', bottom: 2, right: 2,
+    width: 26, height: 26, borderRadius: 13,
     backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center',
     borderWidth: 2, borderColor: C.white,
   },
-  imagePlaceholder: { width: 100, height: 100, borderRadius: 50, backgroundColor: C.brandBg, borderWidth: 2, borderColor: C.brandBorder, borderStyle: 'dashed', justifyContent: 'center', alignItems: 'center', gap: 4 },
-  imagePlaceholderText: { fontSize: 11, color: C.brandBorder, fontWeight: '600' },
+  imagePlaceholder: {
+    width: 100, height: 100, borderRadius: 50,
+    backgroundColor: C.brandBg, borderWidth: 2, borderColor: C.brandBorder,
+    borderStyle: 'dashed', justifyContent: 'center', alignItems: 'center', gap: 4,
+  },
+  imagePlaceholderText: { fontSize: 11, color: C.t3, fontWeight: '600' },
   bannerPicker: { marginTop: 8, width: '100%' },
   bannerImagePreview: { width: 325, height: 160, borderRadius: 14, borderWidth: 2, borderColor: C.brandBorder },
-  bannerPlaceholder: { width: '325%', height: 160, borderRadius: 14, backgroundColor: C.brandBg, borderWidth: 2, borderColor: C.brandBorder, borderStyle: 'dashed', justifyContent: 'center', alignItems: 'center', gap: 8 },
+  bannerPlaceholder: {
+    width: '100%', height: 160, borderRadius: 14,
+    backgroundColor: C.brandBg, borderWidth: 2, borderColor: C.brandBorder,
+    borderStyle: 'dashed', justifyContent: 'center', alignItems: 'center', gap: 8,
+  },
   bannerPlaceholderHint: { fontSize: 10, color: C.t3 },
-  dropdownButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.white, borderRadius: 14, borderWidth: 1.5, borderColor: C.gray200, paddingHorizontal: 16, paddingVertical: 14 },
-  dropdownSelectedIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
+
+  dropdownButton: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    backgroundColor: C.surface, borderRadius: 14, borderWidth: 1.5, borderColor: C.border,
+    paddingHorizontal: 16, paddingVertical: 14,
+  },
+  dropdownSelectedIcon: {
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
   dropdownButtonText: { fontSize: 15, color: C.t1, flex: 1 },
   dropdownPlaceholder: { color: C.t3 },
   dropdownBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  dropdownSheet: { backgroundColor: C.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 36, maxHeight: '60%' },
-  dropdownHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.gray200, alignSelf: 'center', marginBottom: 20 },
+  dropdownSheet: {
+    backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    paddingHorizontal: 20, paddingTop: 12, paddingBottom: 36, maxHeight: '60%',
+  },
+  dropdownHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: C.border, alignSelf: 'center', marginBottom: 20 },
   dropdownSheetTitle: { fontSize: 18, fontWeight: '800', color: C.t1, marginBottom: 16 },
-  dropdownItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 8, borderRadius: 12, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
+  dropdownItem: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingVertical: 14, paddingHorizontal: 8, borderRadius: 12,
+    borderBottomWidth: 1, borderBottomColor: C.border,
+  },
   dropdownItemActive: { backgroundColor: C.brandBg },
-  dropdownItemIconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
+  dropdownItemIconWrap: {
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
   dropdownItemIconWrapActive: { backgroundColor: C.brand },
   dropdownItemText: { fontSize: 15, fontWeight: '500', color: C.t2, flex: 1 },
   dropdownItemTextActive: { color: C.brand, fontWeight: '700' },
   dropdownItemDesc: { fontSize: 11, color: C.t3, marginTop: 2 },
+
   loadingOverlay: { flex: 1, backgroundColor: 'rgba(255,255,255,0.95)', justifyContent: 'center', alignItems: 'center' },
-  loadingContainer: { backgroundColor: C.white, padding: 30, borderRadius: 16, alignItems: 'center', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 5, minWidth: 200 },
+  loadingContainer: {
+    backgroundColor: C.surface, padding: 30, borderRadius: 16, alignItems: 'center',
+    shadowColor: C.black, shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12, shadowRadius: 10, elevation: 5, minWidth: 200,
+  },
   loadingText: { fontSize: 15, fontWeight: '600', color: C.t1, textAlign: 'center' },
 
   // Category picker trigger + bottom sheet
   categoryTriggerBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: C.white, borderRadius: 14, borderWidth: 1.5, borderColor: C.gray200,
+    backgroundColor: C.surface, borderRadius: 14, borderWidth: 1.5, borderColor: C.border,
     paddingHorizontal: 16, paddingVertical: 14,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
+    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03, shadowRadius: 4, elevation: 1,
   },
   categoryTriggerContent: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   categoryTriggerIcons: { flexDirection: 'row', alignItems: 'center' },
   categoryTriggerIconCircle: {
-    width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center',
+    width: 28, height: 28, borderRadius: 14,
+    justifyContent: 'center', alignItems: 'center',
     borderWidth: 2, borderColor: C.white,
   },
   categoryTriggerMoreText: { fontSize: 9, fontWeight: '700', color: '#fff' },
@@ -802,13 +985,13 @@ const styles = StyleSheet.create({
   categoryTriggerPlaceholder: { fontSize: 15, color: C.t3, flex: 1 },
 
   categorySheet: {
-    backgroundColor: C.white, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    backgroundColor: C.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28,
     paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, maxHeight: '80%',
   },
   categorySheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16, marginTop: 8 },
   categoryHeaderIcon: {
-    width: 44, height: 44, borderRadius: 22, backgroundColor: C.brandBg,
-    justifyContent: 'center', alignItems: 'center',
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
   },
   categorySheetTitle: { fontSize: 18, fontWeight: '800', color: C.t1 },
   categorySheetSubtitle: { fontSize: 12, color: C.t3, marginTop: 2 },
@@ -819,8 +1002,9 @@ const styles = StyleSheet.create({
   categoryClearText: { fontSize: 12, fontWeight: '700', color: C.accent },
   categorySearchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: C.gray50, borderRadius: 14, paddingHorizontal: 14, height: 48, marginBottom: 10,
-    borderWidth: 1, borderColor: C.gray200,
+    backgroundColor: C.elev, borderRadius: 14,
+    paddingHorizontal: 14, height: 48, marginBottom: 10,
+    borderWidth: 1, borderColor: C.border,
   },
   categorySearchInput: { flex: 1, fontSize: 14, color: C.t1, height: '100%' },
   selectedCountBadge: {
@@ -839,22 +1023,29 @@ const styles = StyleSheet.create({
   categoryRowLabel: { flex: 1, fontSize: 14, color: C.t1, fontWeight: '500' },
   categoryRowLabelSelected: { fontWeight: '700', color: C.brandD },
   categoryCheckbox: {
-    width: 24, height: 24, borderRadius: 8, borderWidth: 2, borderColor: C.gray200,
+    width: 24, height: 24, borderRadius: 8,
+    borderWidth: 2, borderColor: C.border,
     justifyContent: 'center', alignItems: 'center',
   },
   categoryCheckboxActive: { backgroundColor: C.brand, borderColor: C.brand },
   categoryNoResultsWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40, gap: 8 },
   categoryNoResults: { fontSize: 13, color: C.t3 },
   categoryDoneBtn: {
-    marginBottom:12,
+    marginBottom: 12,
     backgroundColor: C.brand, borderRadius: 16, paddingVertical: 16, alignItems: 'center', marginTop: 12,
-    shadowColor: C.brand, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 4,
+    shadowColor: C.brand, shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25, shadowRadius: 10, elevation: 4,
   },
   categoryDoneBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
 
   // Search tags chip input
   tagInputRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  tagAddBtn: { width: 50, height: 50, borderRadius: 14, backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center', shadowColor: C.brand, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 2 },
+  tagAddBtn: {
+    width: 50, height: 50, borderRadius: 14,
+    backgroundColor: C.brand, justifyContent: 'center', alignItems: 'center',
+    shadowColor: C.brand, shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2, shadowRadius: 4, elevation: 2,
+  },
   tagAddBtnDisabled: { backgroundColor: C.brandBorder, shadowOpacity: 0 },
   tagsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   tagChip: {

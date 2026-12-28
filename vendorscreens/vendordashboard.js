@@ -16,48 +16,52 @@ import { useVendor } from '../context/VendorContext';
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = (width - 44) / 2;
 
-// ─── Teal + Coral Palette ──────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg:           '#F8FAFC',
+  bg:           '#FFFFFF',
   surface:      '#FFFFFF',
-  elev:         '#F1F5F9',
-  t1:           '#0F172A',
-  t2:           '#475569',
-  t3:           '#94A3B8',
-  brand:        '#0D9488',
-  brandL:       '#14B8A6',
-  brandD:       '#0F766E',
-  brandBg:      '#F0FDFA',
-  brandBorder:  '#99F6E4',
-  accent:       '#F97316',
-  accentL:      '#FB923C',
+  elev:         '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
   accentBg:     '#FFF7ED',
   accentBorder: '#FED7AA',
+
   success:      '#059669',
   successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
   danger:       '#DC2626',
   dangerBg:     '#FEF2F2',
   dangerBorder: '#FECACA',
+
   info:         '#0284C7',
   infoBg:       '#F0F9FF',
   infoBorder:   '#BAE6FD',
+
   white:        '#FFFFFF',
   black:        '#000000',
 };
 
-const CAMPUS_LABELS = {
-  UG: 'University of Ghana', KNUST: 'KNUST', UCC: 'University of Cape Coast',
-  UEW: 'University of Education, Winneba', UPSA: 'UPSA', GIMPA: 'GIMPA',
-  ASHESI: 'Ashesi University', ATU: 'Accra Technical University', OTHER: 'Other',
-};
 
 const CONDITION_LABELS = {
   'new':           { label: 'New',           bg: C.successBg, text: C.success },
   'like-new':      { label: 'Like New',      bg: C.successBg, text: C.success },
   'excellent':     { label: 'Excellent',     bg: C.brandBg,   text: C.brand },
-  'good':          { label: 'Good',          bg: C.accentBg,  text: '#D97706' },
-  'fair':          { label: 'Fair',          bg: '#FFF7ED',   text: '#EA580C' },
-  'slightly-used': { label: 'Slightly Used', bg: '#FFF7ED',   text: '#EA580C' },
+  'good':          { label: 'Good',          bg: C.accentBg,  text: C.accent },
+  'fair':          { label: 'Fair',          bg: C.accentBg,  text: C.accent },
+  'slightly-used': { label: 'Slightly Used', bg: C.accentBg,  text: C.accent },
   'for-parts':     { label: 'For Parts',     bg: C.dangerBg,  text: C.danger },
 };
 
@@ -85,12 +89,12 @@ const StatCard = ({ value, label, hint, iconName, iconColor, iconBg }) => (
   </View>
 );
 
-// ─── Circular Action Card (Icon only) ─────────────────────────────────────
+// ─── Circular Action Card ──────────────────────────────────────────────────
 const ActionCard = ({ label, iconName, iconBg, iconColor, onPress, disabled }) => (
-  <TouchableOpacity 
-    style={styles.actionCard} 
-    onPress={onPress} 
-    activeOpacity={disabled ? 1 : 0.7} 
+  <TouchableOpacity
+    style={styles.actionCard}
+    onPress={onPress}
+    activeOpacity={disabled ? 1 : 0.7}
     disabled={disabled}
   >
     <View style={[styles.actionIconWrap, { backgroundColor: iconBg }]}>
@@ -111,7 +115,9 @@ const ProductCard = ({ product, onPress }) => {
         {imageUri ? (
           <Image source={{ uri: imageUri }} style={styles.productImg} resizeMode="cover" />
         ) : (
-          <View style={styles.productImgPlaceholder}><Ionicons name="cube-outline" size={30} color={C.brandBorder} /></View>
+          <View style={styles.productImgPlaceholder}>
+            <Ionicons name="cube-outline" size={30} color={C.brandBorder} />
+          </View>
         )}
         {conditionCfg && (
           <View style={[styles.conditionBadge, { backgroundColor: conditionCfg.bg }]}>
@@ -193,7 +199,6 @@ const CreateSpeedDial = ({ onNewPost, onNewStory }) => {
         </Animated.View>
 
         <Animated.View style={[styles.dialItem, itemStyle(storyAnim, 72)]} pointerEvents={open ? 'auto' : 'none'}>
-          
           <TouchableOpacity
             style={[styles.dialItemBtn, { backgroundColor: C.accent }]}
             onPress={() => handleOption(onNewStory)}
@@ -294,14 +299,12 @@ const VendorDashboardScreen = ({ navigation }) => {
               {profile.profileImage ? (
                 <Image source={{ uri: profile.profileImage }} style={styles.profileAvatar} />
               ) : (
-                <View style={styles.profileAvatarPlaceholder}><Text style={styles.profileInitial}>{profile.name?.charAt(0)?.toUpperCase() || '?'}</Text></View>
+                <View style={styles.profileAvatarPlaceholder}>
+                  <Text style={styles.profileInitial}>{profile.name?.charAt(0)?.toUpperCase() || '?'}</Text>
+                </View>
               )}
               <View style={styles.profileInfo}>
                 <Text style={styles.profileName} numberOfLines={1}>{profile.name}</Text>
-                <Text style={styles.profileMeta} numberOfLines={1}>
-                  {profile.campus ? CAMPUS_LABELS[profile.campus] || profile.campus : 'Campus not set'}
-                  {profile.location?.campusArea ? ` · ${profile.location.campusArea}` : ''}
-                </Text>
               </View>
               <View style={[styles.verifiedBadge, !isVerified && styles.pendingBadge]}>
                 <View style={[styles.badgeDot, !isVerified && styles.badgeDotPending]} />
@@ -310,7 +313,8 @@ const VendorDashboardScreen = ({ navigation }) => {
             </View>
           )}
         </LinearGradient>
-        <MyStoriesBar 
+
+        <MyStoriesBar
           onAddStoryPress={() => navigation.navigate('CreateStory')}
         />
 
@@ -329,11 +333,11 @@ const VendorDashboardScreen = ({ navigation }) => {
           <StatCard value={`GH₵ ${totalRevenue.toFixed(0)}`} label="Revenue" hint="Completed orders" iconName="cash-outline" iconColor={C.success} iconBg={C.successBg} />
         </View>
 
-        {/* Quick actions - Circular icon cards */}
+        {/* Quick actions */}
         <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Quick actions</Text></View>
         <View style={styles.actionsRow}>
           <ActionCard label="Add product" iconName="add-circle-outline" iconBg={C.accentBg} iconColor={C.accent} onPress={() => navigation.navigate('AddProduct')} />
-          <ActionCard label="Campus feed" iconName="newspaper-outline" iconBg={C.infoBg} iconColor={C.info} onPress={() => navigation.navigate('Feeds')} />
+          <ActionCard label="Feed" iconName="newspaper-outline" iconBg={C.infoBg} iconColor={C.info} onPress={() => navigation.navigate('Feeds')} />
           <ActionCard label="My orders" iconName="receipt-outline" iconBg={C.successBg} iconColor={C.success} onPress={() => navigation.navigate('Orders')} />
           <ActionCard label="Messages" iconName="chatbubble-outline" iconBg={C.brandBg} iconColor={C.brand} onPress={() => navigation.navigate('Inbox')} />
         </View>
@@ -355,11 +359,14 @@ const VendorDashboardScreen = ({ navigation }) => {
           </View>
         ) : (
           <View style={styles.emptyState}>
-            <View style={styles.emptyIconWrap}><Ionicons name="cube-outline" size={36} color={C.brandBorder} /></View>
+            <View style={styles.emptyIconWrap}>
+              <Ionicons name="cube-outline" size={36} color={C.brandBorder} />
+            </View>
             <Text style={styles.emptyTitle}>No products yet</Text>
             <Text style={styles.emptySub}>Start selling by adding your first listing</Text>
             <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate('AddProduct')}>
-              <Ionicons name="add" size={18} color="#fff" /><Text style={styles.emptyBtnText}>Add Product</Text>
+              <Ionicons name="add" size={18} color="#fff" />
+              <Text style={styles.emptyBtnText}>Add Product</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -378,120 +385,172 @@ const VendorDashboardScreen = ({ navigation }) => {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.bg },
-  header: { borderRadius: 21, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, marginBottom: 12, overflow: 'hidden' },
+
+  header: {
+    borderRadius: 21, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28,
+    marginBottom: 12, overflow: 'hidden',
+  },
   headerIconDecor: { position: 'absolute', right: -18, bottom: -18 },
   headerTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 },
   headerLeft: { flex: 1, marginRight: 12 },
-  headerGreeting: { fontSize: 12, color: '#99F6E4', fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 4 },
+  headerGreeting: {
+    fontSize: 12, color: 'rgba(255,255,255,0.72)', fontWeight: '600',
+    letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 4,
+  },
   headerStoreName: { fontSize: 22, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.4 },
   headerBtns: { flexDirection: 'row', gap: 10, marginTop: 4, alignItems: 'center' },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center' },
-  notifBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center', position: 'relative' },
-  notifBadge: { position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.danger, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 5, borderWidth: 2, borderColor: C.brand, zIndex: 10 },
+  iconBtn: {
+    width: 38, height: 38, borderRadius: 19,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    justifyContent: 'center', alignItems: 'center',
+  },
+  notifBtn: {
+    width: 38, height: 38, borderRadius: 19,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    justifyContent: 'center', alignItems: 'center', position: 'relative',
+  },
+  notifBadge: {
+    position: 'absolute', top: -4, right: -4,
+    minWidth: 20, height: 20, borderRadius: 10,
+    backgroundColor: C.danger, justifyContent: 'center', alignItems: 'center',
+    paddingHorizontal: 5, borderWidth: 2, borderColor: C.brand, zIndex: 10,
+  },
   notifBadgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800', letterSpacing: 0.2 },
-  profileBand: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: 16, padding: 13, gap: 12 },
-  profileAvatar: { width: 46, height: 46, borderRadius: 23, borderWidth: 2, borderColor: 'rgba(255,255,255,0.3)' },
-  profileAvatarPlaceholder: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)' },
+
+  profileBand: {
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: 16, padding: 13, gap: 12,
+  },
+  profileAvatar: {
+    width: 46, height: 46, borderRadius: 23,
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.3)',
+  },
+  profileAvatarPlaceholder: {
+    width: 46, height: 46, borderRadius: 23,
+    backgroundColor: C.brandBg,
+    justifyContent: 'center', alignItems: 'center',
+    borderWidth: 2, borderColor: 'rgba(255,255,255,0.2)',
+  },
   profileInitial: { fontSize: 19, fontWeight: '800', color: C.brand },
   profileInfo: { flex: 1 },
   profileName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-  profileMeta: { fontSize: 12, color: '#99F6E4', marginTop: 2 },
-  verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.success, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
+  profileMeta: { fontSize: 12, color: 'rgba(255,255,255,0.72)', marginTop: 2 },
+
+  verifiedBadge: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    backgroundColor: C.success, borderRadius: 20,
+    paddingHorizontal: 10, paddingVertical: 6,
+  },
   pendingBadge: { backgroundColor: C.accent },
   badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#A7F3D0' },
   badgeDotPending: { backgroundColor: '#FED7AA' },
   badgeText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
+
   scrollContent: { paddingHorizontal: 16 },
-  errorBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.dangerBg, borderRadius: 12, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: C.dangerBorder },
+
+  errorBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+    backgroundColor: C.dangerBg, borderRadius: 12, padding: 12,
+    marginBottom: 16, borderWidth: 1, borderColor: C.dangerBorder,
+  },
   errorBannerText: { flex: 1, fontSize: 13, color: C.danger, fontWeight: '500' },
-  
-  // Stats Grid - 2x2 compact
+
+  // Stats Grid
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
-  statCard: { 
-    width: (width - 42) / 2, 
-    backgroundColor: C.surface, 
-    borderRadius: 16, 
-    padding: 14, 
-    shadowColor: C.black, 
-    shadowOffset: { width: 0, height: 2 }, 
-    shadowOpacity: 0.04, 
-    shadowRadius: 6, 
-    elevation: 2, 
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+  statCard: {
+    width: (width - 42) / 2,
+    backgroundColor: C.surface,
+    borderRadius: 16, padding: 14,
+    shadowColor: C.black, shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04, shadowRadius: 6, elevation: 2,
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    borderWidth: 1, borderColor: C.border,
   },
-  statIconWrap: { 
-    width: 40, 
-    height: 40, 
-    borderRadius: 20,
-    justifyContent: 'center', 
-    alignItems: 'center',
-    flexShrink: 0,
+  statIconWrap: {
+    width: 40, height: 40, borderRadius: 20,
+    justifyContent: 'center', alignItems: 'center', flexShrink: 0,
   },
-  statContent: {
-    flex: 1,
-    minWidth: 0,
-  },
+  statContent: { flex: 1, minWidth: 0 },
   statValue: { fontSize: 16, fontWeight: '800', color: C.t1, letterSpacing: -0.3 },
   statLabel: { fontSize: 10, color: C.t3, fontWeight: '500', marginTop: 1 },
   statHint: { fontSize: 9, color: C.t3, marginTop: 1 },
-  
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+
+  sectionHeader: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center', marginBottom: 14,
+  },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: C.t1 },
   seeAllText: { fontSize: 12, fontWeight: '600', color: C.brand },
-  
-  // Quick Actions - Horizontal row of circular icon cards
+
+  // Quick Actions
   actionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 24,
-    paddingHorizontal: 4,
+    flexDirection: 'row', justifyContent: 'space-between',
+    gap: 10, marginBottom: 24, paddingHorizontal: 4,
   },
-  actionCard: {
-    alignItems: 'center',
-    gap: 6,
-    width: 72,
-  },
-  actionIconWrap: { 
-    width: 56, 
-    height: 56, 
-    borderRadius: 28,
-    justifyContent: 'center', 
-    alignItems: 'center',
-    shadowColor: C.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+  actionCard: { alignItems: 'center', gap: 6, width: 72 },
+  actionIconWrap: {
+    width: 56, height: 56, borderRadius: 28,
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: C.black, shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06, shadowRadius: 4, elevation: 2,
   },
   actionLabel: { fontSize: 11, fontWeight: '600', color: C.t2, textAlign: 'center' },
-  
+
   productsSection: { marginBottom: 4 },
   productsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  productCard: { width: CARD_WIDTH, backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#F0F0F0', shadowColor: C.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 5, elevation: 2 },
+  productCard: {
+    width: CARD_WIDTH, backgroundColor: C.surface, borderRadius: 14, overflow: 'hidden',
+    borderWidth: 1, borderColor: C.border,
+    shadowColor: C.black, shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04, shadowRadius: 5, elevation: 2,
+  },
   productImgWrap: { position: 'relative' },
   productImg: { width: '100%', height: 130 },
-  productImgPlaceholder: { width: '100%', height: 130, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center' },
-  conditionBadge: { position: 'absolute', top: 6, left: 6, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6 },
+  productImgPlaceholder: {
+    width: '100%', height: 130, backgroundColor: C.brandBg,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  conditionBadge: {
+    position: 'absolute', top: 6, left: 6,
+    paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6,
+  },
   conditionBadgeText: { fontSize: 9, fontWeight: '700' },
-  negotiableTag: { position: 'absolute', top: 6, right: 6, backgroundColor: C.accent, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  negotiableTag: {
+    position: 'absolute', top: 6, right: 6,
+    backgroundColor: C.accent, borderRadius: 6,
+    paddingHorizontal: 6, paddingVertical: 2,
+  },
   negotiableTagText: { color: '#fff', fontSize: 9, fontWeight: '700' },
-  soldOutOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
+  soldOutOverlay: {
+    ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center', alignItems: 'center',
+  },
   soldOutText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   productBody: { padding: 10 },
   productName: { fontSize: 13, fontWeight: '600', color: C.t1, marginBottom: 4, lineHeight: 17 },
-  campusPill: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: C.brandBg, alignSelf: 'flex-start', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, marginBottom: 8 },
+  campusPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 3,
+    backgroundColor: C.brandBg, alignSelf: 'flex-start',
+    paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, marginBottom: 8,
+  },
   campusPillText: { fontSize: 10, fontWeight: '600', color: C.brand },
   productFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   productPrice: { fontSize: 15, fontWeight: '800', color: C.accent },
+
   emptyState: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 20 },
-  emptyIconWrap: { width: 72, height: 72, borderRadius: 36, backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
+  emptyIconWrap: {
+    width: 72, height: 72, borderRadius: 36,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+    marginBottom: 16,
+  },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: C.t1, marginBottom: 6 },
   emptySub: { fontSize: 13, color: C.t3, textAlign: 'center', lineHeight: 19, marginBottom: 20 },
-  emptyBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.brand, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 14 },
+  emptyBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.brand, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 14,
+  },
   emptyBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: C.bg },
   loadingText: { marginTop: 14, fontSize: 15, color: C.t2 },
 
@@ -500,58 +559,30 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(15,23,42,0.35)',
   },
-  dialStack: {
-    position: 'absolute',
-    right: 16,
-    bottom: 24,
-    alignItems: 'flex-end',
-  },
+  dialStack: { position: 'absolute', right: 16, bottom: 24, alignItems: 'flex-end' },
   dialMainBtn: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    shadowColor: C.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 6,
+    width: 56, height: 56, borderRadius: 28,
+    shadowColor: C.black, shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25, shadowRadius: 8, elevation: 6,
   },
   dialMainGradient: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: '100%', height: '100%', borderRadius: 28,
+    justifyContent: 'center', alignItems: 'center',
   },
   dialItem: {
-    position: 'absolute',
-    right: 12,
-    bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    position: 'absolute', right: 12, bottom: 0,
+    flexDirection: 'row', alignItems: 'center', gap: 10,
   },
   dialItemLabel: {
-    backgroundColor: 'rgba(15,23,42,0.85)',
-    color: '#fff',
-    fontSize: 12.5,
-    fontWeight: '700',
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 10,
-    overflow: 'hidden',
+    backgroundColor: 'rgba(15,23,42,0.85)', color: '#fff',
+    fontSize: 12.5, fontWeight: '700',
+    paddingHorizontal: 11, paddingVertical: 6, borderRadius: 10, overflow: 'hidden',
   },
   dialItemBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: C.black,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 5,
+    width: 44, height: 44, borderRadius: 22,
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: C.black, shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2, shadowRadius: 6, elevation: 5,
   },
 });
 

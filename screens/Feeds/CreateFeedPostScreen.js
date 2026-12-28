@@ -30,44 +30,69 @@ const { width, height } = Dimensions.get('window');
 const PREVIEW_W = width - 32;
 const PREVIEW_H = Math.min(PREVIEW_W * 1.25, 460);
 
-// ─── Design Tokens ─────────────────────────────────────────────────────────
+// ─── Navy + Orange Brand Palette ────────────────────────────────────────────
 const C = {
-  bg: '#FFFFFF',
-  surface: '#FFFFFF',
-  surfaceAlt: '#F8FAFC',
-  border: '#EEF1F4',
-  brand: '#0D9488',
-  brandL: '#14B8A6',
-  brandDim: 'rgba(13,148,136,0.08)',
-  text: '#0F172A',
-  textOff: '#64748B',
-  textMuted: '#9AA5B1',
-  danger: '#DC2626',
-  dangerBg: '#FEF2F2',
+  bg:           '#FFFFFF',
+  surface:      '#FFFFFF',
+  surfaceAlt:   '#F3F5F8',
+  border:       '#E4E8EE',
+
+  t1:           '#14213D',
+  t2:           '#4B5A75',
+  t3:           '#7D8797',
+
+  brand:        '#0F2347',
+  brandL:       '#1B3566',
+  brandD:       '#0F2347',
+  brandBg:      'rgba(15, 35, 71, 0.06)',
+  brandBorder:  '#E4E8EE',
+
+  accent:       '#EA580C',
+  accentL:      '#F97316',
+  accentBg:     '#FFF7ED',
+  accentBorder: '#FED7AA',
+
+  success:      '#059669',
+  successBg:    '#ECFDF5',
+  successBorder:'#A7F3D0',
+
+  danger:       '#DC2626',
+  dangerBg:     '#FEF2F2',
+  dangerBorder: '#FECACA',
+
+  info:         '#0284C7',
+  infoBg:       '#F0F9FF',
+  infoBorder:   '#BAE6FD',
+
+  white:        '#FFFFFF',
+  black:        '#000000',
 };
 
 // ─── Post Type Config ──────────────────────────────────────────────────────
+// Per-type color stays distinct so each post type has its own identity.
+// The "Product" type now uses the app's navy brand color (was teal).
 const POST_TYPES = [
-  { key: 'product_reel', icon: 'pricetag-outline', label: 'Product', desc: 'Showcase a product', color: '#0D9488' },
+  { key: 'product_reel', icon: 'pricetag-outline', label: 'Product', desc: 'Showcase a product', color: C.brand },
   { key: 'service_reel', icon: 'construct-outline', label: 'Service', desc: 'Promote a service', color: '#7C3AED' },
-  { key: 'lifestyle', icon: 'camera-outline', label: 'Lifestyle', desc: 'Everyday moments', color: '#F97316' },
-  { key: 'campus_event', icon: 'calendar-outline', label: 'Event', desc: 'Events & programs', color: '#0284C7' },
+  { key: 'lifestyle', icon: 'camera-outline', label: 'Lifestyle', desc: 'Everyday moments', color: C.accentL },
+  { key: 'campus_event', icon: 'calendar-outline', label: 'Event', desc: 'Events & programs', color: C.info },
   { key: 'campus_hack', icon: 'bulb-outline', label: 'Life Hack', desc: 'Tips & tricks', color: '#F59E0B' },
-  { key: 'achievement', icon: 'trophy-outline', label: 'Achievement', desc: 'Wins & milestones', color: '#059669' },
+  { key: 'achievement', icon: 'trophy-outline', label: 'Achievement', desc: 'Wins & milestones', color: C.success },
   { key: 'funny_moment', icon: 'happy-outline', label: 'Funny', desc: 'Memes & funny moments', color: '#EC4899' },
 ];
 
 const INSPO_ITEMS = [
-  { type: 'product_reel', icon: 'pricetag-outline', label: 'Sell your brand', color: '#0D9488' },
+  { type: 'product_reel', icon: 'pricetag-outline', label: 'Sell your brand', color: C.brand },
   { type: 'service_reel', icon: 'construct-outline', label: 'Your Services', color: '#7C3AED' },
-  { type: 'campus_event', icon: 'calendar-outline', label: 'Events', color: '#0284C7' },
-  { type: 'lifestyle', icon: 'camera-outline', label: 'Home Tour', color: '#F97316' },
+  { type: 'campus_event', icon: 'calendar-outline', label: 'Events', color: C.info },
+  { type: 'lifestyle', icon: 'camera-outline', label: 'Home Tour', color: C.accentL },
   { type: 'campus_hack', icon: 'bulb-outline', label: 'Life Hacks', color: '#F59E0B' },
-  { type: 'achievement', icon: 'trophy-outline', label: 'Your Wins', color: '#059669' },
+  { type: 'achievement', icon: 'trophy-outline', label: 'Your Wins', color: C.success },
   { type: 'funny_moment', icon: 'happy-outline', label: 'Funny Moments', color: '#EC4899' },
 ];
 
 const MAX_TAGS = 10;
+const MAX_VIDEOS = 1;
 const CLIENT_MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -118,7 +143,7 @@ const BottomSheet = ({ visible, onClose, title, children }) => {
         <View style={styles.sheetHeader}>
           <Text style={styles.sheetTitle}>{title}</Text>
           <TouchableOpacity onPress={handleClose} style={styles.sheetClose}>
-            <Ionicons name="close" size={20} color={C.textOff} />
+            <Ionicons name="close" size={20} color={C.t2} />
           </TouchableOpacity>
         </View>
         <ScrollView
@@ -158,10 +183,10 @@ const CreateFeedPostScreen = () => {
 
   const selectedType = POST_TYPES.find((t) => t.key === postType);
 
-  // ─── Media Picker — Videos only ──────────────────────────────────────────
+  // ─── Media Picker — Videos only (single video) ───────────────────────────
   const pickMedia = async () => {
-    if (media.length >= 5) {
-      Alert.alert('Limit reached', 'Up to 5 videos.');
+    if (media.length >= MAX_VIDEOS) {
+      Alert.alert('One video only', 'You can attach a single video to a post. Remove the current one to add a different video.');
       return;
     }
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -172,30 +197,28 @@ const CreateFeedPostScreen = () => {
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['videos'],
-      allowsMultipleSelection: true,
-      selectionLimit: 5 - media.length,
+      allowsMultipleSelection: false,
+      selectionLimit: MAX_VIDEOS,
       quality: 0.8,
     });
 
-    if (!result.canceled && result.assets) {
-      const rawMedia = result.assets.map((asset, i) => {
-        let mimeType = asset.mimeType;
-        if (!mimeType) {
-          const ext = asset.uri?.split('.').pop()?.toLowerCase()?.split('?')[0];
-          const map = { mp4: 'video/mp4', mov: 'video/quicktime' };
-          mimeType = map[ext] || 'video/mp4';
-        }
-        return {
-          uri: asset.uri,
-          width: asset.width,
-          type: mimeType,
-          name: asset.fileName || `video_${Date.now()}_${i}.mp4`,
-          mimeType,
-          size: asset.fileSize || null,
-        };
-      });
-
-      setMedia((prev) => [...prev, ...rawMedia].slice(0, 5));
+    if (!result.canceled && result.assets?.length) {
+      const asset = result.assets[0];
+      let mimeType = asset.mimeType;
+      if (!mimeType) {
+        const ext = asset.uri?.split('.').pop()?.toLowerCase()?.split('?')[0];
+        const map = { mp4: 'video/mp4', mov: 'video/quicktime' };
+        mimeType = map[ext] || 'video/mp4';
+      }
+      const video = {
+        uri: asset.uri,
+        width: asset.width,
+        type: mimeType,
+        name: asset.fileName || `video_${Date.now()}.mp4`,
+        mimeType,
+        size: asset.fileSize || null,
+      };
+      setMedia([video]);
     }
   };
 
@@ -306,7 +329,6 @@ const CreateFeedPostScreen = () => {
       xhr.setRequestHeader('Tus-Resumable', '1.0.0');
       xhr.setRequestHeader('Content-Type', 'application/offset+octet-stream');
 
-      // Read file and send
       fetch(file.uri)
         .then(res => res.blob())
         .then(blob => xhr.send(blob))
@@ -326,10 +348,13 @@ const CreateFeedPostScreen = () => {
     setUploadProgress({});
 
     try {
-      const results = await Promise.allSettled(media.map((file, i) => uploadVideoToBunny(file, i)));
-
       const uploadedMedia = [];
       const failedFiles = [];
+
+      // Single video now — still wrapped in Promise.allSettled so future
+      // multi-video support drops right back in without rewriting this.
+      const results = await Promise.allSettled(media.map((file, i) => uploadVideoToBunny(file, i)));
+
       results.forEach((r, i) => {
         if (r.status === 'fulfilled') uploadedMedia.push(r.value);
         else failedFiles.push({ name: media[i].name, error: r.reason?.message || 'Upload failed' });
@@ -403,7 +428,7 @@ const CreateFeedPostScreen = () => {
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.headerBackBtn} onPress={() => navigation.goBack()}>
-            <Ionicons name="close" size={24} color={C.text} />
+            <Ionicons name="close" size={24} color={C.t1} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>New Post</Text>
           <View style={{ width: 40 }} />
@@ -463,7 +488,7 @@ const CreateFeedPostScreen = () => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.headerBackBtn} onPress={() => navigation.goBack()} disabled={loading}>
-            <Ionicons name="close" size={24} color={C.text} />
+            <Ionicons name="close" size={24} color={C.t1} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>New Post</Text>
           <TouchableOpacity
@@ -483,7 +508,7 @@ const CreateFeedPostScreen = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Media — Videos only */}
+          {/* Media — single video */}
           <View style={styles.mediaSection}>
             {media.length === 0 ? (
               <TouchableOpacity style={styles.mediaEmpty} onPress={pickMedia} activeOpacity={0.85}>
@@ -491,62 +516,17 @@ const CreateFeedPostScreen = () => {
                   <Ionicons name="videocam" size={30} color={C.brand} />
                 </View>
                 <Text style={styles.mediaEmptyTitle}>Add a video</Text>
-                
               </TouchableOpacity>
             ) : (
-              <>
-                <View style={styles.mediaPreviewWrap}>
-                  <ScrollView
-                    ref={previewScrollRef}
-                    horizontal
-                    pagingEnabled
-                    showsHorizontalScrollIndicator={false}
-                    onScroll={(e) => setPreviewIndex(Math.round(e.nativeEvent.contentOffset.x / PREVIEW_W))}
-                    scrollEventThrottle={16}
-                  >
-                    {media.map((file, i) => (
-                      <View key={i} style={styles.mediaPreviewSlide}>
-                        <Image source={{ uri: file.uri }} style={styles.mediaPreviewImg} />
-                        <View style={styles.videoPreviewBadge}>
-                          <Ionicons name="play-circle" size={28} color="rgba(255,255,255,0.8)" />
-                        </View>
-                        <TouchableOpacity style={styles.mediaPreviewRemove} onPress={() => removeMedia(i)}>
-                          <Ionicons name="close" size={16} color="#fff" />
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                  </ScrollView>
-                  {media.length > 1 && (
-                    <View style={styles.mediaCounter}>
-                      <Text style={styles.mediaCounterText}>{previewIndex + 1}/{media.length}</Text>
-                    </View>
-                  )}
+              <View style={styles.mediaPreviewWrap}>
+                <Image source={{ uri: media[0].uri }} style={styles.mediaPreviewImg} />
+                <View style={styles.videoPreviewBadge}>
+                  <Ionicons name="play-circle" size={34} color="rgba(255,255,255,0.85)" />
                 </View>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.mediaThumbRow}
-                  contentContainerStyle={styles.mediaThumbRowContent}
-                >
-                  {media.map((file, i) => (
-                    <TouchableOpacity
-                      key={i}
-                      onPress={() => {
-                        setPreviewIndex(i);
-                        previewScrollRef.current?.scrollTo({ x: i * PREVIEW_W, animated: true });
-                      }}
-                      style={[styles.mediaThumb, i === previewIndex && styles.mediaThumbActive]}
-                    >
-                      <Image source={{ uri: file.uri }} style={styles.mediaThumbImg} />
-                    </TouchableOpacity>
-                  ))}
-                  {media.length < 5 && (
-                    <TouchableOpacity style={styles.mediaThumbAdd} onPress={pickMedia}>
-                      <Ionicons name="add" size={22} color={C.textMuted} />
-                    </TouchableOpacity>
-                  )}
-                </ScrollView>
-              </>
+                <TouchableOpacity style={styles.mediaPreviewRemove} onPress={() => removeMedia(0)}>
+                  <Ionicons name="close" size={16} color="#fff" />
+                </TouchableOpacity>
+              </View>
             )}
           </View>
 
@@ -569,7 +549,7 @@ const CreateFeedPostScreen = () => {
                     onPress={() => handleInspoPress(item)}
                     activeOpacity={0.75}
                   >
-                    <Ionicons name={item.icon} size={13} color={isSelected ? item.color : C.textOff} />
+                    <Ionicons name={item.icon} size={13} color={isSelected ? item.color : C.t2} />
                     <Text style={[styles.inspoChipLabel, isSelected && { color: item.color }]}>{item.label}</Text>
                     {isSelected && <Ionicons name="checkmark" size={12} color={item.color} />}
                   </TouchableOpacity>
@@ -583,7 +563,7 @@ const CreateFeedPostScreen = () => {
             <TextInput
               style={[styles.titleInput, errors.title && styles.inputError]}
               placeholder="Give your video a catchy title..."
-              placeholderTextColor={C.textMuted}
+              placeholderTextColor={C.t3}
               value={title}
               onChangeText={(v) => { setTitle(v); setErrors((prev) => ({ ...prev, title: null })); }}
               maxLength={200}
@@ -595,7 +575,7 @@ const CreateFeedPostScreen = () => {
             <TextInput
               style={[styles.descInput, errors.description && styles.inputError]}
               placeholder="Write a caption..."
-              placeholderTextColor={C.textMuted}
+              placeholderTextColor={C.t3}
               value={description}
               onChangeText={(v) => { setDescription(v); setErrors((prev) => ({ ...prev, description: null, content: null })); }}
               maxLength={1000}
@@ -622,7 +602,7 @@ const CreateFeedPostScreen = () => {
               <TextInput
                 style={styles.tagInput}
                 placeholder={tags.length ? 'Add another...' : 'e.g. giveaway, hostel, secondhand'}
-                placeholderTextColor={C.textMuted}
+                placeholderTextColor={C.t3}
                 value={tagInput}
                 onChangeText={handleTagInputChange}
                 onSubmitEditing={() => commitTag(tagInput)}
@@ -652,7 +632,7 @@ const CreateFeedPostScreen = () => {
                   <Text style={[styles.settingsRowValue, selectedType && { color: selectedType.color }]} numberOfLines={1}>
                     {selectedType ? selectedType.label : 'Select'}
                   </Text>
-                  <Ionicons name="chevron-forward" size={16} color={C.textMuted} />
+                  <Ionicons name="chevron-forward" size={16} color={C.t3} />
                 </View>
               </TouchableOpacity>
 
@@ -664,8 +644,8 @@ const CreateFeedPostScreen = () => {
                 activeOpacity={0.65}
               >
                 <View style={styles.settingsRowLeft}>
-                  <View style={[styles.settingsIconBadge, { backgroundColor: '#FFF7ED' }]}>
-                    <Ionicons name="pricetag-outline" size={17} color="#F97316" />
+                  <View style={[styles.settingsIconBadge, { backgroundColor: C.accentBg }]}>
+                    <Ionicons name="pricetag-outline" size={17} color={C.accent} />
                   </View>
                   <View>
                     <Text style={styles.settingsRowLabel}>Link a product</Text>
@@ -676,10 +656,10 @@ const CreateFeedPostScreen = () => {
                   {linkedProductId ? (
                     <>
                       <Text style={[styles.settingsRowValue, { color: C.brand, fontWeight: '600' }]} numberOfLines={1}>{linkedProductName}</Text>
-                      <Ionicons name="close-circle" size={17} color={C.textMuted} />
+                      <Ionicons name="close-circle" size={17} color={C.t3} />
                     </>
                   ) : (
-                    <Ionicons name="chevron-forward" size={16} color={C.textMuted} />
+                    <Ionicons name="chevron-forward" size={16} color={C.t3} />
                   )}
                 </View>
               </TouchableOpacity>
@@ -688,7 +668,10 @@ const CreateFeedPostScreen = () => {
 
           {errors.postType && <Text style={[styles.errorText, { marginHorizontal: 16, marginTop: 8 }]}>{errors.postType}</Text>}
           {errors.content && (
-            <View style={styles.contentError}><Ionicons name="alert-circle" size={14} color={C.danger} /><Text style={styles.errorText}>{errors.content}</Text></View>
+            <View style={styles.contentError}>
+              <Ionicons name="alert-circle" size={14} color={C.danger} />
+              <Text style={styles.errorText}>{errors.content}</Text>
+            </View>
           )}
 
           <View style={{ height: 40 }} />
@@ -706,7 +689,7 @@ const CreateFeedPostScreen = () => {
                 style={[styles.sheetOption, isSelected && styles.sheetOptionActive]}
                 onPress={() => { setPostType(type.key); setErrors((prev) => ({ ...prev, postType: null })); setShowCategorySheet(false); }}
               >
-                <View style={[styles.sheetOptionIcon, { backgroundColor: isSelected ? type.color : '#F1F5F9' }]}>
+                <View style={[styles.sheetOptionIcon, { backgroundColor: isSelected ? type.color : C.surfaceAlt }]}>
                   <Ionicons name={type.icon} size={20} color={isSelected ? '#fff' : type.color} />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -721,55 +704,33 @@ const CreateFeedPostScreen = () => {
       </BottomSheet>
 
       {/* Processing overlay */}
-     
+      {loading && (
+        <View style={styles.processingOverlay}>
+          <View style={styles.processingBackdrop} />
+          <View style={styles.processingContent}>
+            <View style={styles.circularProgressWrap}>
+              <View style={styles.circularProgressBg} />
+              <View style={styles.circularProgress}>
+                <Text style={styles.circularProgressText}>
+                  {media.length > 0 && uploadProgress[0] !== undefined
+                    ? Math.min(100, Math.max(0, Math.round(uploadProgress[0] * 100)))
+                    : 0}%
+                </Text>
+              </View>
+            </View>
 
-{loading && (
-  <View style={styles.processingOverlay}>
-    {/* Dark backdrop */}
-    <View style={styles.processingBackdrop} />
-    
-    {/* Content centered */}
-    <View style={styles.processingContent}>
-      {/* Circular progress with percentage */}
-      <View style={styles.circularProgressWrap}>
-        {/* Background circle */}
-        <View style={styles.circularProgressBg} />
-        
-        {/* Progress circle */}
-        <View style={styles.circularProgress}>
-          <Text style={styles.circularProgressText}>
-            {media.length > 0 && uploadProgress[0] !== undefined
-              ? Math.min(100, Math.max(0, Math.round(uploadProgress[0] * 100)))
-              : 0}%
-          </Text>
-        </View>
-      </View>
+            <Text style={styles.processingTitle}>Uploading video...</Text>
 
-      {/* Label */}
-      <Text style={styles.processingTitle}>Uploading video...</Text>
-      
-      {/* File name */}
-      {media.length > 0 && (
-        <Text style={styles.processingFileName} numberOfLines={2}>
-          {media[0]?.name || 'Preparing...'}
-        </Text>
-      )}
+            {media.length > 0 && (
+              <Text style={styles.processingFileName} numberOfLines={2}>
+                {media[0]?.name || 'Preparing...'}
+              </Text>
+            )}
 
-      {/* Multiple files indicator */}
-      {media.length > 1 && (
-        <View style={styles.processingFileCount}>
-          <Ionicons name="copy-outline" size={12} color="rgba(255,255,255,0.5)" />
-          <Text style={styles.processingFileCountText}>
-            +{media.length - 1} more file{media.length > 2 ? 's' : ''}
-          </Text>
+            <Text style={styles.processingHint}>Please wait while we upload your video</Text>
+          </View>
         </View>
       )}
-
-      {/* Cancel hint */}
-      <Text style={styles.processingHint}>Please wait while we upload your video</Text>
-    </View>
-  </View>
-)}
     </SafeAreaView>
   );
 };
@@ -780,45 +741,59 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrollContent: { paddingBottom: 40 },
 
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border },
+  header: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 12, paddingVertical: 10,
+    backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border,
+  },
   headerBackBtn: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: C.text },
-  postBtn: { backgroundColor: C.brand, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 20, minWidth: 68, alignItems: 'center' },
-  postBtnDisabled: { backgroundColor: C.textMuted },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: C.t1 },
+  postBtn: {
+    backgroundColor: C.brand, paddingHorizontal: 18, paddingVertical: 9,
+    borderRadius: 20, minWidth: 68, alignItems: 'center',
+  },
+  postBtnDisabled: { backgroundColor: C.t3 },
   postBtnText: { color: '#fff', fontSize: 14, fontWeight: '700' },
 
   section: { paddingHorizontal: 16, marginTop: 22 },
-  fieldLabel: { fontSize: 12, fontWeight: '700', color: C.textOff, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10 },
+  fieldLabel: {
+    fontSize: 12, fontWeight: '700', color: C.t2,
+    textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10,
+  },
 
   mediaSection: { marginTop: 12 },
-  mediaEmpty: { marginHorizontal: 16, height: PREVIEW_H * 0.6, borderRadius: 18, borderWidth: 1.5, borderColor: C.border, borderStyle: 'dashed', backgroundColor: C.surfaceAlt, justifyContent: 'center', alignItems: 'center', gap: 6 },
-  mediaEmptyIconWrap: { width: 60, height: 60, borderRadius: 30, backgroundColor: C.brandDim, justifyContent: 'center', alignItems: 'center', marginBottom: 4 },
-  mediaEmptyTitle: { fontSize: 15, fontWeight: '700', color: C.text },
-  mediaEmptySubtitle: { fontSize: 12.5, color: C.textMuted },
-  mediaPreviewWrap: { marginHorizontal: 16, height: PREVIEW_H, borderRadius: 18, overflow: 'hidden', backgroundColor: '#000' },
-  mediaPreviewSlide: { width: PREVIEW_W, height: PREVIEW_H },
+  mediaEmpty: {
+    marginHorizontal: 16, height: PREVIEW_H * 0.6, borderRadius: 18,
+    borderWidth: 1.5, borderColor: C.border, borderStyle: 'dashed',
+    backgroundColor: C.surfaceAlt, justifyContent: 'center', alignItems: 'center', gap: 6,
+  },
+  mediaEmptyIconWrap: {
+    width: 60, height: 60, borderRadius: 30,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center', marginBottom: 4,
+  },
+  mediaEmptyTitle: { fontSize: 15, fontWeight: '700', color: C.t1 },
+  mediaEmptySubtitle: { fontSize: 12.5, color: C.t3 },
+  mediaPreviewWrap: {
+    marginHorizontal: 16, height: PREVIEW_H, borderRadius: 18,
+    overflow: 'hidden', backgroundColor: '#000', position: 'relative',
+  },
   mediaPreviewImg: { width: '100%', height: '100%' },
   videoPreviewBadge: {
-    position: 'absolute',
-    top: 0, left: 0, right: 0, bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    justifyContent: 'center', alignItems: 'center',
   },
-  mediaPreviewRemove: { position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center' },
-  mediaCounter: { position: 'absolute', bottom: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
-  mediaCounterText: { color: '#fff', fontSize: 11, fontWeight: '700' },
-  mediaThumbRow: { marginTop: 12, paddingHorizontal: 16 },
-  mediaThumbRowContent: { gap: 8 },
-  mediaThumb: { width: 56, height: 56, borderRadius: 10, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
-  mediaThumbActive: { borderColor: C.brand },
-  mediaThumbImg: { width: '100%', height: '100%' },
-  mediaThumbAdd: { width: 56, height: 56, borderRadius: 10, borderWidth: 1.5, borderColor: C.border, borderStyle: 'dashed', backgroundColor: C.surfaceAlt, justifyContent: 'center', alignItems: 'center' },
+  mediaPreviewRemove: {
+    position: 'absolute', top: 10, right: 10,
+    width: 28, height: 28, borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center', alignItems: 'center',
+  },
 
-  titleInput: { fontSize: 17, fontWeight: '700', color: C.text, paddingVertical: 4, minHeight: 30 },
-  descInput: { fontSize: 14.5, color: C.text, lineHeight: 21, marginTop: 10, minHeight: 60 },
+  titleInput: { fontSize: 17, fontWeight: '700', color: C.t1, paddingVertical: 4, minHeight: 30 },
+  descInput: { fontSize: 14.5, color: C.t1, lineHeight: 21, marginTop: 10, minHeight: 60 },
   inputError: { color: C.danger },
   charRow: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 },
-  charCount: { fontSize: 11, color: C.textMuted },
+  charCount: { fontSize: 11, color: C.t3 },
 
   tagInputRow: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8,
@@ -827,30 +802,48 @@ const styles = StyleSheet.create({
   },
   tagChip: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: C.brandDim, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 6,
+    backgroundColor: C.brandBg, borderRadius: 8,
+    paddingHorizontal: 9, paddingVertical: 6,
   },
   tagChipText: { fontSize: 12.5, fontWeight: '600', color: C.brand },
-  tagInput: { flexGrow: 1, minWidth: 120, fontSize: 13.5, color: C.text, paddingVertical: 4 },
-  tagHint: { fontSize: 11, color: C.textMuted, marginTop: 6 },
+  tagInput: { flexGrow: 1, minWidth: 120, fontSize: 13.5, color: C.t1, paddingVertical: 4 },
+  tagHint: { fontSize: 11, color: C.t3, marginTop: 6 },
 
   settingsCard: {
-    backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border, overflow: 'hidden',
-    shadowColor: '#0F172A', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 8, elevation: 1,
+    backgroundColor: C.surface, borderRadius: 16, borderWidth: 1, borderColor: C.border,
+    overflow: 'hidden',
+    shadowColor: C.black, shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04, shadowRadius: 8, elevation: 1,
   },
-  settingsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 13 },
+  settingsRow: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 14, paddingVertical: 13,
+  },
   settingsRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
-  settingsIconBadge: { width: 34, height: 34, borderRadius: 11, justifyContent: 'center', alignItems: 'center' },
-  settingsRowLabel: { fontSize: 14, fontWeight: '700', color: C.text },
-  settingsRowSubtext: { fontSize: 11, color: C.textMuted, marginTop: 1 },
+  settingsIconBadge: {
+    width: 34, height: 34, borderRadius: 11,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  settingsRowLabel: { fontSize: 14, fontWeight: '700', color: C.t1 },
+  settingsRowSubtext: { fontSize: 11, color: C.t3, marginTop: 1 },
   settingsRowRight: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '42%' },
-  settingsRowValue: { fontSize: 13, color: C.textOff, fontWeight: '600', flexShrink: 1 },
+  settingsRowValue: { fontSize: 13, color: C.t2, fontWeight: '600', flexShrink: 1 },
   settingsDivider: { height: 1, backgroundColor: C.border, marginHorizontal: 14 },
 
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)' },
-  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#E0E0E0', alignSelf: 'center', marginTop: 10, marginBottom: 14 },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, marginBottom: 10 },
-  sheetTitle: { fontSize: 17, fontWeight: '800', color: C.text },
-  sheetClose: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F5F5F5', justifyContent: 'center', alignItems: 'center' },
+  sheetHandle: {
+    width: 36, height: 4, borderRadius: 2,
+    backgroundColor: C.border, alignSelf: 'center', marginTop: 10, marginBottom: 14,
+  },
+  sheetHeader: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 20, marginBottom: 10,
+  },
+  sheetTitle: { fontSize: 17, fontWeight: '800', color: C.t1 },
+  sheetClose: {
+    width: 32, height: 32, borderRadius: 16,
+    backgroundColor: C.surfaceAlt, justifyContent: 'center', alignItems: 'center',
+  },
   sheet: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
@@ -859,110 +852,82 @@ const styles = StyleSheet.create({
   },
   sheetScroll: { flexGrow: 0 },
   sheetScrollContent: { paddingHorizontal: 16, paddingBottom: 20 },
-  sheetOption: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 12, borderRadius: 14, borderBottomWidth: 1, borderBottomColor: '#F8F8F8' },
-  sheetOptionActive: { backgroundColor: C.brandDim },
-  sheetOptionIcon: { width: 40, height: 40, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  sheetOptionLabel: { fontSize: 15, fontWeight: '600', color: C.text },
-  sheetOptionDesc: { fontSize: 12, color: C.textMuted, marginTop: 2 },
+  sheetOption: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingVertical: 14, paddingHorizontal: 12, borderRadius: 14,
+    borderBottomWidth: 1, borderBottomColor: C.border,
+  },
+  sheetOptionActive: { backgroundColor: C.brandBg },
+  sheetOptionIcon: {
+    width: 40, height: 40, borderRadius: 12,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  sheetOptionLabel: { fontSize: 15, fontWeight: '600', color: C.t1 },
+  sheetOptionDesc: { fontSize: 12, color: C.t3, marginTop: 2 },
 
-  processingOverlay: {
-  ...StyleSheet.absoluteFillObject,
-  zIndex: 100,
-  elevation: 100,
-},
-processingBackdrop: {
-  ...StyleSheet.absoluteFillObject,
-  backgroundColor: 'rgba(0,0,0,0.85)',
-},
-processingContent: {
-  flex: 1,
-  justifyContent: 'center',
-  alignItems: 'center',
-  paddingHorizontal: 40,
-},
+  processingOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 100, elevation: 100 },
+  processingBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.85)' },
+  processingContent: {
+    flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40,
+  },
 
-// Circular progress
-circularProgressWrap: {
-  width: 140,
-  height: 140,
-  justifyContent: 'center',
-  alignItems: 'center',
-  marginBottom: 28,
-},
-circularProgressBg: {
-  position: 'absolute',
-  width: 140,
-  height: 140,
-  borderRadius: 70,
-  borderWidth: 3,
-  borderColor: 'rgba(255,255,255,0.1)',
-},
-circularProgress: {
-  width: 110,
-  height: 110,
-  borderRadius: 55,
-  backgroundColor: 'rgba(13,148,136,0.12)',
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderWidth: 3,
-  borderColor: C.brand,
-},
-circularProgressText: {
-  fontSize: 28,
-  fontWeight: '900',
-  color: '#fff',
-  letterSpacing: -0.5,
-},
+  circularProgressWrap: {
+    width: 140, height: 140, justifyContent: 'center', alignItems: 'center', marginBottom: 28,
+  },
+  circularProgressBg: {
+    position: 'absolute', width: 140, height: 140, borderRadius: 70,
+    borderWidth: 3, borderColor: 'rgba(255,255,255,0.1)',
+  },
+  circularProgress: {
+    width: 110, height: 110, borderRadius: 55,
+    backgroundColor: 'rgba(15,35,71,0.20)',
+    justifyContent: 'center', alignItems: 'center',
+    borderWidth: 3, borderColor: C.brand,
+  },
+  circularProgressText: {
+    fontSize: 28, fontWeight: '900', color: '#fff', letterSpacing: -0.5,
+  },
 
-processingTitle: {
-  fontSize: 17,
-  fontWeight: '700',
-  color: '#fff',
-  marginBottom: 8,
-},
-processingFileName: {
-  fontSize: 13,
-  color: 'rgba(255,255,255,0.5)',
-  textAlign: 'center',
-  maxWidth: '80%',
-  lineHeight: 18,
-},
-processingFileCount: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 5,
-  marginTop: 8,
-  backgroundColor: 'rgba(255,255,255,0.08)',
-  paddingHorizontal: 12,
-  paddingVertical: 5,
-  borderRadius: 12,
-},
-processingFileCountText: {
-  fontSize: 11.5,
-  color: 'rgba(255,255,255,0.5)',
-  fontWeight: '600',
-},
-processingHint: {
-  fontSize: 12,
-  color: 'rgba(255,255,255,0.3)',
-  marginTop: 24,
-  fontWeight: '500',
-},
+  processingTitle: { fontSize: 17, fontWeight: '700', color: '#fff', marginBottom: 8 },
+  processingFileName: {
+    fontSize: 13, color: 'rgba(255,255,255,0.5)',
+    textAlign: 'center', maxWidth: '80%', lineHeight: 18,
+  },
+  processingHint: {
+    fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 24, fontWeight: '500',
+  },
 
   errorText: { fontSize: 12, color: C.danger, marginTop: 4, fontWeight: '500' },
-  contentError: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.dangerBg, borderWidth: 1, borderColor: '#FECACA', borderRadius: 10, padding: 12, marginHorizontal: 16, marginTop: 20 },
+  contentError: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.dangerBg, borderWidth: 1, borderColor: C.dangerBorder,
+    borderRadius: 10, padding: 12, marginHorizontal: 16, marginTop: 20,
+  },
 
-  authContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32, backgroundColor: C.bg, paddingBottom: 28 },
+  authContainer: {
+    flex: 1, justifyContent: 'center', alignItems: 'center',
+    paddingHorizontal: 32, backgroundColor: C.bg, paddingBottom: 28,
+  },
   authIconWrap: { marginBottom: 20 },
-  authIcon: { width: 96, height: 96, borderRadius: 48, backgroundColor: C.brandDim, justifyContent: 'center', alignItems: 'center' },
-  authTitle: { fontSize: 22, fontWeight: '800', color: C.text, marginBottom: 8, textAlign: 'center' },
-  authSubtitle: { fontSize: 14, color: C.textOff, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
+  authIcon: {
+    width: 96, height: 96, borderRadius: 48,
+    backgroundColor: C.brandBg, justifyContent: 'center', alignItems: 'center',
+  },
+  authTitle: { fontSize: 22, fontWeight: '800', color: C.t1, marginBottom: 8, textAlign: 'center' },
+  authSubtitle: { fontSize: 14, color: C.t2, textAlign: 'center', lineHeight: 21, marginBottom: 28 },
   authFeatures: { width: '100%', gap: 14, marginBottom: 32, paddingHorizontal: 8 },
   authFeatureRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  authFeatureText: { fontSize: 14, color: C.text, fontWeight: '500' },
-  authLoginBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.brand, width: '100%', paddingVertical: 15, borderRadius: 14, marginBottom: 12 },
+  authFeatureText: { fontSize: 14, color: C.t1, fontWeight: '500' },
+  authLoginBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: C.brand, width: '100%', paddingVertical: 15,
+    borderRadius: 14, marginBottom: 12,
+  },
   authLoginBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  authSignupBtn: { width: '100%', paddingVertical: 14, borderRadius: 14, borderWidth: 2, borderColor: C.brand, alignItems: 'center' },
+  authSignupBtn: {
+    width: '100%', paddingVertical: 14, borderRadius: 14,
+    borderWidth: 2, borderColor: C.brand, alignItems: 'center',
+  },
   authSignupBtnText: { color: C.brand, fontSize: 15, fontWeight: '700' },
 
   inspoSection: { marginTop: 14 },
@@ -972,7 +937,7 @@ processingHint: {
     backgroundColor: C.surface, borderWidth: 1, borderColor: C.border,
     borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8,
   },
-  inspoChipLabel: { fontSize: 12.5, fontWeight: '600', color: C.textOff },
+  inspoChipLabel: { fontSize: 12.5, fontWeight: '600', color: C.t2 },
 });
 
 export default CreateFeedPostScreen;
